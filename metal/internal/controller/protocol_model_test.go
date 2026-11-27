@@ -383,7 +383,7 @@ func (p *pass) delete(i opSlot) {
 
 // claimPass mirrors HostClaimReconciler.Reconcile over view v.
 //
-// go: controller.HostClaimReconciler.Reconcile f483186c1bc6
+// go: controller.HostClaimReconciler.Reconcile fba19fb46be1
 func claimPass(s state, v view, mask uint8) *pass {
 	p := newPass(s, fmt.Sprintf("claim reconcile (stale %04b)", mask))
 	c := v.Claim
@@ -458,7 +458,7 @@ func (p *pass) provision(v view, claim mClaim, host mHost) {
 
 // release mirrors HostClaimReconciler.release and finishRelease.
 //
-// go: controller.HostClaimReconciler.release d2866d3d215c
+// go: controller.HostClaimReconciler.release 1a276ff648be
 // go: controller.HostClaimReconciler.finishRelease 0988f8ac9564
 func (p *pass) release(v view) {
 	claim := claimObj(v.Claim)

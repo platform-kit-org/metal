@@ -172,7 +172,7 @@ DeleteClaim(c) ==
 
 \* The cached claim exists and is not being deleted: AddFinalizer, bind,
 \* writeStatus. Each write is an Update; the first conflict ends the pass.
-\* go: controller.HostClaimReconciler.Reconcile f483186c1bc6
+\* go: controller.HostClaimReconciler.Reconcile fba19fb46be1
 \* go: controller.HostClaimReconciler.bind 158f537988a0
 \* go: controller.HostClaimReconciler.writeStatus eaf9514465d0
 ClaimBind(c) ==
@@ -202,9 +202,9 @@ ClaimBind(c) ==
 \* (liveBoundHosts); the release operations from the cache.
 \* go: controller.HostClaimReconciler.finishRelease 0988f8ac9564
 \* go: controller.HostClaimReconciler.liveBoundHosts d4c505783ee8
-\* go: controller.HostClaimReconciler.release d2866d3d215c
+\* go: controller.HostClaimReconciler.release 1a276ff648be
 \* go: controller.HostClaimReconciler.recordPowerOff c0f1bdd325c8
-\* go: controller.HostClaimReconciler.releaseAll 38f0c45990cc
+\* go: controller.HostClaimReconciler.releaseAll 8a801d51daa2
 \* go: controller.runsNode 0029e5e5ef0d
 \* go: controller.powerOffDecided 025b2a319b02
 ClaimRelease(c) ==
@@ -244,7 +244,7 @@ ClaimRelease(c) ==
 
 \* The cache holds no claim of that name: unbind what the cached index
 \* still lists under the name, with an Update of the cached Host.
-\* go: controller.HostClaimReconciler.releaseAll 38f0c45990cc
+\* go: controller.HostClaimReconciler.releaseAll 8a801d51daa2
 ClaimGone(c) ==
     LET h == cache.hosts
     IN  /\ ~cache.claims[c].exists

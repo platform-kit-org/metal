@@ -95,7 +95,7 @@ func rack() topInput {
 		},
 		{
 			ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "fleet-b",
-				Annotations: map[string]string{holdAnnotation: "disk swap"}},
+				Annotations: map[string]string{metalv1alpha1.AnnotationHold: "disk swap"}},
 			Spec: metalv1alpha1.HostClaimSpec{AssetRef: metalv1alpha1.Reference{Name: "rack1-u12"}},
 			Status: metalv1alpha1.HostClaimStatus{
 				Phase: metalv1alpha1.ClaimPending, BlockedOn: metalv1alpha1.ReasonHostAlreadyClaimed,
@@ -399,7 +399,7 @@ func TestStatusEtcdTurnNeedsNoPerson(t *testing.T) {
 func TestStatusShowsAHeldBoundClaim(t *testing.T) {
 	in := rack()
 	claim := in.Claims[0].DeepCopy()
-	claim.Annotations = map[string]string{holdAnnotation: "disk swap"}
+	claim.Annotations = map[string]string{metalv1alpha1.AnnotationHold: "disk swap"}
 	in.Claims = []metalv1alpha1.HostClaim{*claim}
 	out := renderReport(buildStatus(in, nil))
 	assert.Regexp(t, `(?m)^simhw2288v5000391\s.*\sOperationFailed \(on hold\)$`, out)

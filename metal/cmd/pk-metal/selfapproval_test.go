@@ -12,6 +12,7 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
@@ -31,8 +32,6 @@ func params(value *string) *corev1.ConfigMap {
 	}
 	return cm
 }
-
-func str(s string) *string { return &s }
 
 // denied is the error the API server returns when an admission policy
 // refuses a request.
@@ -80,7 +79,7 @@ func TestApproveOwnProposal(t *testing.T) {
 	}
 
 	for name, cm := range map[string]*corev1.ConfigMap{
-		"the setting is Allowed":    params(str("Allowed")),
+		"the setting is Allowed":    params(ptr.To("Allowed")),
 		"the setting is missing":    params(nil),
 		"the setting is unreadable": nil,
 	} {
@@ -102,7 +101,7 @@ func TestApproveOwnProposal(t *testing.T) {
 	}
 
 	t.Run("forbidden: refused before the plan", func(t *testing.T) {
-		cl, op, a, out := own(params(str("Forbidden")))
+		cl, op, a, out := own(params(ptr.To("Forbidden")))
 		err := approve(ctx, cl, a)
 		require.EqualError(t, err, "operation pk-metal/provision-node1-1a2b3c4d was proposed by you (alice), "+
 			"and this site forbids approving your own proposal (selfApproval: Forbidden in ConfigMap "+
@@ -116,7 +115,7 @@ func TestApproveOwnProposal(t *testing.T) {
 		op.Spec.ProposedBy = "system:serviceaccount:pk-metal:pk-metal-manager"
 		op.Spec.RequestedBy = []string{"alice", "bob"}
 		var out bytes.Buffer
-		cl := fakeClient(append(objs, params(str("Forbidden")))...)
+		cl := fakeClient(append(objs, params(ptr.To("Forbidden")))...)
 		a := approval{Namespace: op.Namespace, Name: op.Name, User: "bob", Yes: true, Out: &out}
 		err := approve(ctx, cl, a)
 		require.ErrorContains(t, err, "was asked for by you (bob), and this site forbids approving your own proposal")
@@ -128,7 +127,7 @@ func TestApproveOwnProposal(t *testing.T) {
 	})
 
 	t.Run("an unknown value counts as Forbidden", func(t *testing.T) {
-		cl, op, a, _ := own(params(str("yes")))
+		cl, op, a, _ := own(params(ptr.To("yes")))
 		err := approve(ctx, cl, a)
 		require.ErrorContains(t, err, `selfApproval in ConfigMap pk-metal/hostoperation-approval is "yes"`)
 		assert.ErrorContains(t, err, "counts as Forbidden; another person must approve it, or an admin sets it")
@@ -138,7 +137,7 @@ func TestApproveOwnProposal(t *testing.T) {
 	t.Run("another person's proposal does not read the setting", func(t *testing.T) {
 		op, objs := bootPlan()
 		var out bytes.Buffer
-		cl := fakeClient(append(objs, params(str("Forbidden")))...)
+		cl := fakeClient(append(objs, params(ptr.To("Forbidden")))...)
 		require.NoError(t, approve(ctx, cl, approval{Namespace: op.Namespace, Name: op.Name, User: "alice", Yes: true, Out: &out}))
 		assert.NotContains(t, out.String(), "You proposed")
 	})
@@ -190,7 +189,7 @@ func TestApproveOwnRollout(t *testing.T) {
 	}
 
 	t.Run("allowed", func(t *testing.T) {
-		cl := fakeClient(mine(), params(str("Allowed")))
+		cl := fakeClient(mine(), params(ptr.To("Allowed")))
 		var out bytes.Buffer
 		require.NoError(t, approveRollout(ctx, cl, rolloutApproval{Name: "lab-talosupgrade-1a2b3c4d", User: "alice", Yes: true, Out: &out}))
 		assert.Equal(t, "alice", approvedBy(t, cl, mine()))
@@ -198,7 +197,7 @@ func TestApproveOwnRollout(t *testing.T) {
 	})
 
 	t.Run("forbidden", func(t *testing.T) {
-		cl := fakeClient(mine(), params(str("Forbidden")))
+		cl := fakeClient(mine(), params(ptr.To("Forbidden")))
 		var out bytes.Buffer
 		err := approveRollout(ctx, cl, rolloutApproval{Name: "lab-talosupgrade-1a2b3c4d", User: "alice", Yes: true, Out: &out})
 		require.ErrorContains(t, err, "rollout lab-talosupgrade-1a2b3c4d was proposed by you (alice), and this site forbids")

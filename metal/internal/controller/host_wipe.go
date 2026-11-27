@@ -114,7 +114,7 @@ func (r *hostWipeReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 		return ctrl.Result{}, err
 	case !shape.known:
 		return notProposed("no reachable management path has read the media slots")
-	case len(shape.bootSlots) == 0:
+	case shape.boot == "":
 		return notProposed("no media slot boots an ISO")
 	}
 	target, err := boot.PickTarget(shape.targets)
@@ -142,7 +142,7 @@ func wipeOp(namespace, proposer, host, name string, asset *osv1alpha1.BootAsset,
 	}
 	actions = append(actions,
 		metalv1alpha1.HostOperationAction{InsertMedia: &metalv1alpha1.InsertMediaAction{
-			MediaID: shape.bootSlots[0], BootAssetRef: &metalv1alpha1.Reference{Name: asset.Name},
+			MediaID: shape.boot, BootAssetRef: &metalv1alpha1.Reference{Name: asset.Name},
 			Digest: asset.Status.Digest,
 		}},
 		metalv1alpha1.HostOperationAction{SetBootOverride: &metalv1alpha1.SetBootOverrideAction{

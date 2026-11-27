@@ -571,7 +571,7 @@ func (p *pass) unbind(read mHost) bool {
 // executorPass mirrors HostOperationReconciler.Reconcile for slot i: at most
 // one step per pass, which only adds interleavings.
 //
-// go: controller.HostOperationReconciler.Reconcile 7f6da928f6a1
+// go: controller.HostOperationReconciler.Reconcile f843cf7f50df
 func executorPass(s state, v view, mask uint8, i opSlot, fail bool) *pass {
 	verb := "pass"
 	if fail {

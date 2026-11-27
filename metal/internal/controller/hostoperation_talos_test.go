@@ -20,6 +20,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/types"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/tools/events"
 	"k8s.io/utils/ptr"
@@ -640,6 +641,18 @@ func TestTalosShutdownIsNotDoneOnOneSilentLook(t *testing.T) {
 	m.SetUnreachable(true)
 	op := runOp(t, lab.r)
 	require.True(t, opSucceeded(op), "%+v", op.Status)
+}
+
+// An operation that ends while its node is silent takes the silence with it,
+// as it takes its step clock.
+func TestForgetDropsTheSilencesOfTheOperation(t *testing.T) {
+	r := &HostOperationReconciler{}
+	ended := types.NamespacedName{Namespace: "pk-metal", Name: "reset"}
+	running := silenceKey{op: types.NamespacedName{Namespace: "pk-metal", Name: "shutdown"}, uid: "2"}
+	r.silences.note(silenceKey{op: ended, uid: "1", step: 1}, time.Now())
+	r.silences.note(running, time.Now())
+	r.forget(t.Context(), ended)
+	assert.Equal(t, map[silenceKey]silence{running: r.silences.m[running]}, r.silences.m)
 }
 
 func TestRestartedNeedsMoreThanAClockStep(t *testing.T) {

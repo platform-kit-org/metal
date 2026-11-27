@@ -261,8 +261,8 @@ ClaimGone(c) ==
 \* HostReconciler.Reconcile: projectOS from the cached node, factsFor with
 \* the cached claim, StampHost, and a status apply when the result differs
 \* from the cached status.
-\* go: controller.HostReconciler.Reconcile 41ad054df8d5
-\* go: controller.HostReconciler.applyStatus 1f380381ef89
+\* go: controller.HostReconciler.Reconcile 81bb2fe02c4b
+\* go: controller.HostReconciler.applyStatus fa6d4ae428f6
 HostReconcile ==
     LET h  == cache.hosts
         f  == Facts(h, cache.claims)

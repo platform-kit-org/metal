@@ -95,6 +95,7 @@ Apply the overlay with the old tag.
 | The Host phases `Enrolling` and `Failed`, and the ManagementEndpoint phases `Pending` and `Connecting`, go. | Nothing for the operator: it did not write them. Change a script or an alert that waits for one of them. |
 | `status.raftIndex`, `status.databaseTxID` and `status.pageSize` of [](kind:EtcdSnapshot), and `status.verifiedSnapshots` of [](kind:EtcdBackupPolicy), go. | Nothing. The operator and `pk-metal` did not read them. The `Verified` condition of a snapshot still gives the transaction and the page size. |
 | The CRDs of [](kind:HostOperation) and [](kind:TalosRollout) declare selectable fields. The management cluster needs Kubernetes 1.32 or later. | On 1.30 or 1.31, upgrade Kubernetes first. See [](ref:versions). |
+| The binding `pk-metal-metrics-reader` of `config/prometheus` names the built-in ClusterRole `system:monitoring`. The ClusterRole `pk-metal-metrics-reader` goes. | Kubernetes does not change the role of a binding. Before you apply `metal/config/prometheus` again, delete the old objects: `kubectl delete clusterrolebinding,clusterrole pk-metal-metrics-reader`. |
 
 <Callout type="note">
 `mise run crd:diff` runs for each pull request in CI. The result is on the summary page of the run, in the job that checks the generated files.

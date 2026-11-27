@@ -179,6 +179,8 @@ export TALOSCONFIG=$PWD/.lab/talosconfig
 | `talosctl -n 10.77.0.12 get addresses` | The addresses. Also: `get links`, `get routes`, `get disks` |
 | `talosctl -n 10.77.0.12 --insecure get disks` | The disks of a machine in maintenance mode |
 
+On a real machine, the console is the serial-over-LAN of the BMC, for example `ipmitool -I lanplus -H <bmc> -U <user> sol activate`.
+
 To examine the management cluster, use the kubeconfig of the lab:
 
 ```sh

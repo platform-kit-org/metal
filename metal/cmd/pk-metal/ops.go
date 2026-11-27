@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/GSI-HPC/go-clikit/termtext"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
@@ -75,7 +76,7 @@ func retry(ctx context.Context, cl client.Client, namespace, name string, w io.W
 		if p == metalv1alpha1.OperationAborted {
 			verb = "was aborted"
 		}
-		fmt.Fprintf(w, "operation %s %s: %s\n", ref, verb, why)
+		fmt.Fprintf(w, "operation %s %s: %s\n", ref, verb, termtext.Escape(why))
 	}
 	if metalv1alpha1.ConvergenceReason(op.Spec.Reason) {
 		// Deleting a convergence proposal reads as refusing it, so the

@@ -20,6 +20,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/GSI-HPC/go-clikit/termtext"
+
 	"github.com/dennisklein/platform-kit/metal/internal/asset"
 	"github.com/dennisklein/platform-kit/metal/internal/bmc"
 	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
@@ -31,6 +33,11 @@ import (
 // Stamped at build time with -ldflags "-X main.version=<tag>", by `mise run build`
 // and by the image build.
 var version = "dev"
+
+// A log line can hold text from a BMC, a cluster or a relay peer: a media
+// id, a system id, an error. The log escapes each line, so that no such text
+// acts on the terminal.
+func init() { log.SetOutput(termtext.NewEscapeWriter(os.Stderr)) }
 
 // bmcFlags are the shared endpoint, auth and trust flags of the verbs that
 // talk to a BMC. The password comes ONLY from PK_METAL_BMC_PASSWORD (never
@@ -159,21 +166,23 @@ func checkCmd(args []string) {
 // depends on: the manager, the dialect of each media slot, the slots that an
 // install takes (bmc.MediaSlots, the rule of the operator) and the boot target
 // of each system (boot.PickTarget). why is not empty when no install can work.
+// The BMC chooses each of these strings, so each is escaped.
 func check(ctx context.Context, c bmc.Client, w io.Writer) (why string, err error) {
+	esc := termtext.Escape
 	m, err := c.Manager(ctx)
 	if err != nil {
 		return "", err
 	}
-	fmt.Fprintf(w, "manager:  %s fw %s\n", orDash(m.Vendor), orDash(m.FirmwareVersion))
+	fmt.Fprintf(w, "manager:  %s fw %s\n", esc(orDash(m.Vendor)), esc(orDash(m.FirmwareVersion)))
 	media, err := c.Media(ctx)
 	if err != nil {
 		return "", err
 	}
 	for _, vm := range media {
-		fmt.Fprintf(w, "media:    %-14s dialect=%s\n", vm.ID, vm.Dialect)
+		fmt.Fprintf(w, "media:    %-14s dialect=%s\n", esc(vm.ID), vm.Dialect)
 	}
 	insertable, bootSlot, configSlot := bmc.MediaSlots(media)
-	fmt.Fprintf(w, "slots:    boot=%s config=%s\n", orDash(bootSlot), orDash(configSlot))
+	fmt.Fprintf(w, "slots:    boot=%s config=%s\n", esc(orDash(bootSlot)), esc(orDash(configSlot)))
 	systems, err := c.Systems(ctx)
 	if err != nil {
 		return "", err
@@ -182,7 +191,8 @@ func check(ctx context.Context, c bmc.Client, w io.Writer) (why string, err erro
 	for _, s := range systems {
 		target, err := boot.PickTarget(s.BootTargets)
 		bootable = bootable || err == nil
-		fmt.Fprintf(w, "system:   %s serial=%s power=%s boot=%s\n", s.ID, orDash(s.SerialNumber), s.PowerState, orDash(target))
+		fmt.Fprintf(w, "system:   %s serial=%s power=%s boot=%s\n", esc(s.ID), esc(orDash(s.SerialNumber)),
+			esc(string(s.PowerState)), esc(orDash(target)))
 	}
 	switch {
 	case len(insertable) == 0:

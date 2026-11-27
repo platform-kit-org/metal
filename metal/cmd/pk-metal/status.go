@@ -11,6 +11,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"github.com/GSI-HPC/go-clikit/termtext"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -528,7 +529,7 @@ func (t table) write(sb *strings.Builder, always bool) {
 	}
 	_ = w.Flush()
 	for _, n := range t.notes {
-		fmt.Fprintf(sb, "  %s\n", n)
+		fmt.Fprintf(sb, "  %s\n", termtext.Escape(n))
 	}
 }
 

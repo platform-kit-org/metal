@@ -234,5 +234,5 @@ func TestClusterGuardEmptyOverrideHolds(t *testing.T) {
 		op.Annotations = map[string]string{metalv1alpha1.AnnotationOverrideClusterGuard: " "}
 	})
 	assert.Contains(t, msg, "1 healthy voting member(s) of 3", "a blank override lifts nothing")
-	assert.Contains(t, msg, "an empty reason does not count")
+	assert.Contains(t, msg, metalv1alpha1.AnnotationOverrideClusterGuard+namedLift)
 }

@@ -143,6 +143,10 @@ func TestDecideWindow(t *testing.T) {
 	assert.Equal(t, now.Add(3*time.Minute), v.until, "an opening sooner than the recheck is woken for exactly")
 }
 
+// namedLift is the value a guard's hint tells a person to set. Without the
+// name stamp, admission refuses any other form (config/policy/guard-lift.yaml).
+const namedLift = `="<your username>: <reason>"`
+
 // An empty or blank guard annotation lifts nothing: only a reason does.
 func TestGuardOverrideNeedsAReason(t *testing.T) {
 	for value, lifts := range map[string]bool{"": false, "   ": false, "\t\n": false, "CVE fix": true, " repair ": true} {
@@ -165,6 +169,6 @@ func TestDecideWindowEmptyIgnoreWindowHolds(t *testing.T) {
 
 	v := decideWindow([]metalv1alpha1.MaintenanceWindow{sat}, op, host, "", now)
 	require.NotEmpty(t, v.held, "an empty reason does not lift the window")
-	assert.Contains(t, v.held, "an empty reason does not count")
+	assert.Contains(t, v.held, "kubectl annotate --overwrite hostoperation -n pk-metal bios "+metalv1alpha1.AnnotationIgnoreWindow+namedLift)
 	assert.Empty(t, windowExempt(op))
 }

@@ -71,9 +71,6 @@ type HostClaimReconciler struct {
 	// CredentialsNamespace is the operator's namespace: its Secrets and the
 	// HostOperations it proposes.
 	CredentialsNamespace string
-	// SupportsAction says whether the executor runs an action key; nil
-	// asks the executor's own list. Plans use only actions it runs.
-	SupportsAction func(key string) bool
 }
 
 // reader is the uncached reader when one is wired, the client otherwise.

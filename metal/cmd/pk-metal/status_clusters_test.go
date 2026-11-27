@@ -16,7 +16,8 @@ import (
 )
 
 // lab is a running three-node cluster: two control planes Ready on the
-// wanted version, one that stopped answering after it had run.
+// wanted version, one that stopped answering after it had run. The host of
+// node-2 has no spec.os yet; its claim names the node.
 func lab() topInput {
 	at := metav1.NewTime(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC))
 	ready := func(s metav1.ConditionStatus, reason, msg string) []metav1.Condition {
@@ -52,9 +53,16 @@ func lab() topInput {
 		return metalv1alpha1.Host{ObjectMeta: metav1.ObjectMeta{Name: name},
 			Spec: metalv1alpha1.HostSpec{OS: &metalv1alpha1.HostOS{NodeRef: metalv1alpha1.Reference{Name: node}}}}
 	}
-	hosts := []metalv1alpha1.Host{host("simx12b000001", "node-1"), host("simx12b000003", "node-3")}
-	// The record that node-3 ran stays when it stops answering.
+	// simx12b000002 names no node: its claim does.
+	hosts := []metalv1alpha1.Host{host("simx12b000001", "node-1"), {
+		ObjectMeta: metav1.ObjectMeta{Name: "simx12b000002"},
+		Spec:       metalv1alpha1.HostSpec{ClaimRef: &metalv1alpha1.ClaimReference{Namespace: "default", Name: "cp-2"}},
+	}, host("simx12b000003", "node-3")}
 	claims := []metalv1alpha1.HostClaim{{
+		ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "cp-2"},
+		Spec:       metalv1alpha1.HostClaimSpec{OS: &metalv1alpha1.ClaimOS{NodeRef: metalv1alpha1.Reference{Name: "node-2"}}},
+	}, {
+		// The record that node-3 ran stays when it stops answering.
 		ObjectMeta: metav1.ObjectMeta{Namespace: "lab", Name: "node-3"},
 		Status: metalv1alpha1.HostClaimStatus{HandOff: &metalv1alpha1.ClaimHandOff{
 			Host: "simx12b000003", Node: "node-3", At: at}},
@@ -77,6 +85,8 @@ func TestStatusClusterTables(t *testing.T) {
 
 	require.Len(t, rep.Nodes, 3)
 	assert.Equal(t, "simx12b000001", rep.Nodes[0].Host)
+	assert.Equal(t, "node-2", rep.Hosts[1].Node.Name, "the claim names the node of a host without spec.os")
+	assert.Equal(t, "simx12b000002", rep.Nodes[1].Host, "the NODE table joins as the HOST table does")
 	assert.False(t, rep.Nodes[0].NeedsAttention)
 	assert.True(t, rep.Nodes[2].NeedsAttention, "a node that ran and stopped answering needs a person")
 	assert.True(t, rep.NeedsAttention)

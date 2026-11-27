@@ -11,7 +11,7 @@ sidebar:
 import AddRemoveNodes from '../../../components/explainers/AddRemoveNodes.astro';
 
 A [](kind:TalosNode) is a member of its cluster while a claim gives it a machine.
-For etcd, the operator does not trust these counts. Before a control plane joins or leaves, it reads the member list from etcd.
+For etcd, the operator does not trust the TalosNode count. Before a control plane joins or leaves, it reads the member list from etcd.
 
 <AddRemoveNodes />
 
@@ -21,7 +21,7 @@ For etcd, the operator does not trust these counts. Before a control plane joins
   <dt>Member</dt>
   <dd>A TalosNode that a claim gave a machine. A TalosNode that waits for a machine is in `status.unassignedNodes` and does not lower `Available`.</dd>
   <dt>Join serialization</dt>
-  <dd>A control plane boot waits with `EtcdJoinWaiting` while another control plane boots or leaves. It also waits while a member is not healthy, a member is a learner, or etcd has a member with the same name.</dd>
+  <dd>A control plane boot waits with `EtcdJoinWaiting` while another control plane boots or leaves. It also waits while an etcd member is not healthy, an etcd member is a learner, or etcd has a member with the same name.</dd>
   <dt>Leave verdict</dt>
   <dd>The decision whether a control plane can leave etcd now. See [Leave rules](#leave-rules).</dd>
   <dt>ack-etcd-risk</dt>

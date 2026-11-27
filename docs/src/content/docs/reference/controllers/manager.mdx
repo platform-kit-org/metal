@@ -73,8 +73,8 @@ The controllers reconcile the [kinds](kind:index) of the API group. [](ctrl:inde
 | `--media-listen` | `:8443` | The address of the media service (HTTPS). |
 | `--media-url` | empty | `https://host[:port]` where BMCs reach the media service. Empty stops the media service, and with it installs. |
 | `--media-cert-secret` | empty | Secret with the media certificate, read again each minute. Empty uses a self-signed certificate, replaced 10 days before it expires. |
-| `--media-store` | empty | Directory of the media store for embedded installers. |
-| `--media-store-claim` | empty | PersistentVolumeClaim at `--media-store`, which the imager Jobs mount. Needs `--media-store`. |
+| `--media-store` | empty | Directory of the media store for embedded installers. Empty: a directory in the temporary directory of the pod, which holds the downloads only. Then the operator cannot install machines behind a [one-slot BMC](concept:virtual-media-boot#one-slot-bmcs). |
+| `--media-store-claim` | empty | PersistentVolumeClaim at `--media-store`, which the imager Jobs mount. Needs `--media-store`. Empty: the imager builds no installer. |
 | `--imager-repository` | upstream | Where the imager image comes from. The default is `ghcr.io/siderolabs/imager`. |
 | `--imager-digest` | current release | `<version>=sha256:<digest>`. Can repeat. |
 | `--imager-helper-image` | pod image | The image with the manager binary for the imager Jobs. |

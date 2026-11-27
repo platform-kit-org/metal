@@ -458,7 +458,7 @@ func (p *pass) provision(v view, claim mClaim, host mHost) {
 
 // release mirrors HostClaimReconciler.release and finishRelease.
 //
-// go: controller.HostClaimReconciler.release 35999f23f29c
+// go: controller.HostClaimReconciler.release fd4485d6404f
 // go: controller.HostClaimReconciler.finishRelease 0988f8ac9564
 func (p *pass) release(v view) {
 	claim := claimObj(v.Claim)

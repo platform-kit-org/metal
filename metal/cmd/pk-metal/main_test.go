@@ -3,10 +3,13 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/pem"
 	"errors"
 	"flag"
 	"io"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
@@ -23,6 +26,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
 	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
+	"github.com/dennisklein/platform-kit/metal/internal/asset"
 	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
 	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
 )
@@ -183,4 +187,31 @@ func TestInsecureWarns(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, cfg.Insecure)
 	assert.Contains(t, warn.String(), "--bmc-ca")
+}
+
+// TestSimListenPresentsTheServedCertificate: `sim serve --tls` presents the
+// certificate of the simulated BMC. The Certificate resources show it, and a
+// replaced identity reaches the wire.
+func TestSimListenPresentsTheServedCertificate(t *testing.T) {
+	f, err := sim.LoadFixture("generic")
+	require.NoError(t, err)
+	st := sim.NewState(f)
+	ln, err := simListen("127.0.0.1:0", st, true)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = ln.Close() })
+	go func() { _ = http.Serve(ln, sim.NewServer(st)) }()
+	presented := func() *x509.Certificate {
+		conn, err := tls.Dial("tcp", ln.Addr().String(), &tls.Config{InsecureSkipVerify: true})
+		require.NoError(t, err)
+		defer conn.Close()
+		return conn.ConnectionState().PeerCertificates[0]
+	}
+
+	require.NotNil(t, st.ServedLeaf(), "the simulated BMC knows its certificate")
+	assert.Equal(t, st.ServedLeaf().Raw, presented().Raw)
+
+	next, err := asset.EphemeralCert()
+	require.NoError(t, err)
+	st.SetServedCertificate(next)
+	assert.Equal(t, st.ServedLeaf().Raw, presented().Raw, "a new identity reaches the wire")
 }

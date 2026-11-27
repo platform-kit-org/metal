@@ -425,7 +425,7 @@ func claimPass(s state, v view, mask uint8) *pass {
 
 // provision mirrors HostClaimReconciler.provision for the bound host.
 //
-// go: controller.HostClaimReconciler.provision c3c6afc9a724
+// go: controller.HostClaimReconciler.provision 69ab00c3ab5b
 func (p *pass) provision(v view, claim mClaim, host mHost) {
 	boot := v.Ops[slotBoot]
 	withdraw := func() {
@@ -458,7 +458,7 @@ func (p *pass) provision(v view, claim mClaim, host mHost) {
 
 // release mirrors HostClaimReconciler.release and finishRelease.
 //
-// go: controller.HostClaimReconciler.release fb9ebdb97db2
+// go: controller.HostClaimReconciler.release d2866d3d215c
 // go: controller.HostClaimReconciler.finishRelease 0988f8ac9564
 func (p *pass) release(v view) {
 	claim := claimObj(v.Claim)

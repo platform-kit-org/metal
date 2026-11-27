@@ -75,7 +75,7 @@ The operator never approves, with each value. [](howto:approval-permissions) tel
   <Box x={10} y={40} w={120} h={50} label="Propose" sub="manager creates" cat="ctrl" href="/reference/controllers/hostclaim/" />
   <Box x={160} y={40} w={130} h={50} label="Policy" sub="rules 1 to 3" variant="warn" />
   <Box x={320} y={40} w={120} h={50} label="Approve" sub="a person patches" variant="accent" />
-  <Box x={470} y={40} w={110} h={50} label="Policy" sub="rules 4 to 7" variant="warn" />
+  <Box x={470} y={40} w={110} h={50} label="Policy" sub="rules 4 to 8" variant="warn" />
   <Box x={610} y={40} w={100} h={50} label="Run" sub="executor" variant="ok" cat="ctrl" href="/reference/controllers/hostoperation/" />
   <Edge points={[[130, 65], [160, 65]]} />
   <Edge points={[[290, 65], [320, 65]]} />
@@ -105,7 +105,7 @@ The approval of a rollout also names the `planHash` that you read. The [](ctrl:t
   <dt>Why rule 6 names the operator</dt>
   <dd>The operator proposes most operations. A person must approve them. RBAC also stops the operator: it has no `patch` on operations. See [](ref:rbac). Rule 6 is the second lock. No setting changes it.</dd>
   <dt>Why rule 7 is a setting</dt>
-  <dd>A small team cannot always find a second person. With `Allowed`, the record still names who proposed and who approved. A value that is not `Allowed` or `Forbidden` closes the gate. The message names the value.</dd>
+  <dd>A small team cannot always find a second person. With `Allowed`, the record still names who proposed and who approved. See [The `selfApproval` setting](#the-selfapproval-setting).</dd>
   <dt>Why rule 8</dt>
   <dd>The operator proposes most operations as the result of an edit by a person. Without rule 8, that person could approve the result of their own edit. The operator copies the names from the `requested-by` annotations into `spec.requestedBy`. The CRD schema freezes the field.</dd>
 </dl>
@@ -175,11 +175,11 @@ These annotations lift a safety rule of the operator, or decide a step of a chan
 
 ## `requested-by`
 
-The operator proposes most changes itself, as the result of an edit. The proposal names the operator as proposer. If the site forbids self-approval, this policy makes each such edit name the user who made it, in the annotation `metal.platform-kit.org/requested-by`. The operator copies the names into `spec.requestedBy` of the proposal. Rule 8 of `hostoperation-approval` then applies.
+The operator proposes most changes itself, as the result of an edit. The proposal names the operator as proposer. If the site forbids self-approval, this policy makes each such edit name the user who made it, in the annotation `metal.platform-kit.org/requested-by`. The operator copies the names into `spec.requestedBy` of the proposal. Rule 8 of [`hostoperation-approval`](#hostoperation-approval) then applies.
 
 The policy also checks the ConfigMaps with the label `os.platform-kit.org/patch`. They have a binding of their own, `requested-by-patches`. It selects these ConfigMaps by their label before the API server reads the parameters. So without the parameters, a request on another ConfigMap passes. The binding `requested-by` leaves out the ConfigMaps.
 
-The key `selfApproval` of the parameters sets the mode. A missing key is `Allowed`. A value other than `Allowed` is the same as `Forbidden`.
+The key `selfApproval` of the parameters sets the mode. A missing key and another value count as in [The `selfApproval` setting](#the-selfapproval-setting).
 
 | Mode | An edit without the annotation | An edit of an object with the annotation |
 | --- | --- | --- |

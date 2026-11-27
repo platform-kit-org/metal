@@ -1,0 +1,205 @@
+---
+title: Roll out a change to a cluster
+description: Change the machine config, the Talos release or the Kubernetes version of a cluster, and approve the rollout that changes one node at a time.
+type: howto
+xref: { cat: howto, id: roll-out-a-change }
+redirectFrom: [operate/day-2/change-machine-config/, operate/day-2/upgrade-talos/, operate/day-2/upgrade-kubernetes/]
+sidebar:
+  label: Roll out a change
+  order: 7
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Callout from '../../../../components/Callout.astro';
+import RollingUpgrade from '../../../../components/explainers/RollingUpgrade.astro';
+
+## Goal
+
+Send a change to the nodes of one cluster, one node at a time.
+
+## Before you start
+
+- You have the kubeconfig of the management cluster.
+- A person with `pk-metal-approver` can approve. See [](howto:approval-permissions).
+- The cluster is `Available`. Each node is `Ready`.
+- All other rollouts of the cluster are complete. The operator proposes nothing new while one is open.
+- Optional: a [](kind:MaintenanceWindow) covers the machines. A node outside its window waits.
+
+## The changes
+
+| You change | How you ask | Rollout kind | Reboot |
+| --- | --- | --- | --- |
+| [The machine config](#a-new-machine-config) | Edit the TalosCluster or a TalosNode | `Config` | Only if Talos needs it |
+| [The Talos release](#a-new-talos-release) | [](cli:upgrade) `talos` | `TalosUpgrade` | Yes |
+| [The Kubernetes version](#a-new-kubernetes-version) | [](cli:upgrade) `kubernetes` | `KubernetesUpgrade` | Only if Talos needs it |
+| Nothing. Each node reboots. | [Write a TalosRollout](howto:reboot-a-node#reboot-all-nodes) | `Reboot` | Yes |
+
+The operator proposes the first three rollouts. A node that does not reboot is not drained. See [Kinds of rollout](kind:TalosRollout#kinds-of-rollout) for the actions on each node.
+
+<Callout type="note">
+[](cli:upgrade) changes only `spec.talosVersion` or `spec.kubernetesVersion` of the [](kind:TalosCluster). If your TalosCluster is in git, change the field there, and use the command only to read the plan. Otherwise your GitOps tool writes the old version back. See [](concept:gitops).
+</Callout>
+
+## A new machine config
+
+The change is in git and reviewed.
+
+<Steps>
+
+1. Edit the [](kind:TalosCluster) or the [](kind:TalosNode). For example, add a patch.
+
+   ```sh
+   kubectl apply -f cluster.yaml
+   ```
+
+   The operator renders a new config into a new Secret. No machine changes.
+
+2. Wait until the operator compared each `Ready` node with the new config. This takes a few minutes.
+
+   ```sh
+   kubectl get talosnodes -o wide
+   ```
+
+   The column `INSYNC` shows `False` for the nodes that differ. The operator proposes a rollout of the kind `Config`.
+
+</Steps>
+
+If Talos does not say that a reboot is not necessary, the operator plans a reboot.
+A change that you make with `talosctl` by hand is drift too. The next `Config` rollout undoes it.
+
+## A new Talos release
+
+- Talos accepts the new release from the release that each node runs. Talos v1.14 accepts an upgrade from v1.12 or later. The Talos project recommends one minor at a time.
+- [](cli:upgrade) refuses a downgrade.
+- The Talos library of your operator and of your pk-metal knows the new release. See [Upgrade the operator before Talos](ref:versions#upgrade-the-operator-before-talos).
+
+Ask for the new release. The command waits for the proposal and shows the plan.
+
+```sh
+pk-metal upgrade talos prod v1.14.7
+```
+
+The output names the rollout, for example `prod-talosupgrade-1a2b3c4d`.
+
+<RollingUpgrade />
+
+The rollout does not stage an upgrade. A [](act:TalosUpgrade) action with `stage: true` writes the image and reboots the node at once. The upgrade runs early in the next boot. Talos does not drain the node in this mode, so put a `drain` action before it. Use it only when open files stop a normal upgrade.
+
+## A new Kubernetes version
+
+- The Talos release of the cluster supports the new version. [](cli:upgrade) refuses a version that it does not support.
+- The new version has the same minor as the current version, or the next minor. [](cli:upgrade) and the rollout plan refuse a skipped minor and a downgrade. To go from v1.34 to v1.36, do two upgrades.
+
+Ask for the new version. The command waits for the proposal and shows the plan.
+
+```sh
+pk-metal upgrade kubernetes prod v1.36.3
+```
+
+The output names the rollout, for example `prod-kubernetesupgrade-9c8d7e6f`. The rollout changes:
+
+1. The control planes, one at a time. Each gets new API server, controller manager, scheduler and kubelet images.
+2. The kube-proxy DaemonSet. The rollout waits until each kube-proxy pod runs the new image.
+3. The workers. Each gets a new kubelet image.
+
+<Callout type="caution">
+Each control plane gets its new API server and its new kubelet in one config change. A new kubelet can then talk to an API server of the old version. This lasts until the rollout finishes the last control plane. The Kubernetes version-skew policy does not support a kubelet that is newer than the API server. `talosctl upgrade-k8s` updates all API servers first. Keep this window short: approve and resume the rollout without a long pause.
+</Callout>
+
+The rollout does not update the bootstrap manifests in the machine config: CoreDNS, Flannel and other CNI manifests. Talos creates these objects once and does not change an object that exists. They stay at the old version.
+
+<Steps>
+
+1. List the manifests that Talos rendered on a control plane.
+
+   ```sh
+   talosctl -n <control-plane> get manifests
+   ```
+
+2. Find the versions that the new Kubernetes minor needs, in the release notes of CoreDNS and of your CNI.
+
+3. Update CoreDNS and the CNI with the tool that you use for workloads.
+
+</Steps>
+
+## Approve and run the rollout
+
+<Steps>
+
+1. Find the proposed rollout.
+
+   ```sh
+   pk-metal rollout list
+   ```
+
+   The rollout is in the state `AwaitingApproval`.
+
+2. Read the plan. It shows for each node if it reboots.
+
+   ```sh
+   pk-metal rollout show prod-talosupgrade-1a2b3c4d
+   ```
+
+3. Approve the plan.
+
+   ```sh
+   pk-metal rollout approve prod-talosupgrade-1a2b3c4d
+   ```
+
+   The rollout starts on the first control plane.
+
+4. After the first node, examine it. The `Paused` condition of the rollout has the reason `PausedAfterFirstNode`.
+
+   ```sh
+   kubectl get talosnodes -o wide
+   ```
+
+   The first node is `Ready`. After a Talos upgrade, the `VERSION` column shows the new release. After a Kubernetes upgrade, `kubectl --kubeconfig prod.kubeconfig get nodes` shows the new version.
+
+5. Resume the rollout.
+
+   ```sh
+   pk-metal rollout resume prod-talosupgrade-1a2b3c4d
+   ```
+
+   The other nodes follow, one at a time.
+
+</Steps>
+
+<Callout type="caution">
+Do not change the spec again while a rollout waits for approval.
+The plan changes, and the rollout ends with the reason `PlanChanged`.
+</Callout>
+
+## Verify
+
+- `pk-metal rollout show <rollout>` shows `state Succeeded`. `kubectl get talosrollouts` shows `True` in the `COMPLETE` column.
+- After a config change, each TalosNode has `ConfigInSync=True`.
+- After a Talos upgrade, each TalosNode has `VersionCurrent=True`. [](cli:status) shows one version in the `TALOS WANT/RUN` column of the cluster.
+- After a Kubernetes upgrade, the TalosCluster has `VersionsCurrent=True`. [](cli:status) shows one version in the `K8S WANT/RUN` column of the cluster.
+
+## Stop or roll back
+
+- To stop before the next node: `pk-metal rollout pause <rollout>`.
+- To stop for good: `pk-metal rollout abort <rollout>`. A node that runs finishes. The other nodes are `Skipped`.
+- To undo a config change, revert it in git and apply it. The operator proposes a new `Config` rollout back to the old config.
+- The operator does not downgrade Talos or Kubernetes. [](cli:upgrade) refuses a lower version.
+
+## If it fails
+
+| What you see | Go to |
+| --- | --- |
+| No `Config` rollout appears, `ConfigInSync` is `Unknown` | The dry run failed. The message on `DriftUnknown` says why. |
+| `upgrades to version … are not supported` | [Upgrade the operator before Talos](ref:versions#upgrade-the-operator-before-talos) |
+| `Complete=False` with `PlanChanged` | [](rb:rollout-paused) |
+| `Progressing` shows `WaitingForHealth` for a long time | [](rb:rollout-paused) |
+| The rollout stops with `RolloutFailed` | [](rb:operation-failed) |
+| A drain does not end | [](rb:drain-stuck) |
+| A node does not come back | [](rb:node-not-ready) |
+| A node step waits with `SelfDisruption` or `ClusterDisruption` | [](rb:operation-held) |
+
+## Related
+
+- [](kind:TalosRollout), [](cli:rollout), [](act:TalosUpgrade), [](act:TalosApplyConfig)
+- [](concept:rollouts), [](concept:talos-rendering)
+- [](lab:upgrade) runs a Talos upgrade in the virtual lab. [](lab:day2) runs a `Config` rollout.

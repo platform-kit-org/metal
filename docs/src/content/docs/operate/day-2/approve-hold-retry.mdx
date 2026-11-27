@@ -75,7 +75,8 @@ The command reads the operation again after your answer. If the plan changed, it
 
 A hold stops new install, release and node removal proposals for one [](kind:HostClaim). Nothing on the machine changes.
 A hold does not stop BIOS or firmware proposals. For those, use [](howto:maintenance-mode).
-To say no to a proposed install, hold the claim, or remove `spec.os` from the claim.
+To say no to one proposed operation, abort it with [](cli:abort). The operator does not propose it again until you retry it.
+To stop all new install proposals for a claim, hold the claim, or remove `spec.os` from the claim.
 If you delete a proposed install, the operator proposes the same plan again.
 
 <Callout type="caution">

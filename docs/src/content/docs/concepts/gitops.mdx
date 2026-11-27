@@ -61,10 +61,11 @@ The API server compares the name with the login. See [](concept:approval).
 
 ## The requester in git
 
-Each request that makes the operator propose work names its user in the annotation `metal.platform-kit.org/requested-by`. [Who asked for a change](howto:approval-permissions#who-asked-for-a-change) gives the rules, and why the review of the commit must be the second person.
+Each request that makes the operator propose work names its user in the annotation `metal.platform-kit.org/requested-by`. The policy [`requested-by`](ref:admission-policies#requested-by) lists the kinds and the requests. See [](howto:approval-permissions#who-asked-for-a-change).
 
 - On Kubernetes 1.36 or later, install [`requested-by-stamp`](ref:admission-policies#requested-by-stamp). Else put the annotation with the name of the service account in each manifest, for example `metal.platform-kit.org/requested-by: system:serviceaccount:flux-system:kustomize-controller`.
 - A prune is a delete. The API server cannot stamp a delete, so under `selfApproval: Forbidden` the object must name the service account already. It does if the tool made the last change of its spec. If a person changed the object since, for example with a pk-metal command, the annotation names that person. Then the API server refuses the prune. That person deletes the object.
+- `spec.requestedBy` of the proposal names the service account, not the person who wrote the commit. Under `selfApproval: Forbidden`, the author of the commit can approve the result. Make the review of the commit the second person, or approve only commits that another person wrote.
 
 ## The identity that applies
 

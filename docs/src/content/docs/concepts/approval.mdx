@@ -32,7 +32,7 @@ The operator never approves.
   <dt>Self-approval</dt>
   <dd>An approval by the person who proposed the change (`spec.proposedBy`), or whose edit made the operator propose it (`spec.requestedBy`). The key `selfApproval` in the ConfigMap `hostoperation-approval` allows it (`Allowed`, the default) or refuses it (`Forbidden`). See [](howto:approval-permissions).</dd>
   <dt>Automatic approval</dt>
-  <dd>A claim setting, `spec.provisioning.approval: Automatic`. Only an admin can set it.</dd>
+  <dd>A claim setting, `spec.provisioning.approval: Automatic`. Only a member of the admin group can set it.</dd>
 </dl>
 
 ## What needs approval

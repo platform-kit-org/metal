@@ -46,8 +46,7 @@ func TestStatusRolloutTable(t *testing.T) {
 		metav1.Condition{Type: osv1alpha1.ConditionComplete, Status: "False", Reason: osv1alpha1.ReasonPlanChanged})
 	health.CreationTimestamp = metav1.NewTime(moved.CreationTimestamp.Add(time.Hour))
 
-	rep := buildReport(nil, nil, nil, nil, nil)
-	addRollouts(&rep, []osv1alpha1.TalosRollout{*health, *done, *moved})
+	rep := buildStatus(topInput{Rollouts: []osv1alpha1.TalosRollout{*health, *done, *moved}}, nil)
 	assert.False(t, rep.NeedsAttention, "waiting for health between nodes is the plan working; the alert covers a long wait")
 	out := renderReport(rep)
 	assert.Contains(t, out, "ROLLOUT")
@@ -57,13 +56,11 @@ func TestStatusRolloutTable(t *testing.T) {
 
 	// With no later rollout (one that a person wrote, or the proposer's last
 	// round), nobody carries the change: a person decides.
-	rep = buildReport(nil, nil, nil, nil, nil)
-	addRollouts(&rep, []osv1alpha1.TalosRollout{*done, *moved})
+	rep = buildStatus(topInput{Rollouts: []osv1alpha1.TalosRollout{*done, *moved}}, nil)
 	assert.True(t, rep.NeedsAttention, "a plan that changed with no later rollout waits for a person")
 	assert.Regexp(t, `moved\s+lab\s+Upgrade\s+0/1\s+PlanChanged`, renderReport(rep))
 
-	rep = buildReport(nil, nil, nil, nil, nil)
-	addRollouts(&rep, []osv1alpha1.TalosRollout{*canary, *health, *done})
+	rep = buildStatus(topInput{Rollouts: []osv1alpha1.TalosRollout{*canary, *health, *done}}, nil)
 	assert.True(t, rep.NeedsAttention, "a rollout paused after its first node waits for a person")
 	out = renderReport(rep)
 	assert.Regexp(t, `upgrade-1\s+lab\s+Upgrade\s+1/3\s+PausedAfterFirstNode\s+alice`, out)

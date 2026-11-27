@@ -26,8 +26,7 @@ import (
 // rack is a small cluster: one healthy host, one host whose install failed,
 // two BMCs (one dead), a bound claim, a claim that lost the race for its
 // machine, and operations in every phase status shows differently.
-func rack() ([]metalv1alpha1.Host, []metalv1alpha1.ManagementEndpoint, []metalv1alpha1.HostClaim,
-	[]metalv1alpha1.HostOperation, []osv1alpha1.TalosNode) {
+func rack() topInput {
 	hosts := []metalv1alpha1.Host{
 		{
 			ObjectMeta: metav1.ObjectMeta{Name: "simx12b000001"},
@@ -137,12 +136,12 @@ func rack() ([]metalv1alpha1.Host, []metalv1alpha1.ManagementEndpoint, []metalv1
 		ObjectMeta: metav1.ObjectMeta{Name: "node-2"},
 		Spec:       osv1alpha1.TalosNodeSpec{Role: osv1alpha1.RoleWorker, Address: "10.0.0.12"},
 	}}
-	return hosts, eps, claims, ops, nodes
+	return topInput{Hosts: hosts, Endpoints: eps, Claims: claims, Ops: ops, Nodes: nodes}
 }
 
 func TestRenderStatus(t *testing.T) {
-	hosts, eps, claims, ops, nodes := rack()
-	rep := buildReport(hosts, eps, claims, ops, nodes)
+	in := rack()
+	rep := buildStatus(in, nil)
 	out := renderReport(rep)
 
 	// Column content, not tabwriter's widths, is the contract: assert row shapes.
@@ -173,15 +172,15 @@ func TestRenderStatus(t *testing.T) {
 	assert.True(t, rep.NeedsAttention)
 
 	// No unbound claims → no claims section; no unfinished ops → no operations section.
-	out = renderReport(buildReport(hosts, eps, claims[:1], ops[1:2], nodes))
+	in.Claims, in.Ops = in.Claims[:1], in.Ops[1:2]
+	out = renderReport(buildStatus(in, nil))
 	assert.NotContains(t, out, "\nCLAIM")
 	assert.NotContains(t, out, "OPERATION")
 }
 
 // TestStatusJSONShape pins the documented -o json keys: scripts depend on them.
 func TestStatusJSONShape(t *testing.T) {
-	hosts, eps, claims, ops, nodes := rack()
-	b, err := json.Marshal(buildReport(hosts, eps, claims, ops, nodes))
+	b, err := json.Marshal(buildStatus(rack(), nil))
 	require.NoError(t, err)
 
 	var doc map[string]any
@@ -216,35 +215,35 @@ func TestStatusJSONShape(t *testing.T) {
 	assert.Len(t, doc["operations"], 3, "json lists every operation, succeeded ones too")
 
 	// An empty cluster still has every list, as [] and not null.
-	b, err = json.Marshal(buildReport(nil, nil, nil, nil, nil))
+	b, err = json.Marshal(buildStatus(topInput{}, nil))
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"version":1,"needsAttention":false,"hosts":[],"operations":[],"endpoints":[],"claims":[],"clusters":[],"nodes":[],"rollouts":[]}`, string(b))
 }
 
 func TestStatusExitCodes(t *testing.T) {
 	ctx := context.Background()
-	hosts, eps, claims, ops, nodes := rack()
+	in := rack()
 
-	healthy := fakeClient(&hosts[0], &eps[2])
+	healthy := fakeClient(&in.Hosts[0], &in.Endpoints[2])
 	var out bytes.Buffer
 	code, err := runStatus(ctx, healthy, "table", &out)
 	require.NoError(t, err)
 	assert.Equal(t, exitOK, code, out.String())
 
 	var objs []client.Object
-	for i := range hosts {
-		objs = append(objs, &hosts[i])
+	for i := range in.Hosts {
+		objs = append(objs, &in.Hosts[i])
 	}
-	for i := range eps {
-		objs = append(objs, &eps[i])
+	for i := range in.Endpoints {
+		objs = append(objs, &in.Endpoints[i])
 	}
-	for i := range claims {
-		objs = append(objs, &claims[i])
+	for i := range in.Claims {
+		objs = append(objs, &in.Claims[i])
 	}
-	for i := range ops {
-		objs = append(objs, &ops[i])
+	for i := range in.Ops {
+		objs = append(objs, &in.Ops[i])
 	}
-	objs = append(objs, &nodes[0])
+	objs = append(objs, &in.Nodes[0])
 	out.Reset()
 	code, err = runStatus(ctx, fakeClient(objs...), "json", &out)
 	require.NoError(t, err)
@@ -254,7 +253,7 @@ func TestStatusExitCodes(t *testing.T) {
 	assert.True(t, rep.NeedsAttention)
 
 	// Waiting for approval alone needs a person too.
-	code, err = runStatus(ctx, fakeClient(&hosts[0], &eps[2], &ops[0]), "table", &out)
+	code, err = runStatus(ctx, fakeClient(&in.Hosts[0], &in.Endpoints[2], &in.Ops[0]), "table", &out)
 	require.NoError(t, err)
 	assert.Equal(t, exitAttention, code)
 
@@ -289,8 +288,8 @@ func TestStatusFailsOnAKindItMayNotRead(t *testing.T) {
 // TestStatusWithoutOSKinds: a cluster without the TalosNode kind installed
 // still has a status; only the NODE address stays empty.
 func TestStatusWithoutOSKinds(t *testing.T) {
-	hosts, eps, _, _, _ := rack()
-	cl := fake.NewClientBuilder().WithScheme(newScheme()).WithObjects(&hosts[0], &eps[2]).
+	in := rack()
+	cl := fake.NewClientBuilder().WithScheme(newScheme()).WithObjects(&in.Hosts[0], &in.Endpoints[2]).
 		WithInterceptorFuncs(interceptor.Funcs{
 			List: func(ctx context.Context, c client.WithWatch, list client.ObjectList, opts ...client.ListOption) error {
 				if _, ok := list.(*osv1alpha1.TalosNodeList); ok {
@@ -321,7 +320,7 @@ func TestExplainClaimAwaitingApproval(t *testing.T) {
 // TestStatusEtcdTurnNeedsNoPerson: a claim that waits for its turn in etcd
 // shows the reason, but only a refused removal needs a person.
 func TestStatusEtcdTurnNeedsNoPerson(t *testing.T) {
-	hosts, eps, claims, _, nodes := rack()
+	in := rack()
 	for _, tc := range []struct {
 		reason    string
 		attention bool
@@ -330,10 +329,10 @@ func TestStatusEtcdTurnNeedsNoPerson(t *testing.T) {
 		{metalv1alpha1.ReasonRemovalWaiting, false},
 		{metalv1alpha1.ReasonEtcdJoinWaiting, false},
 	} {
-		claim := claims[0].DeepCopy()
+		claim := in.Claims[0].DeepCopy()
 		claim.Status.BlockedOn = tc.reason
 		claim.Status.Conditions[1].Reason = tc.reason
-		rep := buildReport(hosts[1:2], eps, []metalv1alpha1.HostClaim{*claim}, nil, nodes)
+		rep := buildStatus(topInput{Hosts: in.Hosts[1:2], Endpoints: in.Endpoints, Claims: []metalv1alpha1.HostClaim{*claim}, Nodes: in.Nodes}, nil)
 		assert.Equal(t, tc.reason, rep.Claims[0].BlockedOn)
 		assert.Equal(t, tc.reason, rep.Hosts[0].BlockedOn, "the host row shows its claim's reason")
 		assert.Equal(t, tc.attention, rep.Claims[0].NeedsAttention, tc.reason)
@@ -344,13 +343,14 @@ func TestStatusEtcdTurnNeedsNoPerson(t *testing.T) {
 // TestStatusShowsAHeldBoundClaim: a bound claim shows on its host row only,
 // so the hold shows there.
 func TestStatusShowsAHeldBoundClaim(t *testing.T) {
-	hosts, eps, claims, _, nodes := rack()
-	claim := claims[0].DeepCopy()
+	in := rack()
+	claim := in.Claims[0].DeepCopy()
 	claim.Annotations = map[string]string{holdAnnotation: "disk swap"}
-	out := renderReport(buildReport(hosts, eps, []metalv1alpha1.HostClaim{*claim}, nil, nodes))
+	in.Claims = []metalv1alpha1.HostClaim{*claim}
+	out := renderReport(buildStatus(in, nil))
 	assert.Regexp(t, `(?m)^simhw2288v5000391\s.*\sOperationFailed \(on hold\)$`, out)
 
-	claim.Status.BlockedOn = ""
-	out = renderReport(buildReport(hosts, eps, []metalv1alpha1.HostClaim{*claim}, nil, nodes))
+	in.Claims[0].Status.BlockedOn = ""
+	out = renderReport(buildStatus(in, nil))
 	assert.Regexp(t, `(?m)^simhw2288v5000391\s.*\s1/2\s+\(on hold\)$`, out, "a handed-off claim on hold")
 }

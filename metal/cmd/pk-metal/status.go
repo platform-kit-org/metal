@@ -9,8 +9,8 @@ import (
 	"os"
 	"slices"
 	"strings"
-	"text/tabwriter"
 
+	"github.com/GSI-HPC/go-clikit/cliout"
 	"github.com/GSI-HPC/go-clikit/termtext"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -522,15 +522,21 @@ func (t table) write(sb *strings.Builder, always bool) {
 	if sb.Len() > 0 {
 		sb.WriteString("\n")
 	}
-	w := tabwriter.NewWriter(sb, 2, 0, 2, ' ', 0)
-	fmt.Fprintln(w, t.header)
-	for _, r := range t.rows {
-		fmt.Fprintln(w, strings.Join(r, "\t"))
-	}
-	_ = w.Flush()
+	_ = writeTable(sb, t.header, t.rows)
 	for _, n := range t.notes {
 		fmt.Fprintf(sb, "  %s\n", termtext.Escape(n))
 	}
+}
+
+// writeTable writes rows under a header of column names separated by tabs.
+// cliout aligns the columns by the width that a terminal gives the text, and
+// escapes each cell: a cell can hold the text of a BMC or a cluster.
+func writeTable(w io.Writer, header string, rows [][]string) error {
+	t := cliout.Table{Rows: rows}
+	for _, name := range strings.Split(header, "\t") {
+		t.Columns = append(t.Columns, cliout.Column{Name: name})
+	}
+	return t.Write(w, false)
 }
 
 // note is the "why" line under a table: the controller's sentence, or the bare

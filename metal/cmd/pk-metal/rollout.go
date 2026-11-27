@@ -7,7 +7,6 @@ import (
 	"os"
 	"slices"
 	"strings"
-	"text/tabwriter"
 	"time"
 
 	"github.com/GSI-HPC/go-clikit/termtext"
@@ -138,8 +137,7 @@ func listRollouts(ctx context.Context, cl client.Client, w, errOut io.Writer, no
 		return nil
 	}
 	slices.SortFunc(list.Items, func(a, b osv1alpha1.TalosRollout) int { return strings.Compare(a.Name, b.Name) })
-	tw := tabwriter.NewWriter(w, 2, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "ROLLOUT\tCLUSTER\tKIND\tTARGET\tNODES\tSTATE\tAPPROVED\tAGE")
+	var rows [][]string
 	for i := range list.Items {
 		ro := &list.Items[i]
 		r := rolloutRow(ro)
@@ -147,11 +145,10 @@ func listRollouts(ctx context.Context, cl client.Client, w, errOut io.Writer, no
 		if !ro.CreationTimestamp.IsZero() {
 			age = shortDuration(now.Sub(ro.CreationTimestamp.Time))
 		}
-		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d/%d\t%s\t%s\t%s\n", r.Name, r.Cluster, r.Kind,
-			orDash(rolloutTarget(ro)), r.NodesDone, r.NodesTotal, r.State, orDash(r.ApprovedBy), age)
+		rows = append(rows, []string{r.Name, r.Cluster, r.Kind, orDash(rolloutTarget(ro)),
+			fmt.Sprintf("%d/%d", r.NodesDone, r.NodesTotal), r.State, orDash(r.ApprovedBy), age})
 	}
-	_ = tw.Flush()
-	return nil
+	return writeTable(w, "ROLLOUT\tCLUSTER\tKIND\tTARGET\tNODES\tSTATE\tAPPROVED\tAGE", rows)
 }
 
 func rolloutTarget(ro *osv1alpha1.TalosRollout) string {

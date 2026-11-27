@@ -409,7 +409,7 @@ func (r *HostClaimReconciler) installPlan(ctx context.Context, claim *metalv1alp
 		if err != nil {
 			return plan, nil, nil, metalv1alpha1.ReasonNoBootableMedia, err.Error(), nil
 		}
-		plan.Target, plan.Mode = target, overrideMode(shape.mode)
+		plan.Target, plan.Mode = target, boot.OverrideMode(shape.mode)
 	}
 	switch kind {
 	case shapeEmbedded:
@@ -555,17 +555,6 @@ func recordHandOff(claim *metalv1alpha1.HostClaim, hostName, nodeName, digest st
 	if booted != nil {
 		claim.Status.HandOff.Operation = booted.Namespace + "/" + booted.Name
 	}
-}
-
-// overrideMode is the override mode a boot asks for, given the one the system
-// serves. The media boot UEFI: a system serving another mode would take the
-// override as a legacy boot, so the mode goes along; one serving UEFI already
-// needs nothing, and one serving none is not asked for it (it may refuse).
-func overrideMode(served string) string {
-	if served != "" && served != "UEFI" {
-		return "UEFI"
-	}
-	return ""
 }
 
 // bootsNode: the operation acts on the host and waits for the node to check in.

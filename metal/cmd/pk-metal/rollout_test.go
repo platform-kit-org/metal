@@ -184,6 +184,7 @@ func TestResumePauseAbort(t *testing.T) {
 	ro := planned()
 	ro.Spec.Approval = osv1alpha1.RolloutApproval{ApprovedBy: "alice", PlanHash: planHash}
 	ro.Spec.Paused = true
+	ro.Status.Steps = []osv1alpha1.RolloutStepStatus{{State: osv1alpha1.RolloutNodeSucceeded}, {State: osv1alpha1.RolloutNodePending}, {State: osv1alpha1.RolloutNodePending}}
 	cl := fakeClientAs("bob", ro)
 	require.NoError(t, resumeRollout(ctx, cl, ro.Name, &bytes.Buffer{}))
 	resumed := fetch(t, cl, ro)
@@ -203,4 +204,33 @@ func TestResumePauseAbort(t *testing.T) {
 	unapproved.Name = "other"
 	require.NoError(t, cl.Create(ctx, unapproved))
 	require.ErrorContains(t, resumeRollout(ctx, cl, "other", &bytes.Buffer{}), "approve it first")
+}
+
+// A resume before the first node is done must not lift the pause after it:
+// the controller skips that pause when the resume annotation names the plan.
+func TestResumeKeepsTheFirstNodePause(t *testing.T) {
+	ctx := context.Background()
+	running := func(paused bool) *osv1alpha1.TalosRollout {
+		ro := planned()
+		ro.Spec.Approval = osv1alpha1.RolloutApproval{ApprovedBy: "alice", PlanHash: planHash}
+		ro.Spec.Paused = paused
+		ro.Status.Steps = []osv1alpha1.RolloutStepStatus{{State: osv1alpha1.RolloutNodeRunning}, {State: osv1alpha1.RolloutNodePending}, {State: osv1alpha1.RolloutNodePending}}
+		return ro
+	}
+
+	t.Run("refused while the first node runs", func(t *testing.T) {
+		ro := running(false)
+		cl := fakeClientAs("bob", ro)
+		require.ErrorContains(t, resumeRollout(ctx, cl, ro.Name, &bytes.Buffer{}), "pauses after it")
+		assert.Empty(t, fetch(t, cl, ro).Annotations[osv1alpha1.AnnotationRolloutResume])
+	})
+	t.Run("a pause by a person is lifted, the pause after the first node stays", func(t *testing.T) {
+		ro := running(true)
+		cl := fakeClientAs("bob", ro)
+		require.NoError(t, resumeRollout(ctx, cl, ro.Name, &bytes.Buffer{}))
+		got := fetch(t, cl, ro)
+		assert.False(t, got.Spec.Paused)
+		assert.Empty(t, got.Annotations[osv1alpha1.AnnotationRolloutResume])
+		assert.Equal(t, "bob", got.Annotations[metalv1alpha1.AnnotationRequestedBy])
+	})
 }

@@ -10,7 +10,6 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
@@ -220,7 +219,6 @@ func (r *HostClaimReconciler) removeNode(ctx context.Context, claim *metalv1alph
 		if err := r.Create(ctx, op); err != nil && !apierrors.IsAlreadyExists(err) {
 			return err
 		}
-		logf.FromContext(ctx).Info("proposed node removal", "operation", op.Namespace+"/"+op.Name, "node", node.Name, "host", host.Name)
 	}
 	ref := op.Namespace + "/" + op.Name
 	ex := meta.FindStatusCondition(op.Status.Conditions, metalv1alpha1.ConditionExecuted)

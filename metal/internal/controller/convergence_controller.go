@@ -19,7 +19,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
-	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 
 	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
@@ -420,7 +419,6 @@ func (r *ConvergenceReconciler) proposePlan(ctx context.Context, host *metalv1al
 		return "", "", err
 	}
 	ref := op.Namespace + "/" + op.Name
-	logf.FromContext(ctx).Info("proposed operation", "operation", ref, "host", host.Name, "reason", p.reason)
 	*p.memory = &metalv1alpha1.ProposedPlan{PlanHash: hash, Operation: ref}
 	return metalv1alpha1.ReasonAwaitingOperation, p.drift + "; operation " + ref + " proposed", nil
 }
@@ -452,7 +450,6 @@ func (r *ConvergenceReconciler) planVerdict(ctx context.Context, plan *metalv1al
 		return metalv1alpha1.ReasonAwaitingOperation, "operation " + plan.Operation + " in flight", false, nil
 	case c.Status == metav1.ConditionFalse:
 		if _, ok := op.Annotations[metalv1alpha1.AnnotationRetry]; ok {
-			logf.FromContext(ctx).Info("retry requested; replacing the failed proposal", "operation", plan.Operation)
 			// Preconditioned on the object read: a retry mark is honoured
 			// for the failed operation it was set on, never for another
 			// that took its name since.

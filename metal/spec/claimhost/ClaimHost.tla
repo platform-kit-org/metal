@@ -202,7 +202,7 @@ ClaimBind(c) ==
 \* (liveBoundHosts); the release operations from the cache.
 \* go: controller.HostClaimReconciler.finishRelease 0988f8ac9564
 \* go: controller.HostClaimReconciler.liveBoundHosts d4c505783ee8
-\* go: controller.HostClaimReconciler.release 1a276ff648be
+\* go: controller.HostClaimReconciler.release d6ef307830e3
 \* go: controller.HostClaimReconciler.recordPowerOff c0f1bdd325c8
 \* go: controller.HostClaimReconciler.releaseAll 8a801d51daa2
 \* go: controller.runsNode 0029e5e5ef0d

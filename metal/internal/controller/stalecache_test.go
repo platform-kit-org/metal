@@ -164,7 +164,7 @@ func TestMemberFinalizerReadsTheClaimsFromTheAPIServer(t *testing.T) {
 	api := fake.NewClientBuilder().WithScheme(s).WithObjects(node, installed).WithStatusSubresource(node, installed).Build()
 
 	cache := staleList(api, func(l *metalv1alpha1.HostClaimList) { l.Items = []metalv1alpha1.HostClaim{*claim} })
-	r := &TalosNodeMemberReconciler{Client: cache, APIReader: api, OperationsNamespace: "pk-metal"}
+	r := &TalosNodeMemberReconciler{Client: cache, APIReader: api, CredentialsNamespace: "pk-metal"}
 	reason, _, err := r.blocked(t.Context(), node)
 	require.NoError(t, err)
 	assert.Equal(t, osv1alpha1.ReasonMachineAssigned, reason, "the claim's record of the install holds the node")
@@ -188,7 +188,7 @@ func TestMemberFinalizerReadsTheClusterFromTheAPIServer(t *testing.T) {
 		return nil
 	})
 	r := &TalosNodeMemberReconciler{Client: cache, APIReader: lab.r.Client,
-		Dial: lab.fleet.Dialer(), CredentialsNamespace: "pk-metal", OperationsNamespace: "pk-metal"}
+		Dial: lab.fleet.Dialer(), CredentialsNamespace: "pk-metal"}
 
 	reason, _, err := r.blocked(t.Context(), node)
 	require.NoError(t, err)

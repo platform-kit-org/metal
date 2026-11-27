@@ -180,7 +180,7 @@ func TestApproveRolloutWhatWasShown(t *testing.T) {
 			now.Status.Plan = now.Status.Plan[:1]
 		}, "changed since its plan was shown"},
 		{"an abort between the read and the patch is refused with --yes",
-			func(now *osv1alpha1.TalosRollout) { now.Spec.Abort = true }, "changed since its plan was shown"},
+			func(now *osv1alpha1.TalosRollout) { now.Spec.Abort = true }, "was aborted; there is nothing to approve"},
 		{"a status write with the same plan is read again and approved",
 			func(now *osv1alpha1.TalosRollout) { now.Status.Conditions[0].Message = "3 nodes, checked again" }, ""},
 	} {

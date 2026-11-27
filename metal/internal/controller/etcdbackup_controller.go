@@ -603,14 +603,6 @@ func pickMember(rep *etcdReport, cps []osv1alpha1.TalosNode) (*memberSource, str
 	return nil, "no healthy etcd member runs on a control-plane TalosNode"
 }
 
-// SetupWithManager wires both backup reconcilers: they are one lane.
-func (b *EtcdBackups) SetupWithManager(mgr ctrl.Manager) error {
-	if err := (&EtcdBackupPolicyReconciler{b}).SetupWithManager(mgr); err != nil {
-		return err
-	}
-	return (&EtcdSnapshotReconciler{b}).SetupWithManager(mgr)
-}
-
 func (r *EtcdSnapshotReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&osv1alpha1.EtcdSnapshot{}, builder.WithPredicates(predicate.GenerationChangedPredicate{})).

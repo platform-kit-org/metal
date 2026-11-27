@@ -423,9 +423,11 @@ func claimPass(s state, v view, mask uint8) *pass {
 	return p
 }
 
-// provision mirrors HostClaimReconciler.provision for the bound host.
+// provision mirrors HostClaimReconciler.provision and handedOff for the
+// bound host.
 //
-// go: controller.HostClaimReconciler.provision 69ab00c3ab5b
+// go: controller.HostClaimReconciler.handedOff fb248396eee9
+// go: controller.HostClaimReconciler.provision 8fe9e90dec28
 func (p *pass) provision(v view, claim mClaim, host mHost) {
 	boot := v.Ops[slotBoot]
 	withdraw := func() {
@@ -443,6 +445,7 @@ func (p *pass) provision(v view, claim mClaim, host mHost) {
 		withdraw()
 		p.updateClaim(v.Claim, func(c *mClaim) { c.Finalizer, c.HandOff, c.HandOffByOp = true, true, byOp })
 	case boot.Exists && opSucceeded(opObj(boot)):
+		withdraw()
 		p.updateClaim(v.Claim, func(c *mClaim) { c.Finalizer, c.HandOff, c.HandOffByOp = true, true, true })
 	case held(claim):
 		withdraw()

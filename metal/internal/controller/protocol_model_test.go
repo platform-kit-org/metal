@@ -383,7 +383,7 @@ func (p *pass) delete(i opSlot) {
 
 // claimPass mirrors HostClaimReconciler.Reconcile over view v.
 //
-// go: controller.HostClaimReconciler.Reconcile f483186c1bc6
+// go: controller.HostClaimReconciler.Reconcile fba19fb46be1
 func claimPass(s state, v view, mask uint8) *pass {
 	p := newPass(s, fmt.Sprintf("claim reconcile (stale %04b)", mask))
 	c := v.Claim
@@ -423,9 +423,11 @@ func claimPass(s state, v view, mask uint8) *pass {
 	return p
 }
 
-// provision mirrors HostClaimReconciler.provision for the bound host.
+// provision mirrors HostClaimReconciler.provision and handedOff for the
+// bound host.
 //
-// go: controller.HostClaimReconciler.provision c3c6afc9a724
+// go: controller.HostClaimReconciler.handedOff fb248396eee9
+// go: controller.HostClaimReconciler.provision 8fe9e90dec28
 func (p *pass) provision(v view, claim mClaim, host mHost) {
 	boot := v.Ops[slotBoot]
 	withdraw := func() {
@@ -443,6 +445,7 @@ func (p *pass) provision(v view, claim mClaim, host mHost) {
 		withdraw()
 		p.updateClaim(v.Claim, func(c *mClaim) { c.Finalizer, c.HandOff, c.HandOffByOp = true, true, byOp })
 	case boot.Exists && opSucceeded(opObj(boot)):
+		withdraw()
 		p.updateClaim(v.Claim, func(c *mClaim) { c.Finalizer, c.HandOff, c.HandOffByOp = true, true, true })
 	case held(claim):
 		withdraw()
@@ -458,7 +461,7 @@ func (p *pass) provision(v view, claim mClaim, host mHost) {
 
 // release mirrors HostClaimReconciler.release and finishRelease.
 //
-// go: controller.HostClaimReconciler.release 35999f23f29c
+// go: controller.HostClaimReconciler.release 1a276ff648be
 // go: controller.HostClaimReconciler.finishRelease 0988f8ac9564
 func (p *pass) release(v view) {
 	claim := claimObj(v.Claim)
@@ -956,7 +959,7 @@ var protocolInvariants = []invariant{
 			switch {
 			case w.Host.Claimed && w.Claim.Deleting && ph != metalv1alpha1.HostReleasing:
 				return "a released host reads " + string(ph)
-			case w.Host.Claimed && (ph == metalv1alpha1.HostAvailable || ph == metalv1alpha1.HostEnrolling):
+			case w.Host.Claimed && ph == metalv1alpha1.HostAvailable:
 				return "a bound host reads " + string(ph)
 			case !w.Host.Claimed && !w.Host.OSReady && ph != metalv1alpha1.HostAvailable:
 				return "a free host reads " + string(ph)

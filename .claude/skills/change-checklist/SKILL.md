@@ -23,7 +23,7 @@ Paths are from the repository root; the Go module is `metal/`.
 | An admission policy (`metal/config/policy`, `metal/config/name-stamp`) | The envtest policy tests. `reference/security/admission-policies.mdx`. A stamp and the validating policy of the same field must agree. | envtest `TestNameStampMatchesTheValidatingPolicies` |
 | A function that a model names (a `\* go:` line in `metal/spec/*/*.tla`, a `// go:` line in `internal/controller/protocol_model_test.go`) | The operator or the pass below the line, if the code does something new. `concepts/protocol-model.mdx` if the steps change. | `TestSpecSync`; its message says what to do |
 | A decision that a later pass cannot undo | Read its inputs through the API reader, mark the function `//pk:uncached`, add it to `mustBeUncached`, write a stale-cache test. A row in "Reads from the API server" of `concepts/architecture.mdx`. See the skill `stale-cache-fix`. | `mise run lint:reads` |
-| A new action of a HostOperation | The table "Add an action" of `project/develop.mdx`: eleven places, three of them with no check. | Partly unit tests |
+| A new action of a HostOperation | See the table "Add an action" of `project/develop.mdx`. | Partly unit tests |
 | A controller | Its page under `reference/controllers/`: watches, loop, writes, failure modes, tests. | `docs:check` for the links only |
 
 ## Before you commit

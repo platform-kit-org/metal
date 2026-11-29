@@ -82,22 +82,23 @@ func rolloutCovers(ro *osv1alpha1.TalosRollout, op *metalv1alpha1.HostOperation)
 // gateRollout is the executor's hook: called from Reconcile once the
 // approval gate is passed, it fails an operation the rollout it names does not
 // cover, before the operation starts. stop says Reconcile returns res, err.
-func (r *HostOperationReconciler) gateRollout(ctx context.Context, op *metalv1alpha1.HostOperation,
-	setCond func(string, metav1.ConditionStatus, string, string), flush func() error) (res ctrl.Result, stop bool, err error) {
+func (p *opPass) gateRollout() (res ctrl.Result, stop bool, err error) {
+	op := p.op
 	if op.Spec.RolloutRef == nil || op.Status.Baseline != nil {
 		return ctrl.Result{}, false, nil
 	}
-	why, err := r.rolloutRefusal(ctx, op)
+	why, err := p.r.rolloutRefusal(p.ctx, op)
 	if err != nil {
 		return ctrl.Result{}, true, err
 	}
 	if why == "" {
 		// A person's own approval of the operation stays as it is.
 		if !op.ApprovalRequired() {
-			setCond(metalv1alpha1.ConditionApproved, metav1.ConditionTrue, metalv1alpha1.ReasonApprovalNotRequired,
+			p.setCond(metalv1alpha1.ConditionApproved, metav1.ConditionTrue, metalv1alpha1.ReasonApprovalNotRequired,
 				"covered by the approval of rollout "+op.Spec.RolloutRef.Name)
 		}
 		return ctrl.Result{}, false, nil
 	}
-	return r.refuse(op, setCond, flush, "rollout", metalv1alpha1.ReasonRolloutRefused, why+"; nothing was done to the machine")
+	res, err = p.refuse(metalv1alpha1.ReasonRolloutRefused, why+"; nothing was done to the machine")
+	return res, true, err
 }

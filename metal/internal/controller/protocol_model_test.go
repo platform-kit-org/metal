@@ -189,7 +189,7 @@ func bootObj(o mOp) *metalv1alpha1.HostOperation {
 	op.Spec.HostRef.Name = "host-a"
 	op.Spec.Actions = actions
 	for i := range o.Steps {
-		op.Status.Steps = append(op.Status.Steps, metalv1alpha1.OperationStep{Action: actionName(actions[i]), Phase: "Succeeded"})
+		op.Status.Steps = append(op.Status.Steps, metalv1alpha1.OperationStep{Action: actions[i].Key(), Phase: "Succeeded"})
 	}
 	return op
 }
@@ -571,7 +571,7 @@ func (p *pass) unbind(read mHost) bool {
 // executorPass mirrors HostOperationReconciler.Reconcile for slot i: at most
 // one step per pass, which only adds interleavings.
 //
-// go: controller.HostOperationReconciler.Reconcile a4e984120610
+// go: controller.HostOperationReconciler.Reconcile 127c0d6bb4ac
 func executorPass(s state, v view, mask uint8, i opSlot, fail bool) *pass {
 	verb := "pass"
 	if fail {

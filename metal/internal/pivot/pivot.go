@@ -23,6 +23,7 @@ package pivot
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"time"
@@ -203,12 +204,13 @@ func (m *Mover) logf(format string, args ...any) {
 }
 
 // wait polls cond until it reports done, an error, or the timeout passes.
-// what names the wait in the timeout error.
+// what names the wait in the timeout error. When ctx ends first (Ctrl-C),
+// the error is ctx's.
 func (m *Mover) wait(ctx context.Context, what string, cond func(context.Context) (bool, error)) error {
-	ctx, cancel := context.WithTimeout(ctx, m.Options.Timeout)
+	wctx, cancel := context.WithTimeout(ctx, m.Options.Timeout)
 	defer cancel()
-	err := poll.Until(ctx, poll.Every(m.Options.Poll), cond)
-	if err != nil && ctx.Err() != nil {
+	err := poll.Until(wctx, poll.Every(m.Options.Poll), cond)
+	if errors.Is(err, context.DeadlineExceeded) && wctx.Err() != nil && ctx.Err() == nil {
 		return fmt.Errorf("gave up after %s waiting for %s", m.Options.Timeout, what)
 	}
 	return err

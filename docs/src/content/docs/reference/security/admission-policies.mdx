@@ -154,7 +154,7 @@ Three kinds have no approval of their own. So some of their changes are an admin
 - Labels and annotations of a profile need no admin.
 - The sink includes the S3 endpoint, the bucket, `credentialsSecretRef` and `caSecretRef`. `spec.interval`, `spec.retention` and `spec.suspend` need no admin.
 - The CRD schema refuses an `http://` S3 endpoint unless [`allowPlainHTTP`](kind:EtcdBackupPolicy#spec.sink.s3.allowPlainHTTP) is `true`. Set it only for a store in a lab.
-- Each person who can patch a cluster can make the time shorter, or remove it. The on-call role can patch clusters.
+- Each person who can patch a cluster can make the time shorter, or remove it. The roles `pk-metal-oncall` and `pk-metal-admin` can patch clusters.
 - Each refusal says who you are, your groups, and where group membership comes from.
 
 ## `guard-lift`

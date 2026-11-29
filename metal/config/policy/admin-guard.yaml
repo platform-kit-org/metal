@@ -25,8 +25,8 @@
 # The CRD caps it at 720h for everyone; this policy caps it at 24h (the
 # default) for everyone but the admin group:
 #   - only a member of the admin group sets spec.credentials.ttl to more
-#     than 24h. Anybody who may patch the cluster (pk-metal-oncall) may
-#     shorten the ttl or remove it.
+#     than 24h. Anybody who may patch the cluster (pk-metal-oncall,
+#     pk-metal-admin) may shorten the ttl or remove it.
 #
 # The admin group comes from the parameters of hostoperation-approval.yaml; a
 # missing ConfigMap denies every create and update of the three kinds: the

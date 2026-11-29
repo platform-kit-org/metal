@@ -4,7 +4,7 @@ description: Build the operator image, write a site overlay and apply it to the 
 type: howto
 xref: { cat: howto, id: install-operator }
 sidebar:
-  order: 1
+  order: 5
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -102,21 +102,19 @@ The overlay is a kustomize directory. It adds the values of your site to the bas
 
 8. In `manager_args.yaml`, set `--media-url` to `https://<address>:30443`. The address is the one that the BMCs reach.
 
-9. In `ledger.yaml`, write one line for each BMC that you know now. You can add lines later. See [](howto:enroll-hosts).
+9. In `bindings.yaml`, replace the example groups of the approvers and of the persons on call with groups of your site. See [The roles](howto:approval-permissions#the-roles).
 
-10. In `bindings.yaml`, replace the example groups of the approvers and of the persons on call with groups of your site. See [The roles](howto:approval-permissions#the-roles).
+10. In `approval.yaml`, set `selfApproval`. See [Choose the `selfApproval` setting](howto:approval-permissions#choose-the-selfapproval-setting). After the first apply, only a member of the admin group can change it.
 
-11. In `approval.yaml`, set `selfApproval`. See [Choose the `selfApproval` setting](howto:approval-permissions#choose-the-selfapproval-setting). After the first apply, only a member of the admin group can change it.
+11. If the admin group of your site is not `pk-metal:admins`, write its name in `adminGroup` of `approval.yaml`. Write the same name in the two subjects of `pk-metal-admin` in `bindings.yaml`. A later change needs a member of the old group.
 
-12. If the admin group of your site is not `pk-metal:admins`, write its name in `adminGroup` of `approval.yaml`. Write the same name in the two subjects of `pk-metal-admin` in `bindings.yaml`. A later change needs a member of the old group.
+12. Replace `bmc-ca.crt` with the CA certificate of your BMCs. See [BMC certificates](#bmc-certificates).
 
-13. Replace `bmc-ca.crt` with the CA certificate of your BMCs. See [BMC certificates](#bmc-certificates).
+13. If a BMC has only one usable media slot, remove the comment mark from the component `media-store` in `kustomization.yaml`. See [One-slot BMCs](#one-slot-bmcs).
 
-14. If a BMC has only one usable media slot, remove the comment mark from the component `media-store` in `kustomization.yaml`. See [One-slot BMCs](#one-slot-bmcs).
+14. On Kubernetes older than 1.36, remove the component `name-stamp` from `kustomization.yaml`. See [](ref:admission-policies#requested-by-stamp).
 
-15. On Kubernetes older than 1.36, remove the component `name-stamp` from `kustomization.yaml`. See [](ref:admission-policies#requested-by-stamp).
-
-16. In `networkpolicy.yaml`, set the CIDR of your BMC network. Only that network can fetch boot media. Until you set it, each mount fails with a connection error. Behind SNAT, add the node network too. See [](ref:media-store#network-policy).
+15. In `networkpolicy.yaml`, set the CIDR of your BMC network. Only that network can fetch boot media. Until you set it, each mount fails with a connection error. Behind SNAT, add the node network too. See [](ref:media-store#network-policy).
 
 </Steps>
 
@@ -124,13 +122,13 @@ The overlay is a kustomize directory. It adds the values of your site to the bas
 
 <Steps>
 
-17. Show what the overlay makes. Read the Deployment at the end.
+16. Show what the overlay makes. Read the Deployment at the end.
 
     ```sh
     kubectl kustomize overlays/site | less
     ```
 
-18. Apply the overlay. Server-side apply is necessary, because the CRDs are large.
+17. Apply the overlay. Server-side apply is necessary, because the CRDs are large.
 
     ```sh
     kubectl apply --server-side --force-conflicts -k overlays/site
@@ -138,7 +136,7 @@ The overlay is a kustomize directory. It adds the values of your site to the bas
 
     Use this command for each later apply. After a [pivot](howto:pivot), `--force-conflicts` makes the overlay the owner of its fields again.
 
-19. Wait for the manager.
+18. Wait for the manager.
 
     ```sh
     kubectl -n pk-metal rollout status deployment/pk-metal-manager --timeout=180s

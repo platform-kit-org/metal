@@ -571,7 +571,7 @@ func (p *pass) unbind(read mHost) bool {
 // executorPass mirrors HostOperationReconciler.Reconcile for slot i: at most
 // one step per pass, which only adds interleavings.
 //
-// go: controller.HostOperationReconciler.Reconcile f843cf7f50df
+// go: controller.HostOperationReconciler.Reconcile a308f867d4af
 func executorPass(s state, v view, mask uint8, i opSlot, fail bool) *pass {
 	verb := "pass"
 	if fail {
@@ -605,6 +605,9 @@ func executorPass(s state, v view, mask uint8, i opSlot, fail bool) *pass {
 		}
 		return p
 	}
+	// A pass that finds its host or BMC lock taken (passLocks) writes Queued
+	// and comes back later. The model runs the passes on one host one at a
+	// time, so it has no such pass, and the write changes no other state.
 	if obj.Status.Baseline == nil {
 		if maintenance(v.Host) {
 			return p

@@ -334,8 +334,7 @@ func TestPivot(t *testing.T) {
 	require.NoError(t, cl.Create(ctx, &metalv1alpha1.EndpointProfile{ObjectMeta: metav1.ObjectMeta{Name: "no-bmc"},
 		Spec: metalv1alpha1.EndpointProfileSpec{Match: metav1.LabelSelector{MatchLabels: map[string]string{"pivot-test": "none"}}}}))
 	require.NoError(t, cl.Create(ctx, pvcPolicy("mgmt-daily", "mgmt", recipientA, 3)))
-	installPolicy(t, ctx, cl, "endpointprofile-guard.yaml", "etcdbackuppolicy-guard.yaml",
-		"settings-guard.yaml", "taloscluster-credentials-guard.yaml")
+	installPolicy(t, ctx, cl, "admin-guard.yaml", "settings-guard.yaml")
 
 	source, err := pivot.NewCluster("bootstrap", src.cfg, src.scheme)
 	require.NoError(t, err)

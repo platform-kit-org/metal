@@ -51,8 +51,7 @@ func TestAdmissionPolicies(t *testing.T) {
 	cl := st.cl
 
 	installApprovalPolicy(t, ctx, cl, "op-sa")
-	installPolicy(t, ctx, cl, "hostclaim-provisioning.yaml", "etcdbackuppolicy-guard.yaml", "endpointprofile-guard.yaml",
-		"taloscluster-credentials-guard.yaml")
+	installPolicy(t, ctx, cl, "hostclaim-provisioning.yaml", "admin-guard.yaml")
 
 	// userClient adds system:masters: these clients test admission, not RBAC.
 	alice := st.userClient(t, "alice")

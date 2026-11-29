@@ -292,8 +292,6 @@ func (r *HostClaimReconciler) provision(ctx context.Context, claim *metalv1alpha
 		if err := r.Create(ctx, op); err != nil && !apierrors.IsAlreadyExists(err) {
 			return err
 		}
-		logf.FromContext(ctx).Info("proposed boot operation", "operation", op.Namespace+"/"+op.Name,
-			"host", hostName, "node", node.Name, "approvalRequired", *op.Spec.Approval.Required)
 		if *op.Spec.Approval.Required {
 			return hold(metalv1alpha1.ReasonAwaitingApproval, awaitsApprovalMessage(claim, op, "boot", "install"))
 		}
@@ -687,8 +685,8 @@ func (r *HostClaimReconciler) withdraw(ctx context.Context, ops []metalv1alpha1.
 }
 
 // deleteOps deletes each operation of ops that pick selects (each one when
-// pick is nil) and that is not being deleted yet, with a line in the manager
-// log and in the audit trail. An operation that is gone is no error.
+// pick is nil) and that is not being deleted yet, with a line in the audit
+// trail. An operation that is gone is no error.
 func (r *HostClaimReconciler) deleteOps(ctx context.Context, ops []metalv1alpha1.HostOperation,
 	pick func(*metalv1alpha1.HostOperation) bool, reason audit.DeleteReason, why string) error {
 	for i := range ops {
@@ -696,7 +694,6 @@ func (r *HostClaimReconciler) deleteOps(ctx context.Context, ops []metalv1alpha1
 		if !op.DeletionTimestamp.IsZero() || (pick != nil && !pick(op)) {
 			continue
 		}
-		logf.FromContext(ctx).Info("deleted operation", "operation", op.Namespace+"/"+op.Name, "reason", reason, "why", why)
 		if err := deleteOp(ctx, r.Client, r.Audit, op, reason, why); client.IgnoreNotFound(err) != nil {
 			return err
 		}
@@ -1082,7 +1079,6 @@ func (r *HostClaimReconciler) release(ctx context.Context, claim *metalv1alpha1.
 			// taken back, and none is made. One already running finishes.
 			if held && (op == nil || op.AwaitsApproval()) {
 				if op != nil {
-					logf.FromContext(ctx).Info("withdrew release proposal of a held claim", "operation", op.Namespace+"/"+op.Name)
 					if err := deleteOp(ctx, r.Client, r.Audit, op, audit.DeleteWithdrawn,
 						"claim "+claim.Namespace+"/"+claim.Name+" is held before anyone approved its release"); client.IgnoreNotFound(err) != nil {
 						return false, err
@@ -1141,8 +1137,6 @@ func (r *HostClaimReconciler) release(ctx context.Context, claim *metalv1alpha1.
 				if err := r.Create(ctx, op); err != nil && !apierrors.IsAlreadyExists(err) {
 					return false, err
 				}
-				logf.FromContext(ctx).Info("proposed release operation", "operation", op.Namespace+"/"+op.Name,
-					"host", host.Name, "approvalRequired", *op.Spec.Approval.Required)
 			}
 			ex := meta.FindStatusCondition(op.Status.Conditions, metalv1alpha1.ConditionExecuted)
 			switch {
@@ -1170,7 +1164,11 @@ func (r *HostClaimReconciler) release(ctx context.Context, claim *metalv1alpha1.
 			// could not wipe is gone too.
 			delete(host.Annotations, metalv1alpha1.AnnotationDiskNotWiped)
 		}
-		if err := r.releaseAll(ctx, []metalv1alpha1.Host{*host}); err != nil {
+		how := "unbound as it is: no boot of the claim ran on it"
+		if op != nil {
+			how = "released by operation " + op.Namespace + "/" + op.Name
+		}
+		if err := r.releaseAll(ctx, []metalv1alpha1.Host{*host}, how); err != nil {
 			return false, err
 		}
 	}
@@ -1240,9 +1238,13 @@ func (r *HostClaimReconciler) bootRanUncached(ctx context.Context, claim *metalv
 		if op.Spec.HostRef.Name != hostName || op.Finished() {
 			continue
 		}
+		// The API server can refuse this delete by design, so its audit
+		// line comes after the delete and not before it (deleteOp).
 		uid, rv := op.UID, op.ResourceVersion
-		err := deleteOp(ctx, r.Client, r.Audit, op, audit.DeleteStopped, why,
-			client.Preconditions{UID: &uid, ResourceVersion: &rv})
+		err := r.Delete(ctx, op, client.Preconditions{UID: &uid, ResourceVersion: &rv})
+		if err == nil {
+			r.Audit.Deleted(opObject(op), audit.DeleteStopped, why)
+		}
 		if apierrors.IsConflict(err) {
 			return false, fmt.Errorf("boot operation %s/%s changed since it was read; reading it again: %w",
 				op.Namespace, op.Name, err)

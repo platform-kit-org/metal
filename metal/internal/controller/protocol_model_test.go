@@ -383,7 +383,7 @@ func (p *pass) delete(i opSlot) {
 
 // claimPass mirrors HostClaimReconciler.Reconcile over view v.
 //
-// go: controller.HostClaimReconciler.Reconcile fba19fb46be1
+// go: controller.HostClaimReconciler.Reconcile 11e5864fd8a6
 func claimPass(s state, v view, mask uint8) *pass {
 	p := newPass(s, fmt.Sprintf("claim reconcile (stale %04b)", mask))
 	c := v.Claim
@@ -427,7 +427,7 @@ func claimPass(s state, v view, mask uint8) *pass {
 // bound host.
 //
 // go: controller.HostClaimReconciler.handedOff fb248396eee9
-// go: controller.HostClaimReconciler.provision 8fe9e90dec28
+// go: controller.HostClaimReconciler.provision 62d01b3e92ea
 func (p *pass) provision(v view, claim mClaim, host mHost) {
 	boot := v.Ops[slotBoot]
 	withdraw := func() {
@@ -461,8 +461,8 @@ func (p *pass) provision(v view, claim mClaim, host mHost) {
 
 // release mirrors HostClaimReconciler.release and finishRelease.
 //
-// go: controller.HostClaimReconciler.release 1a276ff648be
-// go: controller.HostClaimReconciler.finishRelease 0988f8ac9564
+// go: controller.HostClaimReconciler.release f6161978ce08
+// go: controller.HostClaimReconciler.finishRelease 58b8a9b818a1
 func (p *pass) release(v view) {
 	claim := claimObj(v.Claim)
 	isHeld := held(v.Claim)
@@ -571,7 +571,7 @@ func (p *pass) unbind(read mHost) bool {
 // executorPass mirrors HostOperationReconciler.Reconcile for slot i: at most
 // one step per pass, which only adds interleavings.
 //
-// go: controller.HostOperationReconciler.Reconcile f843cf7f50df
+// go: controller.HostOperationReconciler.Reconcile a4e984120610
 func executorPass(s state, v view, mask uint8, i opSlot, fail bool) *pass {
 	verb := "pass"
 	if fail {
@@ -605,6 +605,9 @@ func executorPass(s state, v view, mask uint8, i opSlot, fail bool) *pass {
 		}
 		return p
 	}
+	// A pass that finds its host or BMC lock taken (passLocks) writes Queued
+	// and comes back later. The model runs the passes on one host one at a
+	// time, so it has no such pass, and the write changes no other state.
 	if obj.Status.Baseline == nil {
 		if maintenance(v.Host) {
 			return p

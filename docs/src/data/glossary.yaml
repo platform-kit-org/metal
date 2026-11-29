@@ -257,12 +257,13 @@ terms:
     kind: noun
     domain: redfish
     forms: [grant, grants, media grant, media grants]
-    see: concept:virtual-media-boot
+    see: ref:media-store#grants
     related: [media-service, virtual-media]
     def: >-
-      A random token in the media URL for one boot image. The first BMC
-      address that uses it owns it. The grant stops when the operation ends. A
-      medium that carries a secret also gets a one-time user name and password.
+      A random token in the media URL for one medium of one operation. The
+      first address that fetches it owns it. The grant stops when the
+      operation ends. A medium that carries a secret also gets a one-time
+      user name and password.
 
   - id: media-service
     term: media service

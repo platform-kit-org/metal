@@ -62,12 +62,11 @@ func (r *HostOperationReconciler) waiverRefusal(ctx context.Context, op *metalv1
 
 // gateWaiver fails an operation that waiverRefusal refuses, before it
 // starts. stop says Reconcile returns res, err.
-func (r *HostOperationReconciler) gateWaiver(ctx context.Context, op *metalv1alpha1.HostOperation,
-	setCond func(string, metav1.ConditionStatus, string, string), flush func() error) (res ctrl.Result, stop bool, err error) {
-	if op.Status.Baseline != nil {
+func (p *opPass) gateWaiver() (res ctrl.Result, stop bool, err error) {
+	if p.op.Status.Baseline != nil {
 		return ctrl.Result{}, false, nil
 	}
-	why, err := r.waiverRefusal(ctx, op)
+	why, err := p.r.waiverRefusal(p.ctx, p.op)
 	if err != nil {
 		return ctrl.Result{}, true, err
 	}
@@ -75,6 +74,7 @@ func (r *HostOperationReconciler) gateWaiver(ctx context.Context, op *metalv1alp
 		return ctrl.Result{}, false, nil
 	}
 	msg := why + "; nothing was done to the machine"
-	setCond(metalv1alpha1.ConditionApproved, metav1.ConditionFalse, metalv1alpha1.ReasonWaiverRefused, msg)
-	return r.refuse(op, setCond, flush, "operation", metalv1alpha1.ReasonWaiverRefused, msg)
+	p.setCond(metalv1alpha1.ConditionApproved, metav1.ConditionFalse, metalv1alpha1.ReasonWaiverRefused, msg)
+	res, err = p.refuse(metalv1alpha1.ReasonWaiverRefused, msg)
+	return res, true, err
 }

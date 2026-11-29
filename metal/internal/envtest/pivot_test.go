@@ -314,25 +314,28 @@ func TestPivot(t *testing.T) {
 	setSelfApproval(t, ctx, cl, ptr.To("Forbidden"))
 	// Objects that the other policies guard: a rollout that waits for its
 	// approval, a finished one, a profile and a backup policy. Then the
-	// other policies, so that the source has all of config/policy.
+	// other policies, so that the source has all of config/policy. The
+	// approval policy guards rollouts too: the operator proposes both, and
+	// alice approves the finished one.
 	planHash := "sha256:" + strings.Repeat("0", 64)
-	rollout := func(name string, approval osv1alpha1.RolloutApproval) *osv1alpha1.TalosRollout {
+	rollout := func(name string) *osv1alpha1.TalosRollout {
 		return &osv1alpha1.TalosRollout{ObjectMeta: metav1.ObjectMeta{Name: name}, Spec: osv1alpha1.TalosRolloutSpec{
-			ClusterRef: osv1alpha1.Reference{Name: "mgmt"}, Kind: osv1alpha1.RolloutReboot, ProposedBy: operator, Approval: approval}}
+			ClusterRef: osv1alpha1.Reference{Name: "mgmt"}, Kind: osv1alpha1.RolloutReboot, ProposedBy: operator}}
 	}
-	require.NoError(t, cl.Create(ctx, rollout("mgmt-reboot", osv1alpha1.RolloutApproval{})))
-	finished := rollout("mgmt-rebooted", osv1alpha1.RolloutApproval{ApprovedBy: "alice", PlanHash: planHash})
-	require.NoError(t, cl.Create(ctx, finished))
+	require.NoError(t, managerCl.Create(ctx, rollout("mgmt-reboot")))
+	finished := rollout("mgmt-rebooted")
+	require.NoError(t, managerCl.Create(ctx, finished))
+	proposed := finished.DeepCopy()
+	finished.Spec.Approval = osv1alpha1.RolloutApproval{ApprovedBy: "alice", PlanHash: planHash}
+	require.NoError(t, aliceCl.Patch(ctx, finished, client.MergeFrom(proposed)))
 	finished.Status.Conditions = []metav1.Condition{{Type: osv1alpha1.ConditionComplete, Status: metav1.ConditionTrue,
 		Reason: "RolloutSucceeded", LastTransitionTime: metav1.Now()}}
 	require.NoError(t, cl.Status().Update(ctx, finished))
 	require.NoError(t, cl.Create(ctx, &metalv1alpha1.EndpointProfile{ObjectMeta: metav1.ObjectMeta{Name: "no-bmc"},
 		Spec: metalv1alpha1.EndpointProfileSpec{Match: metav1.LabelSelector{MatchLabels: map[string]string{"pivot-test": "none"}}}}))
 	require.NoError(t, cl.Create(ctx, pvcPolicy("mgmt-daily", "mgmt", recipientA, 3)))
-	for _, file := range []string{"talosrollout-approval.yaml", "endpointprofile-guard.yaml", "etcdbackuppolicy-guard.yaml",
-		"settings-guard.yaml", "taloscluster-credentials-guard.yaml"} {
-		installPolicy(t, ctx, cl, file)
-	}
+	installPolicy(t, ctx, cl, "endpointprofile-guard.yaml", "etcdbackuppolicy-guard.yaml",
+		"settings-guard.yaml", "taloscluster-credentials-guard.yaml")
 
 	source, err := pivot.NewCluster("bootstrap", src.cfg, src.scheme)
 	require.NoError(t, err)

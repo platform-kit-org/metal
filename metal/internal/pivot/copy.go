@@ -336,7 +336,7 @@ func (m *Mover) untilAdmitted(ctx context.Context, write func() error) error {
 
 // approvalFields are the fields of spec.approval that only the approver
 // sets, for each kind with an approval gate
-// (config/policy/hostoperation-approval.yaml, talosrollout-approval.yaml).
+// (config/policy/hostoperation-approval.yaml).
 var approvalFields = map[string][]string{
 	"HostOperation": {"approvedBy"},
 	"TalosRollout":  {"approvedBy", "planHash"},

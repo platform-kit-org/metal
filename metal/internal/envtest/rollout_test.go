@@ -38,7 +38,6 @@ func TestRollout(t *testing.T) {
 	ctx := t.Context()
 	operator := whoAmI(t, ctx, cl)
 	installApprovalPolicy(t, ctx, cl, operator)
-	installPolicy(t, ctx, cl, "talosrollout-approval.yaml")
 	aliceCl := st.userClient(t, "alice")
 	bobCl := st.userClient(t, "bob")
 
@@ -202,6 +201,8 @@ func TestRollout(t *testing.T) {
 		require.NoError(t, approve(bobCl, "bob", ro.Status.PlanHash))
 		ro = getRollout(upgrade)
 		assert.ErrorContains(t, approve(aliceCl, "alice", ro.Status.PlanHash), "write-once")
+		assert.ErrorContains(t, approve(bobCl, "bob", "sha256:"+strings.Repeat("0", 64)), "write-once",
+			"the approved plan does not change")
 	})
 
 	st.run(t, "the first control plane goes alone, and the rollout pauses after it", func(t *testing.T) {

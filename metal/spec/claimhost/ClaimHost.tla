@@ -173,7 +173,7 @@ DeleteClaim(c) ==
 \* The cached claim exists and is not being deleted: AddFinalizer, bind,
 \* writeStatus. Each write is an Update; the first conflict ends the pass.
 \* go: controller.HostClaimReconciler.Reconcile 11e5864fd8a6
-\* go: controller.HostClaimReconciler.bind 158f537988a0
+\* go: controller.HostClaimReconciler.bind 0394aedc4493
 \* go: controller.HostClaimReconciler.writeStatus eaf9514465d0
 ClaimBind(c) ==
     LET cl   == cache.claims[c]
@@ -200,7 +200,7 @@ ClaimBind(c) ==
 \* The cached claim is being deleted and carries the finalizer:
 \* finishRelease and release. The hosts come from the API reader
 \* (liveBoundHosts); the release operations from the cache.
-\* go: controller.HostClaimReconciler.finishRelease 0988f8ac9564
+\* go: controller.HostClaimReconciler.finishRelease 58b8a9b818a1
 \* go: controller.HostClaimReconciler.liveBoundHosts d4c505783ee8
 \* go: controller.HostClaimReconciler.release f6161978ce08
 \* go: controller.HostClaimReconciler.recordPowerOff c0f1bdd325c8
@@ -260,7 +260,7 @@ ClaimGone(c) ==
 \* HostReconciler.Reconcile: projectOS from the cached node, factsFor with
 \* the cached claim, StampHost, and a status apply when the result differs
 \* from the cached status.
-\* go: controller.HostReconciler.Reconcile 81bb2fe02c4b
+\* go: controller.HostReconciler.Reconcile 610e8aea4c33
 \* go: controller.HostReconciler.applyStatus fa6d4ae428f6
 HostReconcile ==
     LET h  == cache.hosts

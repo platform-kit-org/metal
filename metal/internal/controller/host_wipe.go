@@ -76,13 +76,13 @@ func (r *hostWipeReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 			if err := r.Update(ctx, host); err != nil {
 				return ctrl.Result{}, client.IgnoreNotFound(err)
 			}
-			logf.FromContext(ctx).Info("host wiped", "host", host.Name, "operation", op.Namespace+"/"+op.Name)
+			logf.FromContext(ctx).Info("host wiped", "operation", op.Namespace+"/"+op.Name)
 		}
 		return ctrl.Result{}, nil
 	}
 	// The DiskWiped condition points a person to the log for why.
 	notProposed := func(why string) (ctrl.Result, error) {
-		logf.FromContext(ctx).Info("wipe not proposed", "host", host.Name, "why", why)
+		logf.FromContext(ctx).Info("wipe not proposed", "message", why)
 		return ctrl.Result{}, nil
 	}
 	if _, maint := inMaintenance(host); maint {

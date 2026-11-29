@@ -37,6 +37,7 @@ import (
 
 	gf "github.com/stmcginnis/gofish"
 	"github.com/stmcginnis/gofish/schemas"
+	"k8s.io/utils/ptr"
 
 	"github.com/dennisklein/platform-kit/metal/internal/bmc"
 	"github.com/dennisklein/platform-kit/metal/internal/poll"
@@ -1010,9 +1011,9 @@ func (c *client) Systems(ctx context.Context) ([]bmc.System, error) {
 			Model:         s.Model,
 			PowerState:    bmc.PowerState(s.PowerState),
 			LastResetTime: parseResetTime(s.LastResetTime),
-			MemoryGiB:     int(derefF(s.MemorySummary.TotalSystemMemoryGiB)),
+			MemoryGiB:     int(ptr.Deref(s.MemorySummary.TotalSystemMemoryGiB, 0)),
 			CPUModel:      s.ProcessorSummary.Model,
-			CPUCount:      int(derefU(s.ProcessorSummary.Count)),
+			CPUCount:      int(ptr.Deref(s.ProcessorSummary.Count, 0)),
 			BootProgress:  string(s.BootProgress.LastState),
 			BootOverride: bmc.BootOverride{
 				Target:  string(s.Boot.BootSourceOverrideTarget),
@@ -1055,7 +1056,7 @@ func (c *client) sweepDrives(s *schemas.ComputerSystem) []bmc.Drive {
 		out = append(out, bmc.Drive{
 			Model:       d.Model,
 			Serial:      d.SerialNumber,
-			CapacityGiB: derefI(d.CapacityBytes) >> 30,
+			CapacityGiB: ptr.Deref(d.CapacityBytes, 0) >> 30,
 			MediaType:   string(d.MediaType),
 			Protocol:    string(d.Protocol),
 		})
@@ -1245,25 +1246,4 @@ func compareIDs(a, b string) int {
 		return an - bn
 	}
 	return strings.Compare(a, b)
-}
-
-func derefF(p *float64) float64 {
-	if p == nil {
-		return 0
-	}
-	return *p
-}
-
-func derefU(p *uint) uint {
-	if p == nil {
-		return 0
-	}
-	return *p
-}
-
-func derefI(p *int) int {
-	if p == nil {
-		return 0
-	}
-	return *p
 }

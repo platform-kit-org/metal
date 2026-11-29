@@ -13,11 +13,11 @@ The Go module is in `metal/`. Run tasks from the repository root.
 | --- | --- |
 | `mise run test` | Each change to Go code. Minutes. |
 | `go test -run <Name> ./internal/<pkg>/` in `metal/` | While you work on one test. |
-| `mise run envtest` | A change to a controller, a CRD, RBAC or an admission policy. About 5 minutes; run one test with `go test -run`. |
-| `mise run lint` | Before each commit: golangci-lint (also gofmt and goimports), the typed checks, shellcheck, govulncheck. |
+| `mise run envtest` | A change to a controller, a CRD, RBAC or an admission policy. About 5 minutes; run one test with `mise run envtest -run <Name>`. A plain `go test` skips these tests and prints `ok`. |
+| `mise run lint` | Before each commit: golangci-lint (also gofmt and goimports), the typed checks, shellcheck, govulncheck, promtool. |
 | `mise run spec` | After a change to a TLA+ specification in `metal/spec`, or to a Go function that one names. Needs a Java runtime. |
 | `mise run generate`, then `mise run generate:check` | After a change to API types, kubebuilder markers, `pk-metal` commands or the glossary. |
-| `mise run docs:check` and `mise run docs:lint` | After a change to a page. |
+| `mise run docs:check` | After a change to a page. It also runs `docs:lint`. |
 
 Never edit a generated file: `metal/config/crd/`, `metal/config/rbac/role.yaml`,
 `docs/src/data/generated/`, `zz_generated.deepcopy.go`. The hook in
@@ -32,7 +32,7 @@ the check to make a change pass.
 | --- | --- | --- |
 | A decision that a later pass cannot undo reads its inputs through the API reader (`r.reader()`, `APIReader`), not the cache. Mark the function `//pk:uncached`. A function that removes a finalizer has `//pk:uncached`, or `//pk:cached-ok <reason>`. | Two rollouts on one cluster, a second key for a BMC identity, an old password set again, a finalizer released while a claim held the node. | `mise run lint:reads` (`internal/lint`). Each fixed decision is in `mustBeUncached`. |
 | A field selector on a list from the API reader names a field that the CRD declares with `// +kubebuilder:selectablefield`. In unit tests, give the fake client the same field with `WithIndex`. | The API server refuses the list, and nothing starts. The fake client accepts any field. | `TestFieldSelectorsAreSelectableFields`, envtest `TestAPIServerFiltersByHostAndCluster`. |
-| A change of the code of a Go function that a model names (a `\* go:` line in a TLA+ specification in `metal/spec`, a `// go:` line in `internal/controller/protocol_model_test.go`) also changes the model. | The model proves an older protocol. | `TestSpecSync` (`go test ./spec`, part of `mise run test`). Read the part of the model below the line, change it if the code does something new, run `mise run spec` or `TestProtocolModel`, then record with `go test ./spec -run TestSpecSync/<file> -update`. |
+| A change of the code of a Go function that a model names (a `\* go:` line in a TLA+ specification in `metal/spec`, a `// go:` line in `internal/controller/protocol_model_test.go`) also changes the model. | The model proves an older protocol. | `TestSpecSync` (`go test ./spec`, part of `mise run test`). Its failure message says what to do. |
 | An alert names only series that the manager serves, and a runbook that exists. | An alert that never fires. | `TestAlertRulesNameServedSeriesAndRunbooks`, `mise run metrics:rules`. |
 | A name stamp (mutating policy) and the validating policy of the same field agree. | The API server writes a value that the next check refuses. | envtest `TestNameStampMatchesTheValidatingPolicies`. |
 | A runbook step uses only what `pk-metal-oncall` may do. | 403 in the first step of an incident. | envtest `TestOnCallRole` lists the steps. Add a case when a runbook gets a new `kubectl` verb or resource. |
@@ -51,9 +51,9 @@ the check to make a change pass.
 
 ## Keep the repository consistent
 
-A change is complete when the code, the tests, the docs and the generated
-files agree. `.claude/skills/change-checklist` lists what else to change for
-each kind of change.
+The skill `.claude/skills/change-checklist` lists what else to change for each
+kind of change, so that the code, the tests, the docs and the generated files
+agree.
 
 ## Writing
 

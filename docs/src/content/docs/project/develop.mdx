@@ -41,7 +41,7 @@ Each level is slower than the one before it, and it proves more. Run the lowest 
 | TLA+ model check | `mise run spec` | TLC on the specifications in `spec`. See [](ref:protocol-model). | Minutes | A Java runtime. The task downloads the TLA+ tools. |
 | Kind tier | `mise run e2e:kind` | The operator against kind, a simulated BMC, Talos in a container | Many minutes | Docker, a kind cluster named `pk-metal` |
 | VM tier | `mise run e2e:qemu` | A simulated BMC with a QEMU machine. A real install from virtual media. | Many minutes | KVM, QEMU, OVMF |
-| Virtual lab | `mise run lab:up`, then `mise run lab:wait`, in a clone of the repository lab with `PK_METAL_DIR` set to this work tree | kind, the operator image, QEMU machines, real Talos and Kubernetes | 15 minutes or more | See [](lab:page/operator) and [](lab:page/prerequisites) |
+| Virtual lab | `mise run lab:up`, then `mise run lab:wait` | kind, the operator image, QEMU machines, real Talos and Kubernetes | 15 minutes or more | See [](lab:page/prerequisites) |
 | Fuzz | `mise run fuzz` | Each Go fuzz target for a short time | Minutes | Go |
 | Hardware checks | `mise run test:hardware` | One real BMC, read only. See [](cli:check#check-the-client-against-real-hardware). | Minutes | `PK_METAL_HW_URL` and `PK_METAL_BMC_PASSWORD` |
 
@@ -73,7 +73,7 @@ Also run the tasks that your change needs:
 | `lint:go` | `golangci-lint` with the configuration in `.golangci.yml`. It also fails on a file that `gofmt` or `goimports` would change. `golangci-lint fmt` writes the change. |
 | `lint:phase` | The phase rule. See the invariants below. |
 | `lint:reads` | The rule for uncached reads. See the invariants below. |
-| `lint:shell` | `bash -n` and `shellcheck` for the scripts in `hack/` and `.claude/hooks/` |
+| `lint:shell` | `bash -n` and `shellcheck` for the scripts in `lab/`, `hack/` and `.claude/hooks/` |
 | `lint:vuln` | `govulncheck`: the known vulnerabilities in the code that the module calls. It reads `vuln.go.dev`. |
 | `metrics:rules` | `promtool`: the alert rules in `config/prometheus` and their unit tests |
 | `generate` | Writes the deepcopy code, the CRDs, the role of the manager and the reference data of this site |

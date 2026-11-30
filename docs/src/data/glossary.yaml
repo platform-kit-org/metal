@@ -1884,5 +1884,5 @@ terms:
     see: lab:page/lab-yaml
     related: [lab-yaml, virtual-lab]
     def: >-
-      The file lab.yaml of the repository lab. It gives the cluster name, the versions, the size
+      The file lab/lab.yaml. It gives the cluster name, the versions, the size
       and the shape of the lab machines.

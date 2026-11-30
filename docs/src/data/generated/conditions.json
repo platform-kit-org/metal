@@ -4,280 +4,280 @@
       "name": "ConditionReachable",
       "value": "Reachable",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the management endpoint answers Redfish over its address."
     },
     {
       "name": "ConditionInventoried",
       "value": "Inventoried",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "discovery has populated the endpoint's status facts."
     },
     {
       "name": "ConditionVerified",
       "value": "Verified",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "org assertion matches discovery (Asset serial vs Redfish — two independent origins). False is alert-and-hold, never destructive."
     },
     {
       "name": "ConditionConfigured",
       "value": "Configured",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the matched EndpointProfile is applied (creds/TLS/NTP)."
     },
     {
       "name": "ConditionInspected",
       "value": "Inspected",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the host's hardware inventory is gathered."
     },
     {
       "name": "ConditionFirmwareConverged",
       "value": "FirmwareConverged",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "firmware matches the matched FirmwareProfile. Firmware converges before BIOS — the BIOS schema depends on firmware."
     },
     {
       "name": "ConditionSystemFirmwareConverged",
       "value": "SystemFirmwareConverged",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "on a Host, whether the system firmware (BIOS/UEFI, NIC, RAID) its FirmwareProfiles ask for is what the inventory reports. Absent when no profile asks for any."
     },
     {
       "name": "ConditionBiosConverged",
       "value": "BiosConverged",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "BIOS settings match the materialized BiosSettings."
     },
     {
       "name": "ConditionBooted",
       "value": "Booted",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the OS payload has been handed off and the machine came up."
     },
     {
       "name": "ConditionOSReady",
       "value": "OSReady",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the node reports OS-level readiness (Talos machine status)."
     },
     {
       "name": "ConditionDrifted",
       "value": "Drifted",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the world moved with no active HostOperation (e.g. a LastResetTime advance) — information, not error."
     },
     {
       "name": "ConditionApprovalPending",
       "value": "ApprovalPending",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a proposed HostOperation awaits its human gate. The reason of True is the operation's spec.reason (BiosConvergence, Provisioning) or, for an operation that a person asked for, its first action (PowerCycle)."
     },
     {
       "name": "ConditionMaintenance",
       "value": "Maintenance",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a person put the host in maintenance (annotation metal.platform-kit.org/maintenance); the message is their reason. Absent otherwise."
     },
     {
       "name": "ConditionBound",
       "value": "Bound",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the HostClaim holds its Host (the authoritative pointer is Host.spec.claimRef; this condition is the claim's view of it)."
     },
     {
       "name": "ConditionProvisioned",
       "value": "Provisioned",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "on a HostClaim with OS intent — the bound machine runs the named node's config. False carries what the operator waits on or why it holds; True means the hand-off happened."
     },
     {
       "name": "ConditionDeletionHeld",
       "value": "DeletionHeld",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "on a Host or ManagementEndpoint. A person deleted it, but a claim still holds the machine. The object stays (finalizer metal.platform-kit.org/claim-protection) until the claim releases the machine."
     },
     {
       "name": "ConditionConverged",
       "value": "Converged",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "on a BiosSettings — the machine's managed attributes match the materialized desired state. The Host's BiosConverged mirrors it."
     },
     {
       "name": "ConditionApproved",
       "value": "Approved",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the HostOperation's human gate. False is AwaitingApproval; True carries who (or that the disruption policy waived it)."
     },
     {
       "name": "ConditionExecuted",
       "value": "Executed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the HostOperation's outcome. Unknown while queued or executing; a False is terminal — disruptive one-shots never auto-retry."
     },
     {
       "name": "ConditionMaterialized",
       "value": "Materialized",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "on an Asset — the operator found the BMC's address in the ledger and created the ManagementEndpoint for it. False says what is missing; nothing about the machine is known until it is True."
     },
     {
       "name": "ConditionDiskWiped",
       "value": "DiskWiped",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "whether the machine's disks are known to be free of an installed node. False (reason InstalledNodeRemains) while AnnotationDiskNotWiped is set; absent otherwise."
     },
     {
       "name": "ConditionValid",
       "value": "Valid",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/maintenancewindow_types.go",
+      "source": "api/v1alpha1/maintenancewindow_types.go",
       "description": "on a MaintenanceWindow, whether the operator can read it."
     },
     {
       "name": "ConditionRendered",
       "value": "Rendered",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the TalosNode's machine config is rendered into its config Secret at the current generation."
     },
     {
       "name": "ConditionReady",
       "value": "Ready",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the BootAsset's artifact exists and is fetchable (built into its artifact Secret, or, factory, addressed by a computed URL). On a TalosNode it is the check-in verdict instead: the machine's aggregated status reports stage running and ready. On an EtcdBackupPolicy, the sink can take snapshots."
     },
     {
       "name": "ConditionMachineReachable",
       "value": "MachineReachable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the machine behind a hand-off answers its Talos API at the node's address, over the authenticated machine API or, blank, the maintenance service. Only observed while a Host hands this node a machine."
     },
     {
       "name": "ConditionBootstrapped",
       "value": "Bootstrapped",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "a TalosCluster's etcd exists. Observed: True when a control-plane member reports etcd members or the Kubernetes API answers. The first True is also remembered, as status.bootstrappedAt, so that a cluster whose etcd data is lost is never bootstrapped again."
     },
     {
       "name": "ConditionAvailable",
       "value": "Available",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "a TalosCluster's Kubernetes API answers and every member TalosNode is Ready. A member is a TalosNode a machine is handed."
     },
     {
       "name": "ConditionRemovalBlocked",
       "value": "RemovalBlocked",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "on a TalosNode being deleted, what its deletion still waits for: the removal of its machine (drain, etcd leave, reset) or its etcd member. Only present during deletion."
     },
     {
       "name": "ConditionConfigInSync",
       "value": "ConfigInSync",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "a dry-run apply of the rendered config against the machine reports no change. False with reason ConfigDrift says what differs and whether it needs a reboot."
     },
     {
       "name": "ConditionVersionCurrent",
       "value": "VersionCurrent",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the machine runs the Talos version the cluster asks for. False with reason VersionSkew while it runs another one; the config is then rendered for the version it runs."
     },
     {
       "name": "ConditionVersionsSupported",
       "value": "VersionsSupported",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "Talos supports the Kubernetes version the spec asks for. False with reason UnsupportedVersionPair otherwise, and nothing renders."
     },
     {
       "name": "ConditionVersionsCurrent",
       "value": "VersionsCurrent",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "every machine runs the Talos version and the Kubernetes API runs the Kubernetes version the spec asks for."
     },
     {
       "name": "ConditionSecretsBundleHeld",
       "value": "SecretsBundleHeld",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "True while the secrets bundle of the spec is not the bundle that the machines run. The operator then continues to use the bundle that they run (reason BundleChanged)."
     },
     {
       "name": "ConditionPlanned",
       "value": "Planned",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "on a TalosRollout, the operator made the plan for all nodes. False means that it cannot plan a step yet."
     },
     {
       "name": "ConditionApproved",
       "value": "Approved",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "on a TalosRollout, a person approved the plan, and the approval names the plan as it is now."
     },
     {
       "name": "ConditionProgressing",
       "value": "Progressing",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "on a TalosRollout, the rollout changes a node, waits for health, or stays in a pause. False means that it did not start or that it ended."
     },
     {
       "name": "ConditionPaused",
       "value": "Paused",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "on a TalosRollout, the rollout stays between two nodes, after the first node or because a person paused it."
     },
     {
       "name": "ConditionBackedUp",
       "value": "BackedUp",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "a verified snapshot newer than twice the interval exists."
     },
     {
       "name": "ConditionComplete",
       "value": "Complete",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "taking it has ended, stored (True) or failed (False). A TalosRollout uses it too: every node done."
     },
     {
       "name": "ConditionVerified",
       "value": "Verified",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the snapshot is an intact etcd database and the sink holds what was sent."
     }
   ],
@@ -286,7 +286,7 @@
       "name": "ReasonAwaitingApproval",
       "value": "AwaitingApproval",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the gate is required and unstamped.",
       "on": [
         {
@@ -300,7 +300,7 @@
       "name": "ReasonApproved",
       "value": "Approved",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a human stamped approvedBy, and admission confirmed they stamped it as themselves.",
       "on": [
         {
@@ -314,7 +314,7 @@
       "name": "ReasonApprovalNotRequired",
       "value": "ApprovalNotRequired",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the disruption policy waived the gate, or the approval of the rollout that the operation names covers it.",
       "on": [
         {
@@ -328,7 +328,7 @@
       "name": "ReasonOperationQueued",
       "value": "OperationQueued",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "another operation holds the host — at most one runs per Host.",
       "on": [
         {
@@ -342,7 +342,7 @@
       "name": "ReasonExecuting",
       "value": "Executing",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the baseline is persisted and steps are being issued.",
       "on": [
         {
@@ -356,7 +356,7 @@
       "name": "ReasonOutsideMaintenanceWindow",
       "value": "OutsideMaintenanceWindow",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a MaintenanceWindow covers its host and none of the windows that cover it is open. The operation starts when one opens; an operation already running is never stopped by a window closing. Also the operation's blockedOn.",
       "on": [
         {
@@ -370,7 +370,7 @@
       "name": "ReasonStepsSucceeded",
       "value": "StepsSucceeded",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "every action converged to its goal.",
       "on": [
         {
@@ -384,7 +384,7 @@
       "name": "ReasonStepFailed",
       "value": "StepFailed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a step failed — terminal, a human decides.",
       "on": [
         {
@@ -398,7 +398,7 @@
       "name": "ReasonHostNotFound",
       "value": "HostNotFound",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "hostRef names no Host (yet).",
       "on": [
         {
@@ -412,7 +412,7 @@
       "name": "ReasonHostNotClaimed",
       "value": "HostNotClaimed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the boot of a claim was about to start, but the claim is in deletion or no longer holds the host. The operation did not touch the machine.",
       "on": [
         {
@@ -426,7 +426,7 @@
       "name": "ReasonNoReachablePath",
       "value": "NoReachablePath",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "every management path is down.",
       "on": [
         {
@@ -440,7 +440,7 @@
       "name": "ReasonClusterDisruption",
       "value": "ClusterDisruption",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the operation would take down a control plane of a Talos cluster. But another control plane of that cluster is going down, or etcd is not fully healthy without this member. The operation starts when that is over.",
       "on": [
         {
@@ -454,7 +454,7 @@
       "name": "ReasonAborted",
       "value": "Aborted",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a person asked the operation to stop (annotation metal.platform-kit.org/abort, pk-metal abort). It stopped between two steps and undid what it could; the message says what.",
       "on": [
         {
@@ -468,7 +468,7 @@
       "name": "ReasonRolloutRefused",
       "value": "RolloutRefused",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the operation names a TalosRollout (spec.rolloutRef), but the approval of the rollout does not cover it. The rollout is gone, not approved, aborted or approved for another planHash, or its plan gives this node other actions. The machine did not change.",
       "on": [
         {
@@ -482,7 +482,7 @@
       "name": "ReasonWaiverRefused",
       "value": "WaiverRefused",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the operator proposed the operation with no approval of its own, but it is not one of the kinds the operator may run without a person: the node step of an approved rollout, the install of a claim set to Automatic, or a release. The executor refuses it before it acts on the machine. A request with the operator's token that the operator code did not make ends here.",
       "on": [
         {
@@ -500,7 +500,7 @@
       "name": "ReasonNodeNotFound",
       "value": "NodeNotFound",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the machine was told to run an OS whose TalosNode does not exist — provisioning is engaged but there is nothing to render. Someone named a node that was never authored.",
       "on": [
         {
@@ -514,7 +514,7 @@
       "name": "ReasonAwaitingContact",
       "value": "AwaitingContact",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "no check-in observation yet.",
       "on": [
         {
@@ -528,7 +528,7 @@
       "name": "ReasonInSync",
       "value": "InSync",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "observed matches desired.",
       "on": [
         {
@@ -542,7 +542,7 @@
       "name": "ReasonAwaitingOperation",
       "value": "AwaitingOperation",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "drift is real and the proposed operation exists but has not finished (it may still await its human gate — the Host's ApprovalPending says so).",
       "on": [
         {
@@ -556,7 +556,7 @@
       "name": "ReasonOperationFailed",
       "value": "OperationFailed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the proposed operation failed — terminal for this plan, one-shots never auto-retry.",
       "on": [
         {
@@ -570,7 +570,7 @@
       "name": "ReasonOperationGone",
       "value": "OperationGone",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the proposed operation no longer exists while drift persists — a human deleted the proposal (a veto).",
       "on": [
         {
@@ -584,7 +584,7 @@
       "name": "ReasonConvergenceFailed",
       "value": "ConvergenceFailed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the operation succeeded, but the machine does not show the desired state. For example, a flash reported success but changed nothing, or a BIOS apply lost the value.",
       "on": [
         {
@@ -598,7 +598,7 @@
       "name": "ReasonProfileConflict",
       "value": "ProfileConflict",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "two same-layer profiles set the same key to different values — the materialization holds whole.",
       "on": [
         {
@@ -612,7 +612,7 @@
       "name": "ReasonSchemaViolation",
       "value": "SchemaViolation",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a desired value is not in the discovered attribute registry (an unknown attribute, or a value out of the enum). The machine would refuse or ignore it, so the operator proposes nothing.",
       "on": [
         {
@@ -626,7 +626,7 @@
       "name": "ReasonBiosReadFailed",
       "value": "BiosReadFailed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a session to the BMC was up, but the read of the BIOS attributes or of their registry failed.",
       "on": [
         {
@@ -640,7 +640,7 @@
       "name": "ReasonAwaitingFirmware",
       "value": "AwaitingFirmware",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "BIOS holds until firmware converges — the BIOS schema depends on firmware.",
       "on": [
         {
@@ -654,7 +654,7 @@
       "name": "ReasonNoUpdateTransport",
       "value": "NoUpdateTransport",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "no fronting endpoint advertises the proven multipart-push dialect — drift is visible but no flash is proposed over an unproven transport.",
       "on": [
         {
@@ -668,7 +668,7 @@
       "name": "ReasonNoMatchingComponent",
       "value": "NoMatchingComponent",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a profile names a component that no FirmwareInventory entry of the machine matches. Nothing is proposed for a component that cannot be found.",
       "on": [
         {
@@ -682,7 +682,7 @@
       "name": "ReasonInstalledNodeMissing",
       "value": "InstalledNodeMissing",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the host's claim says it runs a TalosNode that no longer exists. The node cannot be drained, so no change that reboots the machine is proposed until the record and the node agree.",
       "on": [
         {
@@ -700,7 +700,7 @@
       "name": "ReasonAwaitingVerification",
       "value": "AwaitingVerification",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a profile matches but the endpoint is not Verified — nothing is written to an unproven box.",
       "on": [
         {
@@ -714,7 +714,7 @@
       "name": "ReasonRotationFailed",
       "value": "RotationFailed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the operator could not set the password of the managed Secret on the managed account, or the BMC did not accept a new password. Neither the managed nor the factory session set a password that logs in. The working password stays in the Secret.",
       "on": [
         {
@@ -728,7 +728,7 @@
       "name": "ReasonNTPFailed",
       "value": "NTPFailed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the manager's time sources could not be converged — the write failed or did not read back.",
       "on": [
         {
@@ -742,7 +742,7 @@
       "name": "ReasonNoIdentityTransport",
       "value": "NoIdentityTransport",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "an identity is desired but the endpoint advertises no way to replace its certificate.",
       "on": [
         {
@@ -756,7 +756,7 @@
       "name": "ReasonAwaitingIssuance",
       "value": "AwaitingIssuance",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the CertificateRequest is created and not yet signed.",
       "on": [
         {
@@ -770,7 +770,7 @@
       "name": "ReasonIdentityPushed",
       "value": "IdentityPushed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the signed certificate went to the manager and the manager was restarted — the next observation decides whether it is being served.",
       "on": [
         {
@@ -784,7 +784,7 @@
       "name": "ReasonIdentityPushFailed",
       "value": "IdentityPushFailed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the push did not land or the pushed certificate is not being served (success answered, nothing changed — the lying-oracle shape). Held per desired state: a profile edit re-arms the push.",
       "on": [
         {
@@ -798,7 +798,7 @@
       "name": "ReasonIdentityPushHeld",
       "value": "IdentityPushHeld",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the signed certificate is ready, but pushing it restarts the manager, and an operation is running on a machine behind it. A restart drops the virtual media mounts and the session of the step in flight, so the push waits for the operation to finish.",
       "on": [
         {
@@ -812,7 +812,7 @@
       "name": "ReasonAccountRetireFailed",
       "value": "AccountRetireFailed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the managed account that a new username replaced still logs in; disabling it failed, and the next pass tries again.",
       "on": [
         {
@@ -826,7 +826,7 @@
       "name": "ReasonTLSNotVerified",
       "value": "TLSNotVerified",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the key-upload dialect would send a private key over a connection whose certificate nobody checks (insecureSkipVerify). The upload is refused.",
       "on": [
         {
@@ -840,7 +840,7 @@
       "name": "ReasonSessionUp",
       "value": "SessionUp",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the BMC answered and the session is open.",
       "on": [
         {
@@ -854,7 +854,7 @@
       "name": "ReasonDialError",
       "value": "DialError",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the BMC did not answer, refused the session, or its certificate could not be read.",
       "on": [
         {
@@ -868,7 +868,7 @@
       "name": "ReasonCredentialsMissing",
       "value": "CredentialsMissing",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "neither the managed Secret nor spec.credentialsRef gives a password that the operator can use.",
       "on": [
         {
@@ -886,7 +886,7 @@
       "name": "ReasonCAMissing",
       "value": "CAMissing",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the CA Secret that spec.tls names is missing or holds no valid CA certificate.",
       "on": [
         {
@@ -904,7 +904,7 @@
       "name": "ReasonTLSKeyChanged",
       "value": "TLSKeyChanged",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the BMC presents another key than the pinned one. The operator sends it nothing until a person approves the new key (annotation metal.platform-kit.org/approve-tls-key).",
       "on": [
         {
@@ -918,7 +918,7 @@
       "name": "ReasonTLSKeyNotPinned",
       "value": "TLSKeyNotPinned",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "no key of this BMC is pinned yet, and no CA checks it. The observing pass pins the key it sees first.",
       "on": [
         {
@@ -936,7 +936,7 @@
       "name": "ReasonDiscoveryError",
       "value": "DiscoveryError",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the session is open, but the manager, the chassis or the systems could not be read.",
       "on": [
         {
@@ -950,7 +950,7 @@
       "name": "ReasonFactsGathered",
       "value": "FactsGathered",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the status holds the discovered facts.",
       "on": [
         {
@@ -964,7 +964,7 @@
       "name": "ReasonNoAssertion",
       "value": "NoAssertion",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the operator never resolved the Asset, so it has no assertion to compare with.",
       "on": [
         {
@@ -978,7 +978,7 @@
       "name": "ReasonNoSerialAnchor",
       "value": "NoSerialAnchor",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "discovery found no serial to compare with the asserted one.",
       "on": [
         {
@@ -992,7 +992,7 @@
       "name": "ReasonSerialMatch",
       "value": "SerialMatch",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the asserted serial is one of the discovered serials.",
       "on": [
         {
@@ -1006,7 +1006,7 @@
       "name": "ReasonSerialMismatch",
       "value": "SerialMismatch",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the asserted serial is not the discovered one — the machine behind this endpoint is not the machine the org claims.",
       "on": [
         {
@@ -1020,7 +1020,7 @@
       "name": "ReasonMACMismatch",
       "value": "MACMismatch",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the manager at this address reports a NIC MAC other than the asserted bmcMac — the ledger join resolved to the wrong box.",
       "on": [
         {
@@ -1034,7 +1034,7 @@
       "name": "ReasonPathUp",
       "value": "PathUp",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "at least one management path answers. The message counts the paths.",
       "on": [
         {
@@ -1048,7 +1048,7 @@
       "name": "ReasonAllPathsDown",
       "value": "AllPathsDown",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "no management path answers.",
       "on": [
         {
@@ -1062,7 +1062,7 @@
       "name": "ReasonRedfishFacts",
       "value": "RedfishFacts",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the hardware facts come from Redfish.",
       "on": [
         {
@@ -1076,7 +1076,7 @@
       "name": "ReasonIdentityDiverged",
       "value": "IdentityDiverged",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "two paths to the same serial anchor give different identities. The anchor leads to different machine facts, so no single Host identity exists. The operator alerts and holds.",
       "on": [
         {
@@ -1090,7 +1090,7 @@
       "name": "ReasonAllPathsVerified",
       "value": "AllPathsVerified",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "each endpoint that fronts the host has the condition Verified.",
       "on": [
         {
@@ -1104,7 +1104,7 @@
       "name": "ReasonVerifying",
       "value": "Verifying",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "some endpoints do not have the condition Verified yet. The message counts them.",
       "on": [
         {
@@ -1118,7 +1118,7 @@
       "name": "ReasonNonePending",
       "value": "NonePending",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "no operation for the host waits for approval.",
       "on": [
         {
@@ -1132,7 +1132,7 @@
       "name": "ReasonUnexpectedReset",
       "value": "UnexpectedReset",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the reset-time observation advanced with no operation explaining it — someone or something reset the machine.",
       "on": [
         {
@@ -1146,7 +1146,7 @@
       "name": "ReasonResetExplained",
       "value": "ResetExplained",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the latest advance is covered by an operation's observation.",
       "on": [
         {
@@ -1160,7 +1160,7 @@
       "name": "ReasonHandedOff",
       "value": "HandedOff",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the machine checked in with the node's config.",
       "on": [
         {
@@ -1174,7 +1174,7 @@
       "name": "ReasonAwaitingRender",
       "value": "AwaitingRender",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the TalosNode (or its cluster) is missing or has no rendered config yet.",
       "on": [
         {
@@ -1188,7 +1188,7 @@
       "name": "ReasonAwaitingBootAsset",
       "value": "AwaitingBootAsset",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the installer image, the config medium or the installer with the config built in is not built (Ready) for the current render yet.",
       "on": [
         {
@@ -1202,7 +1202,7 @@
       "name": "ReasonSingleMediumUnsupported",
       "value": "SingleMediumUnsupported",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the endpoint can hold one virtual medium only, and the machine has no Talos to boot from disk. An installer with the config inside cannot help either. The Talos release of the cluster cannot read one (before 1.12), or the one slot does not boot an ISO.",
       "on": [
         {
@@ -1216,7 +1216,7 @@
       "name": "ReasonNoBootableMedia",
       "value": "NoBootableMedia",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the endpoint advertises no insertable media slot or no removable-media boot target.",
       "on": [
         {
@@ -1230,7 +1230,7 @@
       "name": "ReasonReleasing",
       "value": "Releasing",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the claim is being deleted; the release operation (power off, eject) runs before the machine is handed back.",
       "on": [
         {
@@ -1244,7 +1244,7 @@
       "name": "ReasonReleaseFailed",
       "value": "ReleaseFailed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the release operation failed — the machine stays bound until a person deletes the failed operation (which retries it).",
       "on": [
         {
@@ -1258,7 +1258,7 @@
       "name": "ReasonHeldByUser",
       "value": "HeldByUser",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the claim carries the metal.platform-kit.org/hold annotation — nothing is proposed for it until the annotation is removed.",
       "on": [
         {
@@ -1272,7 +1272,7 @@
       "name": "ReasonHostInMaintenance",
       "value": "HostInMaintenance",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the bound host carries the metal.platform-kit.org/maintenance annotation, so the operator proposes nothing for it. It is also the reason on Maintenance=True and on the blockedOn of a host in maintenance. An operation that waits for the end of the maintenance has it on Executed=Unknown.",
       "on": [
         {
@@ -1294,7 +1294,7 @@
       "name": "ReasonSelfDisruption",
       "value": "SelfDisruption",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the step would reboot or power off a machine that the operator needs. This is the node of its pod, or a control plane of the cluster that it runs in. The operator proposes and starts nothing for it, unless the Host has the metal.platform-kit.org/allow-self-disruption annotation. Even then, it takes down only one control plane at a time, and only while etcd keeps a majority. It is the reason on Provisioned=False of a claim, on BiosConverged=False of a host, and on Executed=Unknown of an operation that waits.",
       "on": [
         {
@@ -1316,7 +1316,7 @@
       "name": "ReasonEndpointMaterialized",
       "value": "EndpointMaterialized",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the endpoint exists.",
       "on": [
         {
@@ -1330,7 +1330,7 @@
       "name": "ReasonNoBMCMac",
       "value": "NoBMCMac",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the Asset names no bmcMac.",
       "on": [
         {
@@ -1344,7 +1344,7 @@
       "name": "ReasonNoLedgerEntry",
       "value": "NoLedgerEntry",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the bmcMac is not in the ledger.",
       "on": [
         {
@@ -1358,7 +1358,7 @@
       "name": "ReasonLedgerEntryInvalid",
       "value": "LedgerEntryInvalid",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the ledger lists the bmcMac on a line that could not be used (not an https URL, or the MAC listed twice with two addresses).",
       "on": [
         {
@@ -1372,7 +1372,7 @@
       "name": "ReasonMaterializeConflict",
       "value": "MaterializeConflict",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "an endpoint of the same name belongs to another Asset.",
       "on": [
         {
@@ -1386,7 +1386,7 @@
       "name": "ReasonHostClaimed",
       "value": "HostClaimed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "a claim holds the machine.",
       "on": [
         {
@@ -1400,7 +1400,7 @@
       "name": "ReasonHostBound",
       "value": "HostBound",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the bind pointer is ours.",
       "on": [
         {
@@ -1414,7 +1414,7 @@
       "name": "ReasonBindRetained",
       "value": "BindRetained",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the assetRef no longer resolves but a live bind exists — alert-and-hold, a resolution failure never releases a machine.",
       "on": [
         {
@@ -1428,7 +1428,7 @@
       "name": "ReasonAssetNotFound",
       "value": "AssetNotFound",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the referenced Asset does not exist.",
       "on": [
         {
@@ -1442,7 +1442,7 @@
       "name": "ReasonAssetNotMaterialized",
       "value": "AssetNotMaterialized",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the Asset has no endpoint, and its Materialized condition says why.",
       "on": [
         {
@@ -1456,7 +1456,7 @@
       "name": "ReasonHostNotDiscovered",
       "value": "HostNotDiscovered",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "no Host has been discovered for the asset yet.",
       "on": [
         {
@@ -1470,7 +1470,7 @@
       "name": "ReasonAmbiguousSystem",
       "value": "AmbiguousSystem",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "the endpoint fronts several systems and no systemRef says which one is meant — a chassis with more than one node in it.",
       "on": [
         {
@@ -1484,7 +1484,7 @@
       "name": "ReasonSystemNotFound",
       "value": "SystemNotFound",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "systemRef names no system the endpoint fronts.",
       "on": [
         {
@@ -1498,7 +1498,7 @@
       "name": "ReasonHostAlreadyClaimed",
       "value": "HostAlreadyClaimed",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/conditions.go",
+      "source": "api/v1alpha1/conditions.go",
       "description": "another claim holds the host (first writer won).",
       "on": [
         {
@@ -1512,7 +1512,7 @@
       "name": "ReasonInstalledNodeRemains",
       "value": "InstalledNodeRemains",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "the machine was released without a Talos reset, so its disk may still hold a node of a cluster, credentials included.",
       "on": [
         {
@@ -1526,7 +1526,7 @@
       "name": "ReasonDiskNotWiped",
       "value": "DiskNotWiped",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "the bound host still holds another node's install, and nothing is installed on it until it is wiped.",
       "on": [
         {
@@ -1540,7 +1540,7 @@
       "name": "ReasonEtcdJoinWaiting",
       "value": "EtcdJoinWaiting",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "the claim's node is a control plane of a running cluster. Its install waits until each etcd member is healthy and votes, and no other control plane joins. Control planes join one at a time.",
       "on": [
         {
@@ -1554,7 +1554,7 @@
       "name": "ReasonEtcdRiskRefused",
       "value": "EtcdRiskRefused",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "the removal or reinstall of the claim's control plane would leave etcd with an even member count, without a healthy majority, or empty. Nobody accepted that risk (AnnotationAckEtcdRisk).",
       "on": [
         {
@@ -1568,7 +1568,7 @@
       "name": "ReasonRemovalWaiting",
       "value": "RemovalWaiting",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "the removal of a control plane waits for its turn. Another control plane is in removal, a member is still a learner, or this one is the etcd leader and others leave too. The leader goes last.",
       "on": [
         {
@@ -1582,7 +1582,7 @@
       "name": "ReasonRemovingNode",
       "value": "RemovingNode",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "the claim's TalosNode is being deleted; the removal operation (drain, etcd leave, reset, Node deletion, power off) runs first.",
       "on": [
         {
@@ -1596,7 +1596,7 @@
       "name": "ReasonNodeRemoved",
       "value": "NodeRemoved",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "the claim's TalosNode was removed from its cluster and the machine wiped; the claim keeps the machine for whatever node it names next.",
       "on": [
         {
@@ -1610,7 +1610,7 @@
       "name": "ReasonReplacing",
       "value": "Replacing",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "the claim was pointed at another machine, and the one it ran on is being removed first.",
       "on": [
         {
@@ -1624,7 +1624,7 @@
       "name": "ReasonWipeRequested",
       "value": "WipeRequested",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/lifecycle_types.go",
+      "source": "api/v1alpha1/lifecycle_types.go",
       "description": "a wipe was asked for and its operation is proposed or running.",
       "on": [
         {
@@ -1638,7 +1638,7 @@
       "name": "ReasonWindowValid",
       "value": "WindowValid",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/maintenancewindow_types.go",
+      "source": "api/v1alpha1/maintenancewindow_types.go",
       "description": "ReasonWindowValid on Valid=True.",
       "on": [
         {
@@ -1652,7 +1652,7 @@
       "name": "ReasonWindowInvalid",
       "value": "WindowInvalid",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/maintenancewindow_types.go",
+      "source": "api/v1alpha1/maintenancewindow_types.go",
       "description": "the message says what is wrong.",
       "on": [
         {
@@ -1666,7 +1666,7 @@
       "name": "ReasonMachineAssigned",
       "value": "MachineAssigned",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "a machine still runs or ran the node, and its removal operation has not finished.",
       "on": [
         {
@@ -1680,7 +1680,7 @@
       "name": "ReasonEtcdMemberRemains",
       "value": "EtcdMemberRemains",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "etcd still lists a member with the node's hostname.",
       "on": [
         {
@@ -1694,7 +1694,7 @@
       "name": "ReasonEtcdUnreadable",
       "value": "EtcdUnreadable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "no control plane of the cluster answered, so nothing says the node's etcd member is gone.",
       "on": [
         {
@@ -1708,7 +1708,7 @@
       "name": "ReasonConfigRendered",
       "value": "ConfigRendered",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the config Secret holds the render.",
       "on": [
         {
@@ -1722,7 +1722,7 @@
       "name": "ReasonClusterNotFound",
       "value": "ClusterNotFound",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "clusterRef names no TalosCluster.",
       "on": [
         {
@@ -1740,7 +1740,7 @@
       "name": "ReasonSecretsUnavailable",
       "value": "SecretsUnavailable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the secrets bundle Secret is missing, unreadable or invalid. Nothing renders without it.",
       "on": [
         {
@@ -1754,7 +1754,7 @@
       "name": "ReasonPatchesUnresolvable",
       "value": "PatchesUnresolvable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "a patch names a ConfigMap or key that does not exist.",
       "on": [
         {
@@ -1768,7 +1768,7 @@
       "name": "ReasonRenderFailed",
       "value": "RenderFailed",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the inputs do not form a valid Talos configuration (the message carries the render or validation error).",
       "on": [
         {
@@ -1782,7 +1782,7 @@
       "name": "ReasonSchematicUnavailable",
       "value": "SchematicUnavailable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the image factory could not be told about the schematic, so the image it addresses may not exist. Rendering a config that names an installer nothing serves would move the failure onto the machine, where the only witness is a serial console.",
       "on": [
         {
@@ -1800,7 +1800,7 @@
       "name": "ReasonArtifactBuilt",
       "value": "ArtifactBuilt",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the artifact Secret holds the built bytes; digest and size are stamped.",
       "on": [
         {
@@ -1814,7 +1814,7 @@
       "name": "ReasonImageDownloaded",
       "value": "ImageDownloaded",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the image factory knows the schematic, and the operator downloaded the image at its content-addressed URL into the media store. Digest and size are stamped; the media service serves exactly those bytes.",
       "on": [
         {
@@ -1828,7 +1828,7 @@
       "name": "ReasonNodeNotFound",
       "value": "NodeNotFound",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "nodeRef names no TalosNode.",
       "on": [
         {
@@ -1842,7 +1842,7 @@
       "name": "ReasonConfigNotRendered",
       "value": "ConfigNotRendered",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the node exists but has no rendered config Secret yet; the build waits for the render.",
       "on": [
         {
@@ -1856,7 +1856,7 @@
       "name": "ReasonBuildFailed",
       "value": "BuildFailed",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "packing the artifact failed (the message carries the builder's error).",
       "on": [
         {
@@ -1870,7 +1870,7 @@
       "name": "ReasonBuilding",
       "value": "Building",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the imager Job is building the artifact for the current inputs, or the operator downloads the factory image. A stored artifact of earlier inputs stays in status until the new one replaces it.",
       "on": [
         {
@@ -1884,7 +1884,7 @@
       "name": "ReasonBuilderUnavailable",
       "value": "BuilderUnavailable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "this operator cannot build or keep the artifact: no media store, no imager image pinned for the Talos version, or a Talos version without embedded config support. The message names the flag or field to set.",
       "on": [
         {
@@ -1898,7 +1898,7 @@
       "name": "ReasonMachineAPI",
       "value": "MachineAPI",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the authenticated machine API answered, so the node runs a config from our PKI.",
       "on": [
         {
@@ -1912,7 +1912,7 @@
       "name": "ReasonMaintenanceMode",
       "value": "MaintenanceMode",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "only the unauthenticated maintenance service answers; the machine is up and blank, awaiting its config.",
       "on": [
         {
@@ -1930,7 +1930,7 @@
       "name": "ReasonDialFailed",
       "value": "DialFailed",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "neither service answered.",
       "on": [
         {
@@ -1944,7 +1944,7 @@
       "name": "ReasonNoAddress",
       "value": "NoAddress",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the node has neither spec.address nor a static link address, so there is nothing to dial.",
       "on": [
         {
@@ -1958,7 +1958,7 @@
       "name": "ReasonAwaitingContact",
       "value": "AwaitingContact",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "no observation yet; the machine has never answered since the hand-off.",
       "on": [
         {
@@ -1972,7 +1972,7 @@
       "name": "ReasonConverging",
       "value": "Converging",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the machine answers but has not reached stage running + ready (the message carries stage and unmet conditions).",
       "on": [
         {
@@ -1986,7 +1986,7 @@
       "name": "ReasonNodeReady",
       "value": "NodeReady",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "stage running, all conditions met; the check-in signal that revokes grants and advances the Host to Provisioned.",
       "on": [
         {
@@ -2000,7 +2000,7 @@
       "name": "ReasonEtcdRunning",
       "value": "EtcdRunning",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "a control-plane member reports etcd members.",
       "on": [
         {
@@ -2014,7 +2014,7 @@
       "name": "ReasonKubernetesAnswers",
       "value": "KubernetesAnswers",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "no member could be asked about etcd, but the Kubernetes API answers, which it cannot without etcd.",
       "on": [
         {
@@ -2028,7 +2028,7 @@
       "name": "ReasonBootstrapRequested",
       "value": "BootstrapRequested",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the operator asked a control-plane member to bootstrap etcd and waits to observe it running.",
       "on": [
         {
@@ -2042,7 +2042,7 @@
       "name": "ReasonAwaitingControlPlane",
       "value": "AwaitingControlPlane",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "not every control-plane member answers its authenticated API yet. Bootstrap waits for all of them. Thus a member that has bootstrapped already but is down does not look like a new cluster.",
       "on": [
         {
@@ -2056,7 +2056,7 @@
       "name": "ReasonNoControlPlane",
       "value": "NoControlPlane",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "no TalosNode with role controlplane names this cluster.",
       "on": [
         {
@@ -2070,7 +2070,7 @@
       "name": "ReasonBootstrapRefused",
       "value": "BootstrapRefused",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the member refused the bootstrap call (the message carries why; it is retried).",
       "on": [
         {
@@ -2084,7 +2084,7 @@
       "name": "ReasonEtcdDataLost",
       "value": "EtcdDataLost",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the cluster was bootstrapped before (status.bootstrappedAt), and now every control plane answers and none runs etcd. The operator never bootstraps such a cluster again; a person restores etcd or starts over.",
       "on": [
         {
@@ -2098,7 +2098,7 @@
       "name": "ReasonRestorePending",
       "value": "RestorePending",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the cluster carries os.platform-kit.org/restore-pending, so its etcd is restored from a snapshot by an approved etcdRecover operation and never bootstrapped empty.",
       "on": [
         {
@@ -2112,7 +2112,7 @@
       "name": "ReasonEtcdUnavailable",
       "value": "EtcdUnavailable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the cluster was bootstrapped before, and no member lists etcd members now, while some do not answer or run etcd without a quorum. It may come back.",
       "on": [
         {
@@ -2126,7 +2126,7 @@
       "name": "ReasonEtcdDataPresent",
       "value": "EtcdDataPresent",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "a cluster not yet bootstrapped has a member whose etcd runs but lists no members, data from an etcd that lost its quorum. Bootstrap is refused until a person restores or resets it.",
       "on": [
         {
@@ -2140,7 +2140,7 @@
       "name": "ReasonClusterAvailable",
       "value": "ClusterAvailable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "ReasonClusterAvailable on Available=True.",
       "on": [
         {
@@ -2154,7 +2154,7 @@
       "name": "ReasonKubernetesUnreachable",
       "value": "KubernetesUnreachable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the Kubernetes API does not answer at the endpoint.",
       "on": [
         {
@@ -2168,7 +2168,7 @@
       "name": "ReasonNodesNotReady",
       "value": "NodesNotReady",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "the API answers, but some member TalosNode is not Ready.",
       "on": [
         {
@@ -2182,7 +2182,7 @@
       "name": "ReasonNotBootstrapped",
       "value": "NotBootstrapped",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions.go",
+      "source": "api/os/v1alpha1/conditions.go",
       "description": "etcd does not exist yet.",
       "on": [
         {
@@ -2196,7 +2196,7 @@
       "name": "ReasonInSync",
       "value": "InSync",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the machine runs the rendered config.",
       "on": [
         {
@@ -2210,7 +2210,7 @@
       "name": "ReasonConfigDrift",
       "value": "ConfigDrift",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "a dry-run apply of the rendered config reports a change. The message says what differs and whether it needs a reboot.",
       "on": [
         {
@@ -2224,7 +2224,7 @@
       "name": "ReasonDriftUnknown",
       "value": "DriftUnknown",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the dry-run apply failed.",
       "on": [
         {
@@ -2238,7 +2238,7 @@
       "name": "ReasonVersionCurrent",
       "value": "VersionCurrent",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the machine runs the Talos version that the cluster asks for. On a cluster's VersionsCurrent=True, every machine and the Kubernetes API do.",
       "on": [
         {
@@ -2256,7 +2256,7 @@
       "name": "ReasonVersionSkew",
       "value": "VersionSkew",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the machine runs another Talos version. The operator renders the config for the version that it runs.",
       "on": [
         {
@@ -2270,7 +2270,7 @@
       "name": "ReasonUnsupportedVersion",
       "value": "UnsupportedVersionPair",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "Talos does not support the Kubernetes version that the spec asks for. Nothing renders.",
       "on": [
         {
@@ -2288,7 +2288,7 @@
       "name": "ReasonVersionsSupported",
       "value": "VersionsSupported",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "Talos supports the Kubernetes version that the spec asks for.",
       "on": [
         {
@@ -2302,7 +2302,7 @@
       "name": "ReasonVersionsBehind",
       "value": "VersionsBehind",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "a machine or the Kubernetes API runs another version than the spec asks for. The operator proposes an upgrade rollout.",
       "on": [
         {
@@ -2316,7 +2316,7 @@
       "name": "ReasonBundleChanged",
       "value": "BundleChanged",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the spec names another secrets bundle than the machines run. The operator continues to use the bundle that they run.",
       "on": [
         {
@@ -2330,7 +2330,7 @@
       "name": "ReasonBundleApplied",
       "value": "BundleApplied",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the machines run the bundle that the spec names.",
       "on": [
         {
@@ -2344,7 +2344,7 @@
       "name": "ReasonPlanReady",
       "value": "PlanReady",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the operator planned a step for each node that needs the change, or found no such node.",
       "on": [
         {
@@ -2358,7 +2358,7 @@
       "name": "ReasonPlanBlocked",
       "value": "PlanBlocked",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the operator cannot plan a step yet. The message says which step and why.",
       "on": [
         {
@@ -2372,7 +2372,7 @@
       "name": "ReasonNothingToDo",
       "value": "NothingToDo",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "no node needs the change.",
       "on": [
         {
@@ -2386,7 +2386,7 @@
       "name": "ReasonAwaitingApproval",
       "value": "AwaitingApproval",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "nobody approved the plan.",
       "on": [
         {
@@ -2400,7 +2400,7 @@
       "name": "ReasonPlanApproved",
       "value": "PlanApproved",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "ReasonPlanApproved on Approved=True.",
       "on": [
         {
@@ -2414,7 +2414,7 @@
       "name": "ReasonPlanChanged",
       "value": "PlanChanged",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the approval names a planHash the plan no longer has, or a person not in spec.requestedBy changed the plan. Nothing runs; approve a new rollout.",
       "on": [
         {
@@ -2436,7 +2436,7 @@
       "name": "ReasonNodeRunning",
       "value": "NodeRunning",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "a step runs on a node.",
       "on": [
         {
@@ -2450,7 +2450,7 @@
       "name": "ReasonWaitingForHealth",
       "value": "WaitingForHealth",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the next step waits for the health gate, or for another rollout of the cluster. On Progressing=Unknown, the cluster does not exist.",
       "on": [
         {
@@ -2468,7 +2468,7 @@
       "name": "ReasonRolloutFailed",
       "value": "RolloutFailed",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "a step failed, and no other step starts. Progressing=True has this reason until the last step that runs ends.",
       "on": [
         {
@@ -2490,7 +2490,7 @@
       "name": "ReasonRolloutAborted",
       "value": "Aborted",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "a person aborted the rollout, and no other step starts. Progressing=True has this reason until the last step that runs ends.",
       "on": [
         {
@@ -2512,7 +2512,7 @@
       "name": "ReasonRolloutSucceeded",
       "value": "Succeeded",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "each step succeeded.",
       "on": [
         {
@@ -2530,7 +2530,7 @@
       "name": "ReasonCanaryPause",
       "value": "PausedAfterFirstNode",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "the operator changed the first node. The rollout waits until a person resumes it.",
       "on": [
         {
@@ -2548,7 +2548,7 @@
       "name": "ReasonPausedByPerson",
       "value": "PausedByPerson",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "spec.paused is set.",
       "on": [
         {
@@ -2566,7 +2566,7 @@
       "name": "ReasonNotPaused",
       "value": "NotPaused",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "ReasonNotPaused on Paused=False.",
       "on": [
         {
@@ -2580,7 +2580,7 @@
       "name": "ReasonRolloutNotStarted",
       "value": "NotStarted",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/conditions_rollout.go",
+      "source": "api/os/v1alpha1/conditions_rollout.go",
       "description": "nobody approved the plan yet.",
       "on": [
         {
@@ -2594,7 +2594,7 @@
       "name": "ReasonSinkReady",
       "value": "SinkReady",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the sink can take snapshots.",
       "on": [
         {
@@ -2608,7 +2608,7 @@
       "name": "ReasonSinkRefused",
       "value": "SinkRefused",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "a pvc sink for the cluster the operator runs on.",
       "on": [
         {
@@ -2622,7 +2622,7 @@
       "name": "ReasonSinkUnavailable",
       "value": "SinkUnavailable",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the sink cannot be used (no backup volume mounted, a credentials Secret missing or incomplete).",
       "on": [
         {
@@ -2636,7 +2636,7 @@
       "name": "ReasonRecipientsInvalid",
       "value": "RecipientsInvalid",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "an age recipient does not parse.",
       "on": [
         {
@@ -2650,7 +2650,7 @@
       "name": "ReasonSnapshotRecent",
       "value": "SnapshotRecent",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the newest verified snapshot is newer than twice the interval.",
       "on": [
         {
@@ -2664,7 +2664,7 @@
       "name": "ReasonNoSnapshot",
       "value": "NoSnapshot",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "no verified snapshot yet.",
       "on": [
         {
@@ -2678,7 +2678,7 @@
       "name": "ReasonBackupTooOld",
       "value": "BackupTooOld",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the newest verified snapshot is older than twice the interval.",
       "on": [
         {
@@ -2692,7 +2692,7 @@
       "name": "ReasonStored",
       "value": "Stored",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the sink holds the snapshot.",
       "on": [
         {
@@ -2706,7 +2706,7 @@
       "name": "ReasonSnapshotFailed",
       "value": "SnapshotFailed",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the message says what failed.",
       "on": [
         {
@@ -2720,7 +2720,7 @@
       "name": "ReasonTaking",
       "value": "Taking",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the snapshot is being taken, or waits for an etcd member to take it from.",
       "on": [
         {
@@ -2734,7 +2734,7 @@
       "name": "ReasonIntact",
       "value": "Intact",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the snapshot is an intact etcd database, and the sink holds the bytes that the operator sent.",
       "on": [
         {
@@ -2748,7 +2748,7 @@
       "name": "ReasonDamaged",
       "value": "Damaged",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the snapshot is not an intact etcd database.",
       "on": [
         {
@@ -2762,7 +2762,7 @@
       "name": "ReasonReadBackFailed",
       "value": "ReadBackFailed",
       "group": "os.platform-kit.org",
-      "source": "metal/api/os/v1alpha1/etcdbackup_types.go",
+      "source": "api/os/v1alpha1/etcdbackup_types.go",
       "description": "the operator could not read the snapshot back from the sink, or the sink holds other bytes than the operator sent.",
       "on": [
         {
@@ -2778,63 +2778,63 @@
       "name": "OperationReasonProvisioning",
       "value": "Provisioning",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "the operator installs a machine for its claim."
     },
     {
       "name": "OperationReasonRelease",
       "value": "Release",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "the operator takes the node off a machine. The claim gave the machine back, or the TalosNode was deleted while the claim keeps the machine."
     },
     {
       "name": "OperationReasonWipe",
       "value": "Wipe",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "the operator wipes the system disk of a released machine that a person asked to wipe (pk-metal wipe)."
     },
     {
       "name": "OperationReasonBiosConvergence",
       "value": "BiosConvergence",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "the convergence lane applies the BIOS settings of the matched profiles."
     },
     {
       "name": "OperationReasonFirmwareConvergence",
       "value": "FirmwareConvergence",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "the convergence lane flashes the BMC firmware of the matched FirmwareProfile."
     },
     {
       "name": "OperationReasonSystemFirmwareConvergence",
       "value": "SystemFirmwareConvergence",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "the convergence lane stages system firmware (BIOS/UEFI, NIC, RAID)."
     },
     {
       "name": "OperationReasonTalosRollout",
       "value": "TalosRollout",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "a step of a TalosRollout."
     },
     {
       "name": "OperationReasonReboot",
       "value": "Reboot",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "pk-metal reboot restarts a node."
     },
     {
       "name": "OperationReasonEtcdRestore",
       "value": "EtcdRestore",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "pk-metal restore rebuilds the etcd of a cluster from a snapshot."
     }
   ]

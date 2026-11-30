@@ -33,7 +33,7 @@ HELP="usage: $SCRIPT up [tap...] | down | status [tap...]
   down    remove what up created: marked taps on the bridge, the bridge, the rules
   status  show the bridge, the taps and the rules; non-zero when something is missing"
 
-# The renderer (metal/internal/lab) and lab/kind.yaml use the same address.
+# The renderer (internal/lab) and lab/kind.yaml use the same address.
 BRIDGE=pkbr0
 ADDRESS=10.77.0.1/24
 SUBNET=10.77.0.0/24

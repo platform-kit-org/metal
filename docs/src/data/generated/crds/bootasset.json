@@ -11,7 +11,7 @@
     "os"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/os.platform-kit.org_bootassets.yaml",
+  "source": "config/crd/os.platform-kit.org_bootassets.yaml",
   "description": "BootAsset is a built boot artifact and how to get it. The controller builds or downloads the artifact and reports readiness and digest. For the factory strategy, it also reports the URL it downloads from.\n\nOne-slot BMCs: a BMC with one virtual media slot cannot mount the installer and a config ISO side by side. For a blank machine behind such a BMC, the operator creates an embeddedInstaller BootAsset named `<node>-embedded`. This is an installer for that node with its machine config inside, mounted in the one slot. The operator does not send the config to a machine in maintenance mode, because the machine takes it from anybody who reaches it. The installer reaches the BMC only through the media service and its grants, as a config ISO does.\n\nSecrets at rest: the embedded installer holds the node's machine config in plain text, keys and tokens included. It is on the media store volume (the manager's --media-store), and only the user of the operator can read it. It is deleted with its BootAsset, or when a newer build replaces it. It is not encrypted: use an encrypted StorageClass for the media store where Secrets are encrypted at rest.",
   "statusSubresource": true,
   "printerColumns": [

@@ -8,7 +8,7 @@
       "constants": [
         {
           "name": "AnnotationAbort",
-          "source": "metal/api/v1alpha1/hostoperation_types.go"
+          "source": "api/v1alpha1/hostoperation_types.go"
         }
       ]
     },
@@ -20,7 +20,7 @@
       "constants": [
         {
           "name": "AnnotationAckEtcdRisk",
-          "source": "metal/api/v1alpha1/lifecycle_types.go"
+          "source": "api/v1alpha1/lifecycle_types.go"
         }
       ]
     },
@@ -32,7 +32,7 @@
       "constants": [
         {
           "name": "AnnotationAllowSelfDisruption",
-          "source": "metal/api/v1alpha1/host_types.go"
+          "source": "api/v1alpha1/host_types.go"
         }
       ]
     },
@@ -44,7 +44,7 @@
       "constants": [
         {
           "name": "AnnotationApproveTLSKey",
-          "source": "metal/api/v1alpha1/managementendpoint_types.go"
+          "source": "api/v1alpha1/managementendpoint_types.go"
         }
       ]
     },
@@ -56,7 +56,7 @@
       "constants": [
         {
           "name": "labelAsset",
-          "source": "metal/internal/controller/labels.go"
+          "source": "internal/controller/labels.go"
         }
       ]
     },
@@ -68,7 +68,7 @@
       "constants": [
         {
           "name": "crNameAnnotation",
-          "source": "metal/internal/controller/identity.go"
+          "source": "internal/controller/identity.go"
         }
       ]
     },
@@ -80,7 +80,7 @@
       "constants": [
         {
           "name": "LabelClaimName",
-          "source": "metal/api/v1alpha1/hostclaim_types.go"
+          "source": "api/v1alpha1/hostclaim_types.go"
         }
       ]
     },
@@ -92,7 +92,7 @@
       "constants": [
         {
           "name": "LabelClaimNamespace",
-          "source": "metal/api/v1alpha1/hostclaim_types.go"
+          "source": "api/v1alpha1/hostclaim_types.go"
         }
       ]
     },
@@ -104,7 +104,7 @@
       "constants": [
         {
           "name": "claimProtection",
-          "source": "metal/internal/controller/protection_controller.go"
+          "source": "internal/controller/protection_controller.go"
         }
       ]
     },
@@ -116,7 +116,7 @@
       "constants": [
         {
           "name": "LabelClaimUID",
-          "source": "metal/api/v1alpha1/hostclaim_types.go"
+          "source": "api/v1alpha1/hostclaim_types.go"
         }
       ]
     },
@@ -128,7 +128,7 @@
       "constants": [
         {
           "name": "annotationConfigDigest",
-          "source": "metal/internal/controller/provisioning.go"
+          "source": "internal/controller/provisioning.go"
         }
       ]
     },
@@ -140,7 +140,7 @@
       "constants": [
         {
           "name": "AnnotationDiskNotWiped",
-          "source": "metal/api/v1alpha1/lifecycle_types.go"
+          "source": "api/v1alpha1/lifecycle_types.go"
         }
       ]
     },
@@ -152,7 +152,7 @@
       "constants": [
         {
           "name": "AnnotationEtcdSnapshotUploaded",
-          "source": "metal/api/v1alpha1/hostoperation_etcd_recover.go"
+          "source": "api/v1alpha1/hostoperation_etcd_recover.go"
         }
       ]
     },
@@ -164,7 +164,7 @@
       "constants": [
         {
           "name": "AnnotationHold",
-          "source": "metal/api/v1alpha1/hostclaim_types.go"
+          "source": "api/v1alpha1/hostclaim_types.go"
         }
       ]
     },
@@ -176,7 +176,7 @@
       "constants": [
         {
           "name": "AnnotationIgnoreWindow",
-          "source": "metal/api/v1alpha1/maintenancewindow_types.go"
+          "source": "api/v1alpha1/maintenancewindow_types.go"
         }
       ]
     },
@@ -188,7 +188,7 @@
       "constants": [
         {
           "name": "AnnotationMaintenance",
-          "source": "metal/api/v1alpha1/host_types.go"
+          "source": "api/v1alpha1/host_types.go"
         }
       ]
     },
@@ -200,7 +200,7 @@
       "constants": [
         {
           "name": "managedLabelsAnnotation",
-          "source": "metal/internal/controller/labels.go"
+          "source": "internal/controller/labels.go"
         }
       ]
     },
@@ -212,7 +212,7 @@
       "constants": [
         {
           "name": "labelModel",
-          "source": "metal/internal/controller/labels.go"
+          "source": "internal/controller/labels.go"
         }
       ]
     },
@@ -224,7 +224,7 @@
       "constants": [
         {
           "name": "AnnotationOverrideClusterGuard",
-          "source": "metal/api/v1alpha1/hostoperation_types.go"
+          "source": "api/v1alpha1/hostoperation_types.go"
         }
       ]
     },
@@ -236,7 +236,7 @@
       "constants": [
         {
           "name": "AnnotationReplicas",
-          "source": "metal/internal/pivot/pivot.go"
+          "source": "internal/pivot/pivot.go"
         }
       ]
     },
@@ -248,7 +248,7 @@
       "constants": [
         {
           "name": "AnnotationSource",
-          "source": "metal/internal/pivot/pivot.go"
+          "source": "internal/pivot/pivot.go"
         }
       ]
     },
@@ -260,7 +260,7 @@
       "constants": [
         {
           "name": "AnnotationMovedTo",
-          "source": "metal/internal/pivot/pivot.go"
+          "source": "internal/pivot/pivot.go"
         }
       ]
     },
@@ -272,7 +272,7 @@
       "constants": [
         {
           "name": "planHashAnnotation",
-          "source": "metal/internal/controller/identity.go"
+          "source": "internal/controller/identity.go"
         }
       ]
     },
@@ -284,7 +284,7 @@
       "constants": [
         {
           "name": "labelProvisioning",
-          "source": "metal/internal/controller/provisioning.go"
+          "source": "internal/controller/provisioning.go"
         }
       ]
     },
@@ -296,7 +296,7 @@
       "constants": [
         {
           "name": "labelPurpose",
-          "source": "metal/internal/controller/provisioning.go"
+          "source": "internal/controller/provisioning.go"
         }
       ]
     },
@@ -308,7 +308,7 @@
       "constants": [
         {
           "name": "AnnotationReinstall",
-          "source": "metal/api/v1alpha1/lifecycle_types.go"
+          "source": "api/v1alpha1/lifecycle_types.go"
         }
       ]
     },
@@ -320,7 +320,7 @@
       "constants": [
         {
           "name": "annotationReinstallOf",
-          "source": "metal/internal/controller/removal.go"
+          "source": "internal/controller/removal.go"
         }
       ]
     },
@@ -332,7 +332,7 @@
       "constants": [
         {
           "name": "releaseFinalizer",
-          "source": "metal/internal/controller/provisioning.go"
+          "source": "internal/controller/provisioning.go"
         }
       ]
     },
@@ -344,7 +344,7 @@
       "constants": [
         {
           "name": "AnnotationReleasePowerOff",
-          "source": "metal/api/v1alpha1/hostclaim_types.go"
+          "source": "api/v1alpha1/hostclaim_types.go"
         }
       ]
     },
@@ -356,7 +356,7 @@
       "constants": [
         {
           "name": "AnnotationRequestedBy",
-          "source": "metal/api/v1alpha1/requestedby.go"
+          "source": "api/v1alpha1/requestedby.go"
         }
       ]
     },
@@ -368,7 +368,7 @@
       "constants": [
         {
           "name": "retireAccountAnnotation",
-          "source": "metal/internal/controller/endpointprofile_controller.go"
+          "source": "internal/controller/endpointprofile_controller.go"
         }
       ]
     },
@@ -380,7 +380,7 @@
       "constants": [
         {
           "name": "AnnotationRetry",
-          "source": "metal/api/v1alpha1/hostoperation_types.go"
+          "source": "api/v1alpha1/hostoperation_types.go"
         }
       ]
     },
@@ -392,7 +392,7 @@
       "constants": [
         {
           "name": "rotatedAtAnnotation",
-          "source": "metal/internal/controller/endpointprofile_controller.go"
+          "source": "internal/controller/endpointprofile_controller.go"
         }
       ]
     },
@@ -404,7 +404,7 @@
       "constants": [
         {
           "name": "labelVendor",
-          "source": "metal/internal/controller/labels.go"
+          "source": "internal/controller/labels.go"
         }
       ]
     },
@@ -416,7 +416,7 @@
       "constants": [
         {
           "name": "labelVLAN",
-          "source": "metal/internal/controller/labels.go"
+          "source": "internal/controller/labels.go"
         }
       ]
     },
@@ -428,7 +428,7 @@
       "constants": [
         {
           "name": "AnnotationWipe",
-          "source": "metal/api/v1alpha1/lifecycle_types.go"
+          "source": "api/v1alpha1/lifecycle_types.go"
         }
       ]
     },
@@ -440,7 +440,7 @@
       "constants": [
         {
           "name": "labelWipeHost",
-          "source": "metal/internal/controller/host_wipe.go"
+          "source": "internal/controller/host_wipe.go"
         }
       ]
     },
@@ -452,7 +452,7 @@
       "constants": [
         {
           "name": "AnnotationWipeWaived",
-          "source": "metal/api/v1alpha1/lifecycle_types.go"
+          "source": "api/v1alpha1/lifecycle_types.go"
         }
       ]
     },
@@ -464,7 +464,7 @@
       "constants": [
         {
           "name": "labelBootAssetUID",
-          "source": "metal/internal/controller/imager.go"
+          "source": "internal/controller/imager.go"
         }
       ]
     },
@@ -476,7 +476,7 @@
       "constants": [
         {
           "name": "LabelSnapshotCluster",
-          "source": "metal/api/os/v1alpha1/etcdbackup_types.go"
+          "source": "api/os/v1alpha1/etcdbackup_types.go"
         }
       ]
     },
@@ -488,7 +488,7 @@
       "constants": [
         {
           "name": "configDigestAnnotation",
-          "source": "metal/internal/controller/bootasset_controller.go"
+          "source": "internal/controller/bootasset_controller.go"
         }
       ]
     },
@@ -500,7 +500,7 @@
       "constants": [
         {
           "name": "LabelSnapshotPolicy",
-          "source": "metal/api/os/v1alpha1/etcdbackup_types.go"
+          "source": "api/os/v1alpha1/etcdbackup_types.go"
         }
       ]
     },
@@ -512,7 +512,7 @@
       "constants": [
         {
           "name": "labelRestoreCluster",
-          "source": "metal/cmd/pk-metal/restore.go"
+          "source": "cmd/pk-metal/restore.go"
         }
       ]
     },
@@ -524,7 +524,7 @@
       "constants": [
         {
           "name": "talosNodeMemberFinalizer",
-          "source": "metal/internal/controller/talosnode_finalizer.go"
+          "source": "internal/controller/talosnode_finalizer.go"
         }
       ]
     },
@@ -536,7 +536,7 @@
       "constants": [
         {
           "name": "labelNode",
-          "source": "metal/internal/controller/removal.go"
+          "source": "internal/controller/removal.go"
         }
       ]
     },
@@ -548,7 +548,7 @@
       "constants": [
         {
           "name": "annotationObserve",
-          "source": "metal/internal/controller/hostoperation_reinstall.go"
+          "source": "internal/controller/hostoperation_reinstall.go"
         }
       ]
     },
@@ -560,7 +560,7 @@
       "constants": [
         {
           "name": "LabelPatch",
-          "source": "metal/api/os/v1alpha1/talosnode_types.go"
+          "source": "api/os/v1alpha1/talosnode_types.go"
         }
       ]
     },
@@ -572,7 +572,7 @@
       "constants": [
         {
           "name": "labelProposal",
-          "source": "metal/internal/controller/talosrollout_proposer.go"
+          "source": "internal/controller/talosrollout_proposer.go"
         }
       ]
     },
@@ -584,7 +584,7 @@
       "constants": [
         {
           "name": "AnnotationRestorePending",
-          "source": "metal/api/os/v1alpha1/etcdbackup_types.go"
+          "source": "api/os/v1alpha1/etcdbackup_types.go"
         }
       ]
     },
@@ -596,7 +596,7 @@
       "constants": [
         {
           "name": "AnnotationRolloutResume",
-          "source": "metal/api/os/v1alpha1/talosrollout_types.go"
+          "source": "api/os/v1alpha1/talosrollout_types.go"
         }
       ]
     },
@@ -608,7 +608,7 @@
       "constants": [
         {
           "name": "LabelRollout",
-          "source": "metal/api/os/v1alpha1/talosrollout_types.go"
+          "source": "api/os/v1alpha1/talosrollout_types.go"
         }
       ]
     }

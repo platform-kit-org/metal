@@ -26,7 +26,7 @@ This page also describes the two guards that keep the operator from rebooting it
   <dt>Requeue</dt>
   <dd>None. Host and endpoint events start the next pass.</dd>
   <dt>Source</dt>
-  <dd>[protection_controller.go](/repo/metal/internal/controller/protection_controller.go)</dd>
+  <dd>[protection_controller.go](/repo/internal/controller/protection_controller.go)</dd>
 </dl>
 
 ## Why it exists
@@ -124,7 +124,7 @@ The [](ctrl:host) sets `DeletionHeld` on the Host itself.
 
 ## Tests
 
-- [protection_test.go](/repo/metal/internal/controller/protection_test.go)
-- [selfprotect_test.go](/repo/metal/internal/controller/selfprotect_test.go)
-- [clusterguard_test.go](/repo/metal/internal/controller/clusterguard_test.go)
-- [identity_guard_test.go](/repo/metal/internal/controller/identity_guard_test.go)
+- [protection_test.go](/repo/internal/controller/protection_test.go)
+- [selfprotect_test.go](/repo/internal/controller/selfprotect_test.go)
+- [clusterguard_test.go](/repo/internal/controller/clusterguard_test.go)
+- [identity_guard_test.go](/repo/internal/controller/identity_guard_test.go)

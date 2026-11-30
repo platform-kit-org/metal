@@ -42,7 +42,7 @@ The series `talosnode_expected_ready` and `taloscluster_expected_available` use 
 
 ## Alerts
 
-The directory `metal/config/prometheus` holds a PrometheusRule, a ServiceMonitor and the role that lets Prometheus read the metrics. Apply it where the Prometheus Operator runs. Each alert links to its runbook. [](howto:monitor) lists the alerts.
+The directory `config/prometheus` holds a PrometheusRule, a ServiceMonitor and the role that lets Prometheus read the metrics. Apply it where the Prometheus Operator runs. Each alert links to its runbook. [](howto:monitor) lists the alerts.
 
 The alerts follow the same rules as pk-metal status. An install does not page. A rollout that waits for health between nodes does not page.
 One alert, `PkMetalMetricsAbsent`, fires when the metrics are gone. Without it, a stopped manager would look healthy: each other alert resolves.

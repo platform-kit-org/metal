@@ -10,7 +10,7 @@ case "$file" in
   *) exit 0 ;;
 esac
 [ -f "$file" ] || exit 0
-module="${CLAUDE_PROJECT_DIR:-$(git -C "$(dirname "$file")" rev-parse --show-toplevel)}/metal"
+module="${CLAUDE_PROJECT_DIR:-$(git -C "$(dirname "$file")" rev-parse --show-toplevel)}"
 case "$file" in
   "$module"/*) ;;
   *) exit 0 ;;

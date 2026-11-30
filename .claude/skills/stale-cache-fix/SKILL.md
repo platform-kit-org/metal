@@ -39,7 +39,7 @@ pass reads one kind and then acts on another, and the act stays:
    func (r *ProtectionReconciler) liveHosts(ctx context.Context) ([]metalv1alpha1.Host, error) {
    ```
 
-3. Add `Recv.method` to `mustBeUncached` in `metal/internal/lint/uncached_test.go`.
+3. Add `Recv.method` to `mustBeUncached` in `internal/lint/uncached_test.go`.
 4. A function that removes a finalizer has `//pk:uncached`, or
    `//pk:cached-ok <why its cached reads are safe>`.
 5. Pay for the extra read only on the path that decides, not on each pass.

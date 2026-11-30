@@ -10,7 +10,7 @@
     "metal"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/metal.platform-kit.org_biosschemas.yaml",
+  "source": "config/crd/metal.platform-kit.org_biosschemas.yaml",
   "description": "BiosSchema is the BIOS attribute registry discovered on one machine: which settings that machine's firmware actually has, what each one accepts, and which are read-only. It is written by the cluster, not by hand — it is how you find out what a BiosProfile is allowed to ask for.\n\nCluster-scoped, named after its Host and owned by it.",
   "statusSubresource": false,
   "printerColumns": [

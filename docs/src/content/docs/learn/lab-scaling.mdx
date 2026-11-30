@@ -99,7 +99,7 @@ talosctl --nodes 10.77.0.11 etcd members
 1. Show the plan. Without `--apply`, the command changes nothing.
 
    ```sh
-   metal/bin/pk-metal scale lab --control-planes 1 --workers 2
+   bin/pk-metal scale lab --control-planes 1 --workers 2
    ```
 
    ```console
@@ -111,7 +111,7 @@ talosctl --nodes 10.77.0.11 etcd members
 2. Apply the plan. On the way, etcd has two members. Give a reason to accept this risk.
 
    ```sh
-   metal/bin/pk-metal --kubeconfig .lab/admin.kubeconfig scale lab \
+   bin/pk-metal --kubeconfig .lab/admin.kubeconfig scale lab \
      --control-planes 1 --workers 2 --apply --ack-etcd-risk "lab tutorial"
    ```
 
@@ -140,7 +140,7 @@ The Hosts `pklab0002` and `pklab0003` are `Available`.
 1. Apply the larger size as the admin. The command makes claims that install a node.
 
    ```sh
-   metal/bin/pk-metal --kubeconfig .lab/admin.kubeconfig scale lab \
+   bin/pk-metal --kubeconfig .lab/admin.kubeconfig scale lab \
      --control-planes 3 --workers 2 --apply
    ```
 
@@ -173,7 +173,7 @@ etcd has three members and no learner. `kubectl --kubeconfig .lab/workload.kubec
 1. Apply the size with one worker. The operator removes `node-5`.
 
    ```sh
-   metal/bin/pk-metal --kubeconfig .lab/admin.kubeconfig scale lab \
+   bin/pk-metal --kubeconfig .lab/admin.kubeconfig scale lab \
      --control-planes 3 --workers 1 --apply
    ```
 
@@ -202,7 +202,7 @@ You move `node-2` from the Host `pklab0002` to the free Host `pklab0005`, as you
 1. Tell the claim to use the new Host, as the admin.
 
    ```sh
-   metal/bin/pk-metal --kubeconfig .lab/admin.kubeconfig replace node-2 \
+   bin/pk-metal --kubeconfig .lab/admin.kubeconfig replace node-2 \
      --host pklab0005 --ack-etcd-risk "lab tutorial"
    ```
 
@@ -213,13 +213,13 @@ You move `node-2` from the Host `pklab0002` to the free Host `pklab0005`, as you
 2. List the operations that wait. Find the operation for the Host `pklab0002`.
 
    ```sh
-   metal/bin/pk-metal approve
+   bin/pk-metal approve
    ```
 
 3. Read its plan and approve it. Use the name from the list.
 
    ```sh
-   metal/bin/pk-metal approve pk-metal/<operation>
+   bin/pk-metal approve pk-metal/<operation>
    ```
 
    Do not use `lab:approve` here. After the release, the operator proposes the install on `pklab0005` with the disk and the link of the old machine. `lab:approve` approves this install too.
@@ -253,7 +253,7 @@ You move `node-2` from the Host `pklab0002` to the free Host `pklab0005`, as you
 
 <Callout type="note">
 If you approved the install before step 5, the install has the disk and the link of `pklab0002`. It fails, or you abort it.
-You do not have to release `pklab0005`. Do step 5 now. The operator then proposes a new install with the new values. Read its plan with `metal/bin/pk-metal approve`, then do step 6.
+You do not have to release `pklab0005`. Do step 5 now. The operator then proposes a new install with the new values. Read its plan with `bin/pk-metal approve`, then do step 6.
 Do not use `pk-metal retry` before step 5: it proposes the same install with the old values again.
 </Callout>
 

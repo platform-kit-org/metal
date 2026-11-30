@@ -25,7 +25,7 @@ It joins the facts of all endpoints that front the machine, and derives the life
   <dt>Requeue</dt>
   <dd>None. Events on endpoints, operations, claims and Talos nodes start the next pass.</dd>
   <dt>Source</dt>
-  <dd>[host_controller.go](/repo/metal/internal/controller/host_controller.go)</dd>
+  <dd>[host_controller.go](/repo/internal/controller/host_controller.go)</dd>
 </dl>
 
 ## Watches
@@ -109,6 +109,6 @@ The [](ctrl:convergence) owns `BiosConverged`, `FirmwareConverged`, `SystemFirmw
 
 ## Tests
 
-- [host_test.go](/repo/metal/internal/controller/host_test.go)
-- [host_identity_fuzz_test.go](/repo/metal/internal/controller/host_identity_fuzz_test.go)
-- [labels_test.go](/repo/metal/internal/controller/labels_test.go)
+- [host_test.go](/repo/internal/controller/host_test.go)
+- [host_identity_fuzz_test.go](/repo/internal/controller/host_identity_fuzz_test.go)
+- [labels_test.go](/repo/internal/controller/labels_test.go)

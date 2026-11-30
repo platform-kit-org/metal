@@ -1,5 +1,5 @@
-metal/bin/
-metal/.cache/
+bin/
+.cache/
 # The agent state of one workstation. The shared agent files are committed.
 .claude/*
 !.claude/settings.json
@@ -11,11 +11,11 @@ mise.local.toml
 /overlays/
 /kind.yaml
 .lab/
-/metal/manager
-/metal/pk-metal
+/manager
+/pk-metal
 docs/node_modules/
 docs/dist/
 docs/.astro/
 docs/.shots/
-/metal/cmd/pk-metal/pk-metal
-/metal/cmd/manager/manager
+/cmd/pk-metal/pk-metal
+/cmd/manager/manager

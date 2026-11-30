@@ -10,7 +10,7 @@
     "metal"
   ],
   "scope": "Namespaced",
-  "source": "metal/config/crd/metal.platform-kit.org_hostoperations.yaml",
+  "source": "config/crd/metal.platform-kit.org_hostoperations.yaml",
   "description": "HostOperation is one step that changes a machine — an install, a shutdown, a BIOS change, a firmware flash — and the record of what happened. The operator proposes it; spec.actions lists exactly what will be done, in order, so read it before you approve.\n\n- Approve:   pk-metal approve <namespace>/<operation> (the operator never approves; the site setting selfApproval says whether the proposer may).\n- Refuse:    delete the operation, or set metal.platform-kit.org/hold on the HostClaim so the operator stops proposing.\n- Retry:     pk-metal retry <namespace>/<operation> once you have fixed the cause. A failed operation is never retried on its own.\n\nkubectl get hostoperations shows what waits (Phase AwaitingApproval) and what failed; kubectl describe shows each step's message.",
   "statusSubresource": true,
   "printerColumns": [

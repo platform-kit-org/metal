@@ -1,5 +1,5 @@
 // What each phase means and when the operator shows it. The names come from the
-// generated phases.json; the rules come from metal/internal/phase/phase.go, which is a
+// generated phases.json; the rules come from internal/phase/phase.go, which is a
 // list of rules in order of precedence (the first rule that applies gives the phase).
 // PhaseTable stops the build when a phase has no note here, or a note has no phase.
 export interface PhaseNote {

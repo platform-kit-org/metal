@@ -11,7 +11,7 @@
     "os"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/os.platform-kit.org_etcdsnapshots.yaml",
+  "source": "config/crd/os.platform-kit.org_etcdsnapshots.yaml",
   "description": "EtcdSnapshot is one encrypted etcd snapshot of a TalosCluster. The backup policy creates one per schedule; pk-metal backup now creates one at once. Deleting the object does not delete the stored bytes; retention deletes both.",
   "statusSubresource": true,
   "printerColumns": [

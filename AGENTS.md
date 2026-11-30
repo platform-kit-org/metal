@@ -7,19 +7,19 @@ failing test, and the check that now catches each one.
 
 ## Commands
 
-The Go module is in `metal/`. Run tasks from the repository root.
+The Go module is at the repository root. Run tasks from there.
 
 | Task | When |
 | --- | --- |
 | `mise run test` | Each change to Go code. Minutes. |
-| `go test -run <Name> ./internal/<pkg>/` in `metal/` | While you work on one test. |
+| `go test -run <Name> ./internal/<pkg>/` | While you work on one test. |
 | `mise run envtest` | A change to a controller, a CRD, RBAC or an admission policy. About 5 minutes; run one test with `mise run envtest -run <Name>`. A plain `go test` skips these tests and prints `ok`. |
 | `mise run lint` | Before each commit: golangci-lint (also gofmt and goimports), the typed checks, shellcheck, govulncheck, promtool. |
-| `mise run spec` | After a change to a TLA+ specification in `metal/spec`, or to a Go function that one names. Needs a Java runtime. |
+| `mise run spec` | After a change to a TLA+ specification in `spec`, or to a Go function that one names. Needs a Java runtime. |
 | `mise run generate`, then `mise run generate:check` | After a change to API types, kubebuilder markers or `pk-metal` commands. |
 | `mise run docs:check` | After a change to a page or the glossary. It also runs `docs:lint`. |
 
-Never edit a generated file: `metal/config/crd/`, `metal/config/rbac/role.yaml`,
+Never edit a generated file: `config/crd/`, `config/rbac/role.yaml`,
 `docs/src/data/generated/`, `zz_generated.deepcopy.go`. The hook in
 `.claude/settings.json` refuses such an edit.
 
@@ -32,7 +32,7 @@ the check to make a change pass.
 | --- | --- | --- |
 | A decision that a later pass cannot undo reads its inputs through the API reader (`r.reader()`, `APIReader`), not the cache. Mark the function `//pk:uncached`. A function that removes a finalizer has `//pk:uncached`, or `//pk:cached-ok <reason>`. | Two rollouts on one cluster, a second key for a BMC identity, an old password set again, a finalizer released while a claim held the node. | `mise run lint:reads` (`internal/lint`). Each fixed decision is in `mustBeUncached`. |
 | A field selector on a list from the API reader names a field that the CRD declares with `// +kubebuilder:selectablefield`. In unit tests, give the fake client the same field with `WithIndex`. | The API server refuses the list, and nothing starts. The fake client accepts any field. | `TestFieldSelectorsAreSelectableFields`, envtest `TestAPIServerFiltersByHostAndCluster`. |
-| A change of the code of a Go function that a model names (a `\* go:` line in a TLA+ specification in `metal/spec`, a `// go:` line in `internal/controller/protocol_model_test.go`) also changes the model. | The model proves an older protocol. | `TestSpecSync` (`go test ./spec`, part of `mise run test`). Its failure message says what to do. |
+| A change of the code of a Go function that a model names (a `\* go:` line in a TLA+ specification in `spec`, a `// go:` line in `internal/controller/protocol_model_test.go`) also changes the model. | The model proves an older protocol. | `TestSpecSync` (`go test ./spec`, part of `mise run test`). Its failure message says what to do. |
 | An alert names only series that the manager serves, and a runbook that exists. | An alert that never fires. | `TestAlertRulesNameServedSeriesAndRunbooks`, `mise run metrics:rules`. |
 | A name stamp (mutating policy) and the validating policy of the same field agree. | The API server writes a value that the next check refuses. | envtest `TestNameStampMatchesTheValidatingPolicies`. |
 | A runbook step uses only what `pk-metal-oncall` may do. | 403 in the first step of an incident. | envtest `TestOnCallRole` lists the steps. Add a case when a runbook gets a new `kubectl` verb or resource. |

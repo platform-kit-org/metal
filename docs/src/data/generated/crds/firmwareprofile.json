@@ -10,7 +10,7 @@
     "metal"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/metal.platform-kit.org_firmwareprofiles.yaml",
+  "source": "config/crd/metal.platform-kit.org_firmwareprofiles.yaml",
   "description": "FirmwareProfile is the firmware that a group of machines should run. You keep it in git, and it applies to the Hosts that match its selector. As a BiosProfile, it states intent, and no controller reconciles it directly. For a machine that drifts from it, the operator proposes a HostOperation. A flash can stop the machine, so the operation waits for approval.",
   "statusSubresource": false,
   "printerColumns": [

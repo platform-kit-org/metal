@@ -11,7 +11,7 @@
     "os"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/os.platform-kit.org_talosnodes.yaml",
+  "source": "config/crd/os.platform-kit.org_talosnodes.yaml",
   "description": "TalosNode is one member of a TalosCluster: the machine-specific half of its configuration, and what the machine reports once it runs.",
   "statusSubresource": true,
   "printerColumns": [

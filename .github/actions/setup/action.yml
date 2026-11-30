@@ -25,5 +25,5 @@ runs:
         path: |
           ${{ steps.go.outputs.modcache }}
           ${{ steps.go.outputs.buildcache }}
-        key: ${{ inputs.cache }}-${{ runner.os }}-${{ hashFiles('metal/go.sum') }}
+        key: ${{ inputs.cache }}-${{ runner.os }}-${{ hashFiles('go.sum') }}
         restore-keys: ${{ inputs.cache }}-${{ runner.os }}-

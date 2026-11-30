@@ -110,7 +110,7 @@ jobs:
         if: always()
         run: mise run metrics:rules
 
-  # The TLA+ specifications in metal/spec, model-checked with TLC. The hosted
+  # The TLA+ specifications in spec, model-checked with TLC. The hosted
   # runner has a Java runtime; the script fetches the TLA+ tools jar at a
   # pinned version and checksum. No Go cache: the job runs no Go.
   spec:
@@ -140,13 +140,13 @@ jobs:
       # which is not there is not caught by anything else.
       - name: Render the manifests
         run: |
-          kubectl kustomize metal/config/default > /dev/null
-          kubectl kustomize metal/config/lab > /dev/null
-          kubectl kustomize metal/config/samples > /dev/null
-          kubectl kustomize metal/config/samples/site-overlay > /dev/null
+          kubectl kustomize config/default > /dev/null
+          kubectl kustomize config/lab > /dev/null
+          kubectl kustomize config/samples > /dev/null
+          kubectl kustomize config/samples/site-overlay > /dev/null
           # The copy that the install how-to makes, with its three paths changed.
-          mkdir -p overlays && cp -r metal/config/samples/site-overlay overlays/site
-          sed -i 's#\.\./\.\./#../../metal/config/#' overlays/site/kustomization.yaml
+          mkdir -p overlays && cp -r config/samples/site-overlay overlays/site
+          sed -i 's#\.\./\.\./#../../config/#' overlays/site/kustomization.yaml
           kubectl kustomize overlays/site > /dev/null
       # What the change does to the operator's API, for the reviewer: kinds,
       # versions and fields that go, new required fields, narrower enums and

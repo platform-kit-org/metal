@@ -10,7 +10,7 @@
     "metal"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/metal.platform-kit.org_hosts.yaml",
+  "source": "config/crd/metal.platform-kit.org_hosts.yaml",
   "description": "Host is one physical machine as the operator found it through its BMC. The operator creates it and names it after the machine's serial number, in lower case; the label metal.platform-kit.org/asset names the Asset it was found by. Read it to see the state of the machine. kubectl get hosts shows the asset, serial, vendor and phase. kubectl describe host <name> shows why it waits.\n\nA HostClaim binds a Host for use. To take a machine out of the operator's hands for hardware work, set the metal.platform-kit.org/maintenance annotation on it.",
   "statusSubresource": true,
   "printerColumns": [

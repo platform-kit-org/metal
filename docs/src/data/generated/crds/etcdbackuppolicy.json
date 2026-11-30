@@ -11,7 +11,7 @@
     "os"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/os.platform-kit.org_etcdbackuppolicies.yaml",
+  "source": "config/crd/os.platform-kit.org_etcdbackuppolicies.yaml",
   "description": "EtcdBackupPolicy takes encrypted etcd snapshots of one TalosCluster on a schedule and keeps a bounded number of them. Each snapshot is recorded as an EtcdSnapshot. Taking a snapshot reads etcd and changes no machine, so it needs no approval; restoring one does (docs site: operate/day-2/restore-etcd).",
   "statusSubresource": true,
   "printerColumns": [

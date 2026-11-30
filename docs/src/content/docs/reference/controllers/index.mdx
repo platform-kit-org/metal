@@ -22,7 +22,7 @@ For what to do when a condition is `False`, see [](rb:index).
   <dt>Process</dt>
   <dd>One binary, `manager`, in the Deployment `pk-metal-manager` in the namespace `pk-metal`.</dd>
   <dt>Wiring</dt>
-  <dd>`SetupAll` in [setup.go](/repo/metal/internal/controller/setup.go) wires the lanes in a fixed order. A lane is one or more named controllers. Some lanes have a helper controller, for example `host-wipe` in the HostClaim lane.</dd>
+  <dd>`SetupAll` in [setup.go](/repo/internal/controller/setup.go) wires the lanes in a fixed order. A lane is one or more named controllers. Some lanes have a helper controller, for example `host-wipe` in the HostClaim lane.</dd>
   <dt>Leader election</dt>
   <dd>Optional, with `--leader-elect`. All controllers run in the leader only.</dd>
   <dt>Writers to a BMC</dt>

@@ -2,7 +2,7 @@
 // with the site base, so that pages can link to `/concepts/approval/`
 // instead of `<base>/concepts/approval/`.
 // Links to `/repo/<path>` go to the file or folder in the repository on GitHub:
-// `/repo/metal/go.mod` becomes `https://github.com/<owner>/<repo>/blob/main/metal/go.mod`.
+// `/repo/go.mod` becomes `https://github.com/<owner>/<repo>/blob/main/go.mod`.
 // A line anchor works too: `/repo/lab/README.md#L10-L20` (Markdown files show as plain text then).
 import { repoUrl, branch } from './site.mjs';
 

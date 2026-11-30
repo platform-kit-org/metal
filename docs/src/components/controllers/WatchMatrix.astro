@@ -1,7 +1,7 @@
 ---
 // "Who watches what": one row for each named controller of the manager, one column
 // for each kind it reads events of. Source: the SetupWithManager function of each
-// reconciler in metal/internal/controller (For, Owns, Watches). The build stops when
+// reconciler in internal/controller (For, Owns, Watches). The build stops when
 // controllers.json names a controller that has no row.
 import controllers from '../../data/generated/controllers.json';
 import { stableId } from '../../lib/svg';

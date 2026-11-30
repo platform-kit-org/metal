@@ -83,7 +83,7 @@ environment variables:
                         https://metal.platform-kit.org/reference/lab/troubleshooting/#the-kind-cluster-does-not-start"
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-PK_METAL=$ROOT/metal/bin/pk-metal
+PK_METAL=$ROOT/bin/pk-metal
 # shellcheck source=lab/distro.sh
 source "$ROOT/lab/distro.sh"
 LAB_DIR=$(realpath -m "${PK_LAB_DIR:-$ROOT/.lab}")
@@ -105,7 +105,7 @@ ROLLOUT_TIMEOUT=${PK_LAB_ROLLOUT_TIMEOUT:-2400}
 TARGET_SPEC=$SPEC
 
 # Fixed names, shared with files that cannot read a variable: lab/kind.yaml names
-# the kind cluster, the manifests under metal/config name the namespace and the
+# the kind cluster, the manifests under config name the namespace and the
 # Deployment. The TalosCluster's name and the Secret its secretsRef points at
 # come from the spec, through the rendered lab.env.
 CLUSTER=pk-metal
@@ -139,14 +139,14 @@ STATE_MARK=.pk-metal-lab-state
 # ---------------------------------------------------------------- the spec
 
 # Renders the lab from its spec into a directory: the fleet file, the manifests,
-# the taps, the ledger and lab.env. The work is done in Go (metal/hack/labrender
-# and metal/internal/lab), where it is tested; this only runs it.
+# the taps, the ledger and lab.env. The work is done in Go (hack/labrender
+# and internal/lab), where it is tested; this only runs it.
 render_into() {
   local root=$1 spec=$2 size=$3 workload=$4 out=$5
   [[ -r $spec ]] || die "the lab spec $spec is not readable. Point PK_LAB_SPEC at one, or unset it to use lab/lab.yaml"
   have go || die "go is not on the PATH. Run the lab through mise (mise run lab:up), which puts it there"
   mkdir -p "$out"
-  (cd "$root/metal" && go run ./hack/labrender --spec "$spec" --out "$out" --nodes "$size" --workload "$workload" --accel "$ACCEL" --source "${spec#"$root"/}") \
+  (cd "$root" && go run ./hack/labrender --spec "$spec" --out "$out" --nodes "$size" --workload "$workload" --accel "$ACCEL" --source "${spec#"$root"/}") \
     || die "the lab spec does not render. The message above names what to fix in $spec${size:+ or in PK_LAB_NODES=$size}${workload:+ or in PK_LAB_WORKLOAD=$workload}${ACCEL:+ or in PK_LAB_ACCEL=$ACCEL}"
 }
 
@@ -277,7 +277,7 @@ qemu_fix() {
   fi
 }
 
-# The UEFI firmware pairs the QEMU driver probes (metal/internal/machine/qemu),
+# The UEFI firmware pairs the QEMU driver probes (internal/machine/qemu),
 # in its order. amd64 (OVMF): Fedora and RHEL (edk2-ovmf), Debian and Ubuntu
 # (ovmf), Arch. arm64 (AAVMF): Debian and Ubuntu (qemu-efi-aarch64), Fedora
 # and RHEL (edk2-aarch64), Arch (edk2-aarch64).
@@ -369,7 +369,7 @@ no_proxy_covers_lab() {
 reach() {
   local root=$1 spec=$2 misses
   echo "      outside endpoints the lab needs (the machines go through this workstation's NAT, without its proxy):" >&2
-  misses=$(cd "$root/metal" && go run ./hack/labreach --spec "$spec") || misses=
+  misses=$(cd "$root" && go run ./hack/labreach --spec "$spec") || misses=
   if [[ -z $misses ]]; then
     echo "MISS  the outside endpoints could not be checked; the message above says why" >&2
     return 1
@@ -440,7 +440,7 @@ doctor() {
     check "IPv4 forwarding is on (Docker Engine turns it on)" \
       "restart Docker: sudo systemctl restart docker. Do not set \"ip-forward\": false in /etc/docker/daemon.json" \
       ip_forward_on || missing=$((missing + 1))
-    # The image build (metal/hack/image.sh) uses RUN --mount, which needs
+    # The image build (hack/image.sh) uses RUN --mount, which needs
     # BuildKit. Without buildx, lab:up fails late, after the network and kind.
     check "docker buildx (the image build uses BuildKit)" \
       "$(install_hint docker-buildx docker-buildx-plugin), or install Docker Engine from https://docs.docker.com/engine/install/" \
@@ -621,7 +621,7 @@ write_proxy_patch() {
   echo proxy.yaml
 }
 
-# Generates <lab_dir>/deploy: a kustomization on top of metal/config/lab that
+# Generates <lab_dir>/deploy: a kustomization on top of config/lab that
 # adds what is only known now. One `kubectl apply -k` then carries everything,
 # and because the ledger ConfigMap's name follows its content, a changed fleet
 # rolls the manager without anybody restarting it.
@@ -656,8 +656,8 @@ write_deploy_dir() {
   # simulator listens on. Rendered with the fleet, so the two cannot disagree.
   cp "$gen/ledger.yaml" "$dir/ledger.yaml"
 
-  base=$(realpath --relative-to="$dir" "$root/metal/config/lab")
-  stamp=$(realpath --relative-to="$dir" "$root/metal/config/name-stamp")
+  base=$(realpath --relative-to="$dir" "$root/config/lab")
+  stamp=$(realpath --relative-to="$dir" "$root/config/name-stamp")
   proxy_patch=$(write_proxy_patch "$dir")
   # The operator builds the boot media for the machines' architecture.
   cat > "$dir/arch.yaml" <<EOF
@@ -715,7 +715,7 @@ EOF
     echo "  the manager gets this shell's proxy settings ($dir/$proxy_patch)" >&2
   fi
   # The API server writes the username of the person who asks into
-  # requested-by and the guard lifts (metal/config/name-stamp). It needs
+  # requested-by and the guard lifts (config/name-stamp). It needs
   # MutatingAdmissionPolicy v1, Kubernetes 1.36: a kind node of an older
   # release goes without, and a person then types their username.
   if [[ $(kubectl get --raw /apis/admissionregistration.k8s.io/v1) == *'"mutatingadmissionpolicies"'* ]]; then
@@ -729,7 +729,7 @@ deploy() {
   local root=$1 lab_dir=$2 gen=$3 cluster=$4
   local image
   step "operator image"
-  image=$("$root/metal/hack/image.sh" build)
+  image=$("$root/hack/image.sh" build)
   kind load docker-image "$image" --name "$cluster" >&2 \
     || die "kind could not load $image into the cluster. Is the cluster up? mise run lab:up"
 
@@ -836,7 +836,7 @@ fleet_down() {
 
 # A member of the platform admins, for kubectl. The claim policy lets only that
 # group give a claim an OS (spec.os) or waive its approval, and kind's own admin
-# is not in it, so the lab impersonates a member: the group metal/config/lab
+# is not in it, so the lab impersonates a member: the group config/lab
 # binds. A binding does not make anybody a member: a real site puts its people
 # into the group through client certificates (O=) or its identity provider.
 ADMIN_AS=(--as=lab-admin --as-group=pk-metal:admins --as-group=system:authenticated)
@@ -844,7 +844,7 @@ ADMIN_AS=(--as=lab-admin --as-group=pk-metal:admins --as-group=system:authentica
 # Writes a kubeconfig that acts as another person: the lab's admin
 # impersonates the user. Proposing and approving must be two people (the lab
 # forbids an approval by whoever proposed or requested a change:
-# selfApproval: Forbidden, metal/config/lab/approval.yaml), and the lab has one
+# selfApproval: Forbidden, config/lab/approval.yaml), and the lab has one
 # admin. system:masters gives the user the permissions; pk-metal:admins is the
 # group the claim policy asks for.
 impersonating_kubeconfig() {
@@ -1143,7 +1143,7 @@ wait_converged() {
     [[ -z $failed ]] || die "something failed and waits for a person:
 $failed
   Look at it: mise run lab:status; collect the evidence: mise run lab:collect;
-  retry it: metal/bin/pk-metal --kubeconfig $KUBECONFIG retry <namespace>/<operation> (named above)"
+  retry it: bin/pk-metal --kubeconfig $KUBECONFIG retry <namespace>/<operation> (named above)"
     (( SECONDS < deadline )) || die "TalosCluster $cluster_name did not converge within ${timeout}s. Last state: $line
   Look at it: mise run lab:status; collect the evidence: mise run lab:collect;
   or wait longer: run the task again with PK_LAB_WAIT_TIMEOUT=3600"
@@ -1204,7 +1204,7 @@ release() {
 
 # Prints the value of a guard-lift annotation that the lab's admin sets for the
 # reason $1: "<username>: <reason>". The guard-lift policy accepts no other form
-# (metal/config/policy/guard-lift.yaml), and the username must be the one the
+# (config/policy/guard-lift.yaml), and the username must be the one the
 # cluster reports for the caller, so it is asked, not assumed.
 guard_lift() {
   local why=$1 user
@@ -1265,7 +1265,7 @@ day2_reboot_node() {
   ref=$("$PK_METAL" --kubeconfig "$proposer" reboot "$node" | tee /dev/stderr \
     | sed -n 's/^proposed \([^:]*\):.*/\1/p')
   [[ $ref == */* ]] || die "pk-metal reboot $node proposed no operation it named. Run it by hand to see why:
-  KUBECONFIG=$proposer metal/bin/pk-metal reboot $node"
+  KUBECONFIG=$proposer bin/pk-metal reboot $node"
   namespace=${ref%%/*}
   name=${ref#*/}
   if [[ -n $override ]]; then
@@ -1665,7 +1665,7 @@ day2_config_change() {
   cluster_name=$(lab_value "$gen" TALOS_CLUSTER)
   kubeconfig_fetch "$cluster_name" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
     || die "TalosCluster $cluster_name has published no kubeconfig yet. Let the lab converge first: mise run lab:wait"
-  [[ -z $(rollout_open "$cluster_name" Config) ]] || die "a Config rollout for $cluster_name is open already: metal/bin/pk-metal --kubeconfig $KUBECONFIG rollout list"
+  [[ -z $(rollout_open "$cluster_name" Config) ]] || die "a Config rollout for $cluster_name is open already: bin/pk-metal --kubeconfig $KUBECONFIG rollout list"
   stamp=$(date +%s)
   before=$(boot_ids "$lab_dir/workload.kubeconfig")
   step "day 2: label every node lab.platform-kit.org/day2=$stamp (a change that needs no reboot)"
@@ -1696,7 +1696,7 @@ $after"
 # ---------------------------------------------------------------- observe
 
 # The operator's /metrics, the way a scraper reads them: over HTTPS, with the
-# token of a service account that may get /metrics (metal/config/lab binds
+# token of a service account that may get /metrics (config/lab binds
 # pk-metal-lab-scraper). The API server's service proxy cannot do this: it
 # drops the caller's token. The connection runs through a port-forward, so the
 # lab still reaches nothing in the cluster directly. The certificate is the
@@ -1873,7 +1873,7 @@ registry_down() {
 image_push() {
   local root=$1 registry=$2 image name
   step "operator image to $registry"
-  image=$("$root/metal/hack/image.sh" build)
+  image=$("$root/hack/image.sh" build)
   name=${image##*/}
   docker tag "$image" "localhost:${registry##*:}/$name" >&2
   docker push "localhost:${registry##*:}/$name" >&2 \
@@ -1961,7 +1961,7 @@ EOF
 # adds the claim and patches the Deployment with the component's own patch.
 backup_volume_up() {
   local root=$1
-  local component=$root/metal/config/etcd-backup
+  local component=$root/config/etcd-backup
   step "etcd backup volume"
   kubectl apply --server-side -f "$component/pvc.yaml" >&2
   if ! kubectl -n "$NAMESPACE" get deployment "$DEPLOYMENT" --output json \
@@ -1976,8 +1976,8 @@ backup_volume_up() {
 age_identity() {
   local root=$1 file=$2
   if [[ ! -s $file ]]; then
-    (umask 077 && cd "$root/metal" && go run filippo.io/age/cmd/age-keygen -o "$file") 2>/dev/null \
-      || die "could not make an age identity with go run filippo.io/age/cmd/age-keygen. Check that Go works: cd metal && go env"
+    (umask 077 && cd "$root" && go run filippo.io/age/cmd/age-keygen -o "$file") 2>/dev/null \
+      || die "could not make an age identity with go run filippo.io/age/cmd/age-keygen. Check that Go works: go env"
   fi
   sed -n 's/^# public key: //p' "$file"
 }
@@ -2072,7 +2072,7 @@ day2_backup_restore() {
 
   step "EtcdBackupPolicy $policy, a snapshot, and markers around it"
   # Only a member of the admin group creates a backup policy
-  # (metal/config/policy/admin-guard.yaml): act as one.
+  # (config/policy/admin-guard.yaml): act as one.
   kubectl apply --server-side "${ADMIN_AS[@]}" -f - >&2 <<EOF
 apiVersion: os.platform-kit.org/v1alpha1
 kind: EtcdBackupPolicy

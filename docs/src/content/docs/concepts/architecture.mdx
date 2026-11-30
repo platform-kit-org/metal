@@ -67,10 +67,10 @@ The kinds are in two API groups: `metal.platform-kit.org` for the hardware and i
 
 | Topic | Value | Source |
 | --- | --- | --- |
-| Manager pod | Requests 50m CPU and 128 Mi memory. Memory limit 1 Gi. | `metal/config/manager/deployment.yaml` |
+| Manager pod | Requests 50m CPU and 128 Mi memory. Memory limit 1 Gi. | `config/manager/deployment.yaml` |
 | Replicas | One. The Deployment replaces the pod, it does not roll. | The media grants are in the memory of one process. |
 | Leader election | On in the Deployment. It stops a second manager that someone starts by accident. | It does not make two replicas a supported setup. |
-| Media store | A 10 Gi volume, only for BMCs with one media slot. About 400 MiB for each such machine. | `metal/config/media-store/pvc.yaml` |
+| Media store | A 10 Gi volume, only for BMCs with one media slot. About 400 MiB for each such machine. | `config/media-store/pvc.yaml` |
 | Size of the cluster | One node is enough. The lab uses one kind node. | No test uses a larger management cluster. |
 
 ### When the manager does not run

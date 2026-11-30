@@ -26,7 +26,7 @@ Four kinds have a phase. This page lists each phase, what it tells you, and the 
   <dt>For people</dt>
   <dd>The controllers read conditions and do not read the phase. Your scripts must also read the [conditions](ref:conditions).</dd>
   <dt>One writer</dt>
-  <dd>Only the package [phase.go](/repo/metal/internal/phase/phase.go) writes `status.phase` and `status.blockedOn`. For each kind, one controller calls it.
+  <dd>Only the package [phase.go](/repo/internal/phase/phase.go) writes `status.phase` and `status.blockedOn`. For each kind, one controller calls it.
   A second writer would calculate the phase from an older copy of the conditions. The phase would then return to an old value for a short time.</dd>
 </dl>
 

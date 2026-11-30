@@ -12,9 +12,9 @@
 
 [tools]
 go = "1.26"
-# Talos 1.14 — the release the os.platform-kit.org kinds render for (metal/go.mod pins machinery).
+# Talos 1.14 — the release the os.platform-kit.org kinds render for (go.mod pins machinery).
 talosctl = "1.14"
-# Kubernetes 1.36 — the k8s.io/* modules in metal/go.mod and the kind node image.
+# Kubernetes 1.36 — the k8s.io/* modules in go.mod and the kind node image.
 kubectl = "1.36"
 kind = "0.32"
 golangci-lint = "2.15"
@@ -35,8 +35,7 @@ promtool = "3.16"
 GOTOOLCHAIN = "local"
 
 [tasks.build]
-description = "Build the pk-metal CLI and the manager into metal/bin/"
-dir = "metal"
+description = "Build the pk-metal CLI and the manager into bin/"
 # Stamped with the same tag the image gets, so `pk-metal version` on the workstation
 # and the manager in the cluster can be compared.
 run = '''
@@ -46,16 +45,14 @@ CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$version" -o bi
 
 [tasks.image]
 description = "Build the operator image (manager and pk-metal), tagged with the commit it was built from"
-run = "metal/hack/image.sh build"
+run = "hack/image.sh build"
 
 [tasks.test]
 description = "Unit tests, and vet of the e2e build tag so the harness cannot rot"
-dir = "metal"
 run = ["go test ./...", "go vet -tags e2e ./test/e2e/"]
 
 [tasks."metrics:rules"]
-description = "promtool check and unit-test the alert rules in metal/config/prometheus (needs promtool on PATH)"
-dir = "metal"
+description = "promtool check and unit-test the alert rules in config/prometheus (needs promtool on PATH)"
 # promtool reads a plain rule file, not a PrometheusRule: the spec is copied out
 # next to the tests, which name it rules.yaml.
 run = '''
@@ -70,7 +67,6 @@ promtool test rules "$tmp/rules_test.yaml"
 
 [tasks."test:hardware"]
 description = "Read-only conformance checks against a real BMC: set PK_METAL_HW_URL and PK_METAL_BMC_PASSWORD"
-dir = "metal"
 run = '''
 [ -n "${PK_METAL_HW_URL:-}" ] || { echo "test:hardware: set PK_METAL_HW_URL to the BMC, for example https://10.0.0.5" >&2; exit 1; }
 go test -count 1 -run 'TestHardware$' -v ./internal/bmc/gofish/
@@ -78,17 +74,14 @@ go test -count 1 -run 'TestHardware$' -v ./internal/bmc/gofish/
 
 [tasks.fuzz]
 description = "Run every Go fuzz target for FUZZTIME each (default 10s); a local search, not part of CI"
-dir = "metal"
 run = "hack/fuzz.sh"
 
 [tasks.spec]
-description = "Model-check the TLA+ specifications in metal/spec with TLC (needs a Java runtime)"
-dir = "metal"
+description = "Model-check the TLA+ specifications in spec with TLC (needs a Java runtime)"
 run = "hack/tlc.sh"
 
 [tasks.envtest]
 description = "Controller tests against a real kube-apiserver and etcd; extra go test flags pass through (-run TestRBAC)"
-dir = "metal"
 # The suite skips when KUBEBUILDER_ASSETS is unset, and a skip reports ok. Resolve the
 # path first and refuse an empty answer, so a failed download cannot read as a pass.
 # mise appends the arguments of the task to the last line.
@@ -100,7 +93,6 @@ KUBEBUILDER_ASSETS="$assets" go test ./internal/envtest/
 
 [tasks."test:race"]
 description = "Unit and controller tests under the race detector (needs cgo and a C compiler)"
-dir = "metal"
 # The relay, the media server's grants, the simulator and the Redfish client all run
 # goroutines, and the reconcilers share their caches. The controller tests run here
 # too, so the same refusal of an empty asset path applies.
@@ -118,20 +110,18 @@ depends = ["lint:go", "lint:phase", "lint:reads", "lint:shell", "lint:vuln", "me
 description = "bash -n and shellcheck over the lab, hack and agent hook scripts"
 # shellcheck is a system package (apt-get install shellcheck); there is no mise pin for it.
 run = '''
-for script in lab/*.sh metal/hack/*.sh .claude/hooks/*.sh; do
+for script in lab/*.sh hack/*.sh .claude/hooks/*.sh; do
   bash -n "$script"
 done
-shellcheck --severity=warning lab/*.sh metal/hack/*.sh .claude/hooks/*.sh
+shellcheck --severity=warning lab/*.sh hack/*.sh .claude/hooks/*.sh
 echo "lint:shell: clean"
 '''
 
 [tasks."lint:go"]
-dir = "metal"
 run = "golangci-lint run"
 
 [tasks."lint:vuln"]
 description = "govulncheck: the known vulnerabilities in the code that the module calls"
-dir = "metal"
 # go run at a fixed version, not a tool directive in go.mod: a tool directive
 # puts govulncheck's own requirements into the module graph, and that raises
 # golang.org/x modules that the binaries link. The Go checksum database checks
@@ -140,21 +130,18 @@ run = "go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./..."
 
 [tasks."lint:reads"]
 description = "A decision that a later pass cannot undo reads its inputs from the API server, not the cache (a typed check)"
-dir = "metal"
 # The functions marked //pk:uncached, and each removal of a finalizer. See
 # internal/lint/uncached_test.go.
 run = "go test -count=1 -run TestDecisionsReadTheAPIServer ./internal/lint/"
 
 [tasks."lint:phase"]
 description = "Only internal/phase writes .Status.Phase/.Status.BlockedOn, and reconcilers never read them (a typed check)"
-dir = "metal"
 # The check is a Go test: it loads the module with go/types, so it also sees writes
 # through an alias, a pointer or a composite literal, in every package.
 run = "go test -count=1 -run TestPhaseWriteSites ./internal/lint/"
 
 [tasks.generate]
 description = "Regenerate everything derived from the Go sources: deepcopy code, CRDs, RBAC, the docs site data"
-dir = "metal"
 run = [
   "go tool controller-gen object paths=./api/...",
   "go tool controller-gen crd paths=./api/... output:crd:artifacts:config=config/crd",
@@ -168,13 +155,12 @@ run = [
 
 [tasks."crd:diff"]
 description = "Say what the CRDs of the working tree change against a git ref (CRD_DIFF_BASE, default: the merge base with origin/main): kinds, versions and fields that go, new required fields, narrower enums and limits, new rules"
-dir = "metal"
 run = '''
 base=${CRD_DIFF_BASE:-$(git merge-base HEAD origin/main)}
 old=$(mktemp -d)
 trap 'rm -rf "$old"' EXIT
 for f in $(git ls-tree --name-only "$base" -- config/crd/); do
-  git show "$base:metal/$f" > "$old/$(basename "$f")"
+  git show "$base:$f" > "$old/$(basename "$f")"
 done
 echo "CRDs of $(git rev-parse --short "$base") against the working tree"
 go run ./hack/crddiff "$old" config/crd
@@ -185,7 +171,7 @@ description = "Fail when a generated file is out of date with its source (mise r
 # Compare the files before and after generate, not with HEAD: the edits that are not
 # committed yet are in both states, so only a file that generate writes counts.
 run = '''
-paths="metal/api metal/config docs/src/data/generated"
+paths="api config docs/src/data/generated"
 state() {
   { git diff --name-only HEAD -- $paths; git ls-files -o --exclude-standard -- $paths; } |
     while read -r f; do echo "$f $(git hash-object "$f" 2>/dev/null || echo deleted)"; done
@@ -203,7 +189,6 @@ echo "generate:check: clean"
 
 [tasks."docs:gen"]
 description = "Write the docs site's reference data (docs/src/data/generated) from the CRDs, RBAC, API and pk-metal help; also run by generate"
-dir = "metal"
 run = "go run ./hack/docgen"
 
 [tasks."docs:lint:glossary"]
@@ -219,17 +204,14 @@ vale --config docs/.vale.ini "$tmp/glossary.md"
 
 [tasks."sim:demo"]
 description = "Curl walk over two generic simulated BMCs: service root, media, boot override, reset, task monitor"
-dir = "metal"
 run = "hack/sim-demo.sh"
 
 [tasks."e2e:kind"]
 description = "Kind tier: simulated BMC, a real Talos container, the full reconcile path"
-dir = "metal"
 run = "go test -tags e2e -count 1 -timeout 20m -run TestE2EKind -v ./test/e2e/"
 
 [tasks."e2e:qemu"]
 description = "VM tier: simulated BMC, a real UEFI VM, config over virtual media, a real install"
-dir = "metal"
 run = "go test -tags e2e -count 1 -timeout 40m -run TestE2EQemu -v ./test/e2e/"
 
 # The virtual lab (lab/README.md): a kind cluster running the operator, simulated BMCs
@@ -267,9 +249,9 @@ run = '''
 lab=${PK_LAB_DIR:-.lab}
 [ -s "$lab/kubeconfig" ] || { echo "lab:top: $lab/kubeconfig is missing. Bring the lab up: mise run lab:up" >&2; exit 1; }
 if [ -s "$lab/workload.kubeconfig" ]; then
-  exec metal/bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:8440/state --workload-kubeconfig "$lab/workload.kubeconfig"
+  exec bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:8440/state --workload-kubeconfig "$lab/workload.kubeconfig"
 fi
-exec metal/bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:8440/state
+exec bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:8440/state
 '''
 
 [tasks."lab:radar"]
@@ -404,7 +386,7 @@ run = "node scripts/shots.mjs"
 [tasks."docs:lint:generated"]
 description = "Check the generated reference text (Go doc comments, command help) with the STE Vale style; reports only, does not fail yet"
 dir = "docs"
-# The text comes from metal/api and metal/cmd: fix a finding there, then run docs:gen.
+# The text comes from api and cmd: fix a finding there, then run docs:gen.
 # Warnings only for now: the text has long sentences that the owners of the Go
 # files rewrite step by step. Make it fail (drop --no-exit) when the count is 0.
 run = '''

@@ -10,7 +10,7 @@
     "metal"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/metal.platform-kit.org_assets.yaml",
+  "source": "config/crd/metal.platform-kit.org_assets.yaml",
   "description": "Asset is one physical machine as your records know it: its serial number and the MAC address of its BMC. You create one per machine, by hand or from your CMDB or inventory export. It is the entry point: the operator does nothing with a machine until an Asset names it.\n\nThe operator finds the address of the BMC in the ledger from the bmcMac, and creates a ManagementEndpoint. Through that BMC it finds the machine and creates a Host. It checks that the serial and the MAC that it finds agree with this spec. Thus a cabling or ledger mistake stops the work, and the operator does not touch the wrong machine.\n\nThe status tells one thing only: whether the operator could make a ManagementEndpoint from the Asset (condition Materialized). If not, it tells why. Usually the bmcMac is not in the ledger. All that the cluster learns from the machine goes on the ManagementEndpoint and the Host. These kinds keep a copy of the Asset spec that they last read. If the source of the Assets is not available, they use the last known values and the work goes on.",
   "statusSubresource": true,
   "printerColumns": [

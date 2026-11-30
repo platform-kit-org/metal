@@ -10,7 +10,7 @@
     "metal"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/metal.platform-kit.org_endpointprofiles.yaml",
+  "source": "config/crd/metal.platform-kit.org_endpointprofiles.yaml",
   "description": "EndpointProfile is how management controllers themselves should be configured — their users, network settings, time sources — authored in git and applied to whichever endpoints match its selector.\n\nUnlike BIOS and firmware there is no approval step: nothing here disturbs the machine the controller is attached to, so merging the profile is the approval. When something cannot be applied the endpoint holds and says so on its Configured condition rather than retrying into a broken state.",
   "statusSubresource": false,
   "printerColumns": [

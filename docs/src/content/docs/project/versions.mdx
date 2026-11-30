@@ -16,7 +16,7 @@ The numbers on this page come from the source files in the list above. They are 
 | What | Accepted | Used in the tests | Where the rule is |
 | --- | --- | --- | --- |
 | Talos | v1.14.0 or later. The API refuses an earlier release. | v1.14.6, and v1.14.5 as the start of the upgrade round | `spec.talosVersion` of [](kind:TalosCluster) |
-| Talos, upper end | The releases that the Talos library in the operator knows. The library is `machinery` v1.14.6. | v1.14.6 | `metal/go.mod` |
+| Talos, upper end | The releases that the Talos library in the operator knows. The library is `machinery` v1.14.6. | v1.14.6 | `go.mod` |
 | Kubernetes | Each release that the selected Talos release supports. The operator asks the Talos library for the pair. | v1.36.2 | Condition `Rendered`, reason `UnsupportedVersionPair` |
 | Node architecture | x86-64 (`amd64`) or ARM64 (`arm64`), one for each operator | x86-64. ARM64: the boot of one lab machine. | The manager flag `--machine-arch`. See [](ctrl:manager). |
 | Boot mode | UEFI | UEFI | [](ref:hardware) |
@@ -36,7 +36,7 @@ Do not ask for a Talos minor release that is newer than the Talos library of you
 The operator cannot plan that upgrade, and the rollout shows `PlanBlocked`.
 </Callout>
 
-1. Build and install an operator whose `machinery` version in `metal/go.mod` is the new Talos minor release, or later. See [](howto:upgrade-operator). Use `pk-metal` from the same commit: [](cli:upgrade) does the same check.
+1. Build and install an operator whose `machinery` version in `go.mod` is the new Talos minor release, or later. See [](howto:upgrade-operator). Use `pk-metal` from the same commit: [](cli:upgrade) does the same check.
 2. Then set the new release with [](cli:upgrade).
 
 One-slot BMCs add a second rule. The operator knows the digest of the imager image for one Talos release only: v1.14.6.

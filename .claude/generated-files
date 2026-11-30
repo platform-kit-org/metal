@@ -1,0 +1,7 @@
+# The generated files of this repository, one glob on each line. The agent hook
+# .claude/hooks/generated-files.sh refuses an edit of them.
+message: change its source (API types, kubebuilder markers, pk-metal commands) and run 'mise run generate'.
+config/crd/*
+config/rbac/role.yaml
+docs/src/data/generated/*
+*zz_generated.deepcopy.go

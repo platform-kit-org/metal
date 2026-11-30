@@ -1,0 +1,30 @@
+# The tasks that each repository of platform-kit has. This file comes from
+# platform-kit-org/kit (harness/common): mise run kit:sync writes it. A task of
+# the same name in mise.toml replaces a task here.
+
+[tasks."kit:sync"]
+description = "Copy the common files of platform-kit-org/kit, at the commit in kit.ref, into this repository"
+run = ".config/mise/kit.sh sync"
+
+[tasks."kit:check"]
+description = "Check that the common files are the files of kit.ref, and that the repository has the common structure"
+run = ".config/mise/kit.sh check"
+
+[tasks."kit:update"]
+description = "Take another commit of platform-kit-org/kit: mise run kit:update <commit>. Changes kit.ref, go.mod, the docs package and the workflows, then copies the common files"
+run = ".config/mise/kit.sh update"
+
+[tasks."lint:shell"]
+description = "bash -n and shellcheck over each shell script of the repository"
+# shellcheck is a system package (apt-get install shellcheck); there is no mise pin for it.
+run = '''
+scripts=$(git ls-files '*.sh')
+[ -n "$scripts" ] || exit 0
+for script in $scripts; do
+  bash -n "$script"
+done
+command -v shellcheck >/dev/null || { echo "lint:shell: shellcheck is not on PATH; install it (apt-get install shellcheck)" >&2; exit 1; }
+# shellcheck disable=SC2086
+shellcheck --severity=warning $scripts
+echo "lint:shell: clean"
+'''

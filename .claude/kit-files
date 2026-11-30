@@ -1,0 +1,16 @@
+# The files of this repository that come from platform-kit-org/kit.
+# mise run kit:sync writes this list. Do not change these files here.
+.claude/hooks/format-go.sh
+.claude/hooks/generated-files.sh
+.claude/settings.json
+.config/mise/conf.d/kit-docs.toml
+.config/mise/conf.d/kit-go.toml
+.config/mise/conf.d/kit.toml
+.config/mise/kit.sh
+.golangci.yml
+CLAUDE.md
+LICENSE
+docs/.vale.ini
+docs/public/favicon.svg
+docs/tsconfig.json
+.claude/kit-files

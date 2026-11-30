@@ -2,6 +2,12 @@
 # version; `mise run <task>` (or `mise tasks` for the list) runs the build, test and lab
 # flows. https://mise.jdx.dev
 #
+# The tools and the tasks that each repository of platform-kit has are in
+# .config/mise/conf.d/: Go, golangci-lint, Node and Vale, and the tasks kit:*,
+# lint:go, lint:vuln, lint:shell and docs:*. They come from platform-kit-org/kit
+# (mise run kit:sync). This file has what metal adds; a tool or a task of the
+# same name here replaces the common one.
+#
 # Pinning policy: the minor is pinned, the patch floats. Versions that must match a
 # running system (Talos, Kubernetes) are noted next to their pin.
 #
@@ -11,13 +17,11 @@
 # model checker (`mise run spec`).
 
 [tools]
-go = "1.26"
 # Talos 1.14 — the release the os.platform-kit.org kinds render for (go.mod pins machinery).
 talosctl = "1.14"
 # Kubernetes 1.36 — the k8s.io/* modules in go.mod and the kind node image.
 kubectl = "1.36"
 kind = "0.32"
-golangci-lint = "2.15"
 jq = "1.8"
 yq = "4.54"
 # promtool checks and unit-tests the alerting rules (mise run metrics:rules).
@@ -26,9 +30,6 @@ promtool = "3.16"
 # binary, kubectl-radar, so it also runs as the kubectl plugin `kubectl radar`. Unlike the
 # rest, it floats on the latest release: it is a viewer, and nothing must match it.
 "github:skyhook-io/radar" = "latest"
-
-[env]
-GOTOOLCHAIN = "local"
 
 [tasks.build]
 description = "Build the pk-metal CLI and the manager into bin/"
@@ -99,30 +100,8 @@ CGO_ENABLED=1 KUBEBUILDER_ASSETS="$assets" go test -race ./...
 '''
 
 [tasks.lint]
-description = "golangci-lint, the phase invariant, the uncached reads, shellcheck, the known vulnerabilities and the alert rules: the steps of the CI lint job"
-depends = ["lint:go", "lint:phase", "lint:reads", "lint:shell", "lint:vuln", "metrics:rules"]
-
-[tasks."lint:shell"]
-description = "bash -n and shellcheck over the lab, hack and agent hook scripts"
-# shellcheck is a system package (apt-get install shellcheck); there is no mise pin for it.
-run = '''
-for script in lab/*.sh hack/*.sh .claude/hooks/*.sh; do
-  bash -n "$script"
-done
-shellcheck --severity=warning lab/*.sh hack/*.sh .claude/hooks/*.sh
-echo "lint:shell: clean"
-'''
-
-[tasks."lint:go"]
-run = "golangci-lint run"
-
-[tasks."lint:vuln"]
-description = "govulncheck: the known vulnerabilities in the code that the module calls"
-# go run at a fixed version, not a tool directive in go.mod: a tool directive
-# puts govulncheck's own requirements into the module graph, and that raises
-# golang.org/x modules that the binaries link. The Go checksum database checks
-# the download. govulncheck reads https://vuln.go.dev.
-run = "go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./..."
+description = "The common files and the structure, golangci-lint, the phase invariant, the uncached reads, shellcheck, the known vulnerabilities and the alert rules: the steps of the CI lint job"
+depends = ["kit:check", "lint:go", "lint:phase", "lint:reads", "lint:shell", "lint:vuln", "metrics:rules"]
 
 [tasks."lint:reads"]
 description = "A decision that a later pass cannot undo reads its inputs from the API server, not the cache (a typed check)"

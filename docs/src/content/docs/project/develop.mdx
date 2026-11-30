@@ -146,7 +146,8 @@ The repository has files for coding agents. They are also useful to a person.
 | `AGENTS.md` | The commands, the rules that a check now holds, and how to prove a fix. `CLAUDE.md` imports it. |
 | `.claude/skills/change-checklist` | What else to change for each kind of change. |
 | `.claude/skills/stale-cache-fix` | How to find a decision on a stale cache, fix it and test it. |
-| `.claude/settings.json` | Two hooks. One refuses an edit of a generated file. One formats a Go file after an edit. |
+| `.claude/settings.json` | Two hooks. One refuses an edit of a generated file or of a common file. One formats a Go file after an edit. |
+| `kit.ref` | The commit of [kit](https://github.com/platform-kit-org/kit) that gives the common files, the docs system and the Go packages `bmc`, `poll` and `testpki`. `mise run kit:update <commit>` changes it. |
 
 ## Related
 

@@ -1,0 +1,22 @@
+# The Go tools and tasks of a repository with a Go module. This file comes from
+# platform-kit-org/kit (harness/go): mise run kit:sync writes it. A tool or a
+# task of the same name in mise.toml replaces the one here.
+
+[tools]
+go = "1.26"
+golangci-lint = "2.15"
+
+[env]
+GOTOOLCHAIN = "local"
+
+[tasks."lint:go"]
+description = "golangci-lint with the settings of .golangci.yml; also fails on a file that gofmt or goimports would change"
+run = "golangci-lint run"
+
+[tasks."lint:vuln"]
+description = "govulncheck: the known vulnerabilities in the code that the module calls"
+# go run at a fixed version, not a tool directive in go.mod: a tool directive
+# puts govulncheck's own requirements into the module graph, and that raises
+# golang.org/x modules that the binaries link. The Go checksum database checks
+# the download. govulncheck reads https://vuln.go.dev.
+run = "go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./..."

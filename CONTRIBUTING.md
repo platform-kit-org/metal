@@ -34,6 +34,7 @@ Development happens on the `main` branch. Start your branch from it.
   the pages and their writing rules.
 - [AGENTS.md](AGENTS.md): the rules that a test now holds.
 
+<!-- kit:begin commits -->
 ## Commits
 
 Use [Conventional Commits](https://www.conventionalcommits.org/):
@@ -41,12 +42,21 @@ Use [Conventional Commits](https://www.conventionalcommits.org/):
 
 - Types in use: `feat`, `fix`, `docs`, `test`, `ci`, `chore`, `build`,
   `refactor`, `perf`.
-- The scope is the part you changed: `controller`, `bmc`, `talos`, `pk-metal`,
-  `api`, `lab`, `site` (for the documentation site), and so on.
+- The scope is the part you changed, for example a package, a command or
+  `site` (for the documentation site).
 - Write the subject in the imperative, in lower case, without a full stop.
 - Write the body as short bullets that say what changed and why.
 - Make one logical change in each commit. Include its tests and its generated
   files.
+- A number of a pull request or an issue of another repository has the
+  repository before it: `platform-kit-org/metal#44`.
+
+A pull request merges with a merge commit, so each commit stays in the
+history.
+<!-- kit:end commits -->
+
+Scopes in use in this repository: `controller`, `bmc`, `talos`, `pk-metal`,
+`api`, `lab`, `site` (for the documentation site), and so on.
 
 ## Before you open a pull request
 

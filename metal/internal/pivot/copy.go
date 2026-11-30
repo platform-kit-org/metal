@@ -336,7 +336,7 @@ func (m *Mover) untilAdmitted(ctx context.Context, write func() error) error {
 
 // approvalFields are the fields of spec.approval that only the approver
 // sets, for each kind with an approval gate
-// (config/policy/hostoperation-approval.yaml, talosrollout-approval.yaml).
+// (config/policy/hostoperation-approval.yaml).
 var approvalFields = map[string][]string{
 	"HostOperation": {"approvedBy"},
 	"TalosRollout":  {"approvedBy", "planHash"},
@@ -361,9 +361,9 @@ func (m *Mover) writerFor(ctx context.Context, so sourceObject, want *unstructur
 	return m.Target.as(user, m.adminGroups(ctx)...)
 }
 
-// requestGated: the requested-by policies (config/policy/requested-by.yaml,
-// requested-by-patches.yaml) ask for the requester's name when obj is
-// created, changed or deleted, where the site forbids self-approval. The
+// requestGated: the requested-by policy (config/policy/requested-by.yaml)
+// asks for the requester's name when obj is created, changed or deleted,
+// where the site forbids self-approval. The
 // move names one in both modes, for the audit trail.
 // A Host only while it asks for a wipe; a ConfigMap only when it is a Talos
 // config patch.

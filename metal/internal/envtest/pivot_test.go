@@ -305,34 +305,36 @@ func TestPivot(t *testing.T) {
 	// envtest runs no pods, so the in-process manager stands in and stops
 	// here, before the move pauses the Deployment.
 	stopSource()
-	// The requested-by policies, installed after the objects above were
+	// The requested-by policy, installed after the objects above were
 	// written: they name no requester, as objects written before a site
-	// installed them do. The move installs them on the target too. The
-	// site forbids self-approval, as the lab does, so that the policies
-	// ask the move for a name.
-	installPolicy(t, ctx, cl, "requested-by.yaml", "requested-by-patches.yaml")
+	// installed it do. The move installs it on the target too. The site
+	// forbids self-approval, as the lab does, so that the policy asks the
+	// move for a name.
+	installPolicy(t, ctx, cl, "requested-by.yaml")
 	setSelfApproval(t, ctx, cl, ptr.To("Forbidden"))
 	// Objects that the other policies guard: a rollout that waits for its
 	// approval, a finished one, a profile and a backup policy. Then the
-	// other policies, so that the source has all of config/policy.
+	// other policies, so that the source has all of config/policy. The
+	// approval policy guards rollouts too: the operator proposes both, and
+	// alice approves the finished one.
 	planHash := "sha256:" + strings.Repeat("0", 64)
-	rollout := func(name string, approval osv1alpha1.RolloutApproval) *osv1alpha1.TalosRollout {
+	rollout := func(name string) *osv1alpha1.TalosRollout {
 		return &osv1alpha1.TalosRollout{ObjectMeta: metav1.ObjectMeta{Name: name}, Spec: osv1alpha1.TalosRolloutSpec{
-			ClusterRef: osv1alpha1.Reference{Name: "mgmt"}, Kind: osv1alpha1.RolloutReboot, ProposedBy: operator, Approval: approval}}
+			ClusterRef: osv1alpha1.Reference{Name: "mgmt"}, Kind: osv1alpha1.RolloutReboot, ProposedBy: operator}}
 	}
-	require.NoError(t, cl.Create(ctx, rollout("mgmt-reboot", osv1alpha1.RolloutApproval{})))
-	finished := rollout("mgmt-rebooted", osv1alpha1.RolloutApproval{ApprovedBy: "alice", PlanHash: planHash})
-	require.NoError(t, cl.Create(ctx, finished))
+	require.NoError(t, managerCl.Create(ctx, rollout("mgmt-reboot")))
+	finished := rollout("mgmt-rebooted")
+	require.NoError(t, managerCl.Create(ctx, finished))
+	proposed := finished.DeepCopy()
+	finished.Spec.Approval = osv1alpha1.RolloutApproval{ApprovedBy: "alice", PlanHash: planHash}
+	require.NoError(t, aliceCl.Patch(ctx, finished, client.MergeFrom(proposed)))
 	finished.Status.Conditions = []metav1.Condition{{Type: osv1alpha1.ConditionComplete, Status: metav1.ConditionTrue,
 		Reason: "RolloutSucceeded", LastTransitionTime: metav1.Now()}}
 	require.NoError(t, cl.Status().Update(ctx, finished))
 	require.NoError(t, cl.Create(ctx, &metalv1alpha1.EndpointProfile{ObjectMeta: metav1.ObjectMeta{Name: "no-bmc"},
 		Spec: metalv1alpha1.EndpointProfileSpec{Match: metav1.LabelSelector{MatchLabels: map[string]string{"pivot-test": "none"}}}}))
 	require.NoError(t, cl.Create(ctx, pvcPolicy("mgmt-daily", "mgmt", recipientA, 3)))
-	for _, file := range []string{"talosrollout-approval.yaml", "endpointprofile-guard.yaml", "etcdbackuppolicy-guard.yaml",
-		"settings-guard.yaml", "taloscluster-credentials-guard.yaml"} {
-		installPolicy(t, ctx, cl, file)
-	}
+	installPolicy(t, ctx, cl, "admin-guard.yaml", "settings-guard.yaml")
 
 	source, err := pivot.NewCluster("bootstrap", src.cfg, src.scheme)
 	require.NoError(t, err)
@@ -386,8 +388,10 @@ func TestPivot(t *testing.T) {
 		require.NoError(t, mover.Install(ctx), "a second install leaves the claim as it is")
 	})
 	t.Run("the policy that names the requester moves", func(t *testing.T) {
-		for _, name := range []string{"requested-by-stamp", "requested-by-stamp-patches", "guard-lift-stamp"} {
+		for _, name := range []string{"requested-by-stamp", "guard-lift-stamp"} {
 			require.NoError(t, dst.cl.Get(ctx, client.ObjectKey{Name: name}, &admissionregistrationv1.MutatingAdmissionPolicy{}))
+		}
+		for _, name := range []string{"requested-by-stamp", "requested-by-stamp-patches", "guard-lift-stamp"} {
 			require.NoError(t, dst.cl.Get(ctx, client.ObjectKey{Name: name}, &admissionregistrationv1.MutatingAdmissionPolicyBinding{}))
 		}
 	})

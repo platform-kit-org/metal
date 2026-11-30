@@ -212,8 +212,8 @@ func installSettings(t *testing.T, ctx context.Context, cl client.Client, operat
 	}
 }
 
-// installApprovalPolicy loads the committed approval policy, with the site
-// settings of installSettings. The gate under test is the one in
+// installApprovalPolicy loads the committed approval policy of operations
+// and rollouts, with the site settings of installSettings. The gate under test is the one in
 // config/policy, not a test-local copy.
 func installApprovalPolicy(t *testing.T, ctx context.Context, cl client.Client, operator string) {
 	t.Helper()

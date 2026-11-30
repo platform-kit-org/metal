@@ -302,27 +302,24 @@ func listener(o Options) (host string, ln net.Listener, err error) {
 }
 
 func pickSlot(ctx context.Context, c bmc.Client, want string) (string, bmc.MediaDialect, error) {
-	caps, err := c.Capabilities(ctx)
-	if err != nil {
-		return "", "", fmt.Errorf("boot: capabilities: %w", err)
-	}
-	if want != "" {
-		if d, ok := caps.MediaDialect[want]; ok && d != bmc.DialectNone {
-			return want, d, nil
-		}
-		return "", "", fmt.Errorf("boot: media %q advertises no insert mechanism", want)
-	}
 	media, err := c.Media(ctx)
 	if err != nil {
 		return "", "", fmt.Errorf("boot: media: %w", err)
 	}
-	slots := bmc.InsertableSlots(media, caps)
-	if len(slots) == 0 {
-		return "", "", fmt.Errorf("boot: endpoint advertises no insertable media slot")
+	if want == "" {
+		slots := bmc.InsertableSlots(media)
+		if len(slots) == 0 {
+			return "", "", fmt.Errorf("boot: endpoint advertises no insertable media slot")
+		}
+		// slots[0] is the best boot slot: the installer takes it.
+		want = slots[min(1, len(slots)-1)]
 	}
-	// slots[0] is the best boot slot: the installer takes it.
-	slot := slots[min(1, len(slots)-1)]
-	return slot, caps.MediaDialect[slot], nil
+	for _, m := range media {
+		if m.ID == want && m.Dialect != "" && m.Dialect != bmc.DialectNone {
+			return want, m.Dialect, nil
+		}
+	}
+	return "", "", fmt.Errorf("boot: media %q advertises no insert mechanism", want)
 }
 
 func pickSystem(ctx context.Context, c bmc.Client, want string) (bmc.System, error) {

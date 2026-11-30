@@ -1,12 +1,14 @@
 {
-  "program": "pk-metal",
-  "description": "manage bare-metal machines through their BMCs (Redfish) and the pk-metal operator that runs in a Kubernetes cluster.",
-  "usage": "pk-metal [--kubeconfig file] [--context name] <command> [flags] [arguments]",
   "commands": [
     {
       "name": "status",
       "summary": "show machines, operations, clusters and rollouts, and what is stuck",
       "changes": false
+    },
+    {
+      "name": "top",
+      "summary": "live view of every machine; approve, hold and retry from it",
+      "changes": true
     },
     {
       "name": "check",
@@ -22,31 +24,6 @@
       "name": "version",
       "summary": "print the version of this program",
       "changes": false
-    },
-    {
-      "name": "render",
-      "summary": "write Talos machine configs, talosconfig and kubeconfig from files",
-      "changes": false
-    },
-    {
-      "name": "relay",
-      "summary": "forward boot media between the BMC network and pk-metal boot",
-      "changes": false
-    },
-    {
-      "name": "sim",
-      "summary": "run simulated BMCs: serve one, or a fleet with a VM behind each",
-      "changes": false
-    },
-    {
-      "name": "completion",
-      "summary": "print the shell completion script for bash, zsh or fish",
-      "changes": false
-    },
-    {
-      "name": "top",
-      "summary": "live view of every machine; approve, hold and retry from it",
-      "changes": true
     },
     {
       "name": "approve",
@@ -79,6 +56,11 @@
       "changes": true
     },
     {
+      "name": "render",
+      "summary": "write Talos machine configs, talosconfig and kubeconfig from files",
+      "changes": false
+    },
+    {
       "name": "boot",
       "summary": "mount a config ISO through a BMC and REBOOT the machine into it",
       "changes": true
@@ -87,6 +69,11 @@
       "name": "bootstrap",
       "summary": "start a new Talos cluster on booted machines, without the operator",
       "changes": true
+    },
+    {
+      "name": "relay",
+      "summary": "forward boot media between the BMC network and pk-metal boot",
+      "changes": false
     },
     {
       "name": "pivot",
@@ -132,22 +119,16 @@
       "name": "restore",
       "summary": "plan the restore of a cluster's etcd; upload a snapshot for it",
       "changes": true
-    }
-  ],
-  "globalFlags": [
-    {
-      "name": "kubeconfig",
-      "type": "file",
-      "default": "",
-      "usage": "kubeconfig file (default: $KUBECONFIG, then ~/.kube/config, then the in-cluster account)",
-      "global": true
     },
     {
-      "name": "context",
-      "type": "name",
-      "default": "",
-      "usage": "kubeconfig context to use (default: the current context)",
-      "global": true
+      "name": "sim",
+      "summary": "run simulated BMCs: serve one, or a fleet with a VM behind each",
+      "changes": false
+    },
+    {
+      "name": "completion",
+      "summary": "print the script that completes pk-metal on TAB in a shell",
+      "changes": false
     }
   ],
   "exitStatus": [

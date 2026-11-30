@@ -159,7 +159,9 @@ func docsCmd() *cobra.Command {
 }
 
 // describe returns c and the commands under it that help lists. The flags
-// are those c defines itself, without the help flag.
+// are those c defines itself, without the help flag. The type of a flag is
+// the name of its value as help prints it: "file" for a usage that names
+// its value `file`, else the type of the value.
 func describe(c *cobra.Command) docCommand {
 	d := docCommand{
 		Path: c.CommandPath(), Use: c.Use, Short: c.Short, Long: c.Long, Example: c.Example,
@@ -169,8 +171,12 @@ func describe(c *cobra.Command) docCommand {
 		if f.Name == "help" {
 			return
 		}
+		typ, usage := pflag.UnquoteUsage(f)
+		if typ == "" {
+			typ = f.Value.Type()
+		}
 		d.Flags = append(d.Flags, docFlag{
-			Name: f.Name, Shorthand: f.Shorthand, Type: f.Value.Type(), Default: f.DefValue, Usage: f.Usage,
+			Name: f.Name, Shorthand: f.Shorthand, Type: typ, Default: f.DefValue, Usage: usage,
 			Persistent: c.PersistentFlags().Lookup(f.Name) != nil,
 		})
 	})

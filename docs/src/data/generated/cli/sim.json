@@ -2,9 +2,6 @@
   "name": "sim",
   "summary": "run simulated BMCs: serve one, or a fleet with a VM behind each",
   "synopsis": "serve [flags] | fleet --config <file>",
-  "usage": [
-    "pk-metal sim serve [flags] | fleet --config <file>"
-  ],
   "changes": false,
   "needsCluster": false,
   "description": "",
@@ -14,69 +11,65 @@
   "subcommands": [
     {
       "name": "serve",
+      "summary": "serve one simulated BMC (Redfish) for tests and demos",
       "synopsis": "serve [flags]",
+      "description": "",
       "flags": [
         {
           "name": "fixture",
           "type": "string",
           "default": "generic",
-          "usage": "embedded fixture name (generic, huawei-2288h-v5, supermicro-x12) or a path to a fixture YAML",
-          "global": false
+          "usage": "embedded fixture name (generic, huawei-2288h-v5, supermicro-x12) or a path to a fixture YAML"
         },
         {
           "name": "listen",
           "type": "string",
           "default": "127.0.0.1:8000",
-          "usage": "listen address",
-          "global": false
+          "usage": "listen address"
         },
         {
           "name": "tls",
           "type": "bool",
-          "default": "",
-          "usage": "serve HTTPS with an ephemeral self-signed certificate (what spec.address requires)",
-          "global": false
+          "default": "false",
+          "usage": "serve HTTPS with an ephemeral self-signed certificate (what spec.address requires)"
         },
         {
           "name": "verbose",
           "type": "bool",
-          "default": "",
-          "usage": "log every request (default: only state-changing ones)",
-          "global": false
+          "default": "false",
+          "usage": "log every request (default: only state-changing ones)"
         }
       ]
     },
     {
       "name": "fleet",
+      "summary": "serve a fleet of simulated BMCs from one file",
       "synopsis": "fleet --config <file>",
+      "description": "Behind each BMC is nothing, a virtual machine or a Talos container.",
       "flags": [
         {
           "name": "config",
           "type": "string",
           "default": "",
-          "usage": "fleet file (YAML): the machines, their BMC addresses, identities and backends",
-          "global": false
+          "usage": "fleet file (YAML): the machines, their BMC addresses, identities and backends"
         },
         {
           "name": "hang-timeout",
           "type": "duration",
-          "default": "",
-          "usage": "power-cycle a VM (up to three times per power-on) when its console shows only firmware screen control for this long after a power-on (0: never; not given: 1m30s under kvm, 3m0s under tcg)",
-          "global": false
+          "default": "0s",
+          "usage": "power-cycle a VM (up to three times per power-on) when its console shows only firmware screen control for this long after a power-on (0: never; not given: 1m30s under kvm, 3m0s under tcg)"
         },
         {
           "name": "state-listen",
           "type": "string",
           "default": "127.0.0.1:8440",
-          "usage": "address of the read-only state endpoint (plain HTTP, GET /state; \"\" serves none); keep it on loopback",
-          "global": false
+          "usage": "address of the read-only state endpoint (plain HTTP, GET /state; \"\" serves none); keep it on loopback"
         },
         {
           "name": "verbose",
           "type": "bool",
-          "default": "",
-          "usage": "log every request (default: only state-changing ones)",
-          "global": false
+          "default": "false",
+          "usage": "log every request (default: only state-changing ones)"
         }
       ]
     }

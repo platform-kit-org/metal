@@ -11,8 +11,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
+	"github.com/platform-kit-org/kit/bmc"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
-	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // boundHost is host-a bound to the test claim, behind slotlessEndpoint.

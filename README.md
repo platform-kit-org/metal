@@ -1,4 +1,4 @@
-# platform-kit
+# metal
 
 [![ci](https://github.com/platform-kit-org/metal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/platform-kit-org/metal/actions/workflows/ci.yml)
 
@@ -42,9 +42,12 @@ has the details.
 The virtual lab builds a three-node cluster on one workstation. It needs Linux
 with KVM, Docker Engine (not Docker Desktop, podman or rootless Docker), QEMU
 with OVMF, `sudo`, and about 12 GiB of free memory. All other tools come from
-[mise](https://mise.jdx.dev/).
+[mise](https://mise.jdx.dev/). The lab is in the repository
+[lab](https://github.com/platform-kit-org/lab). It gets the operator from this
+repository.
 
 ```sh
+git clone https://github.com/platform-kit-org/lab && cd lab
 mise trust && mise install
 mise run lab:doctor    # check the prerequisites; changes nothing
 mise run lab:up        # start the virtual lab
@@ -59,10 +62,9 @@ mise run lab:top       # read the plan of each install (a) and approve it (y)
 
 | Path | Contents |
 | --- | --- |
-| `api/`, `cmd/`, `internal/`, `config/` | The operator, its API, the `pk-metal` command and the manifests |
+| `api/`, `cmd/`, `internal/`, `config/` | The operator, its API, the `pk-metal` command and the manifests. `config/lab` is the operator as the virtual lab runs it. |
 | `spec/`, `test/`, `hack/` | The TLA+ specifications, the end-to-end tests and the build scripts |
-| `lab/` | The virtual lab: simulated BMCs, QEMU machines and a kind management cluster |
-| `docs/` | The documentation site (Astro and Starlight); the pages are in `docs/src/content/docs` |
+| `docs/` | The documentation site (Astro, Starlight and the docs system of [kit](https://github.com/platform-kit-org/kit)); the pages are in `docs/src/content/docs` |
 
 To change the code or the documentation, read [CONTRIBUTING.md](CONTRIBUTING.md).
 To report a vulnerability, read [SECURITY.md](SECURITY.md).

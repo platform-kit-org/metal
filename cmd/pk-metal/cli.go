@@ -55,13 +55,13 @@ func newRoot(connect func() (client.Client, error)) *cobra.Command {
 	root.SetHelpTemplate("{{.Short}}\n\n{{with .Long}}{{. | trimTrailingWhitespaces}}\n\n{{end}}" +
 		"{{if or .Runnable .HasSubCommands}}{{.UsageString}}{{end}}")
 	cobra.EnableCommandSorting = false
-	// The order of the docs index: inspect, control, day 1, day 2, lab. The
+	// The order of the docs index: inspect, control, day 1, day 2. The
 	// help lists each group in this order.
 	root.AddCommand(statusCmd(), topCmd(), checkCmd(), inventoryCmd(), versionCmd(),
 		approveCmd(), retryCmd(), abortCmd(), holdCmd(), unholdCmd(), rolloutCmd(),
 		renderCmd(), bootCmd(), bootstrapCmd(), relayCmd(), pivotCmd(),
 		rebootCmd(), upgradeCmd(), scaleCmd(), reinstallCmd(), replaceCmd(), wipeCmd(), backupCmd(), restoreCmd(),
-		simCmd(), docsCmd())
+		docsCmd())
 	root.SetCompletionCommandGroupID(groupReads)
 	cobratree.Strict(root)
 	root.SetFlagErrorFunc(cobratree.FlagError)

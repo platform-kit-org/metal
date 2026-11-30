@@ -19,8 +19,8 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	"github.com/platform-kit-org/kit/poll"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
-	"github.com/platform-kit-org/metal/internal/poll"
 )
 
 // Pause stops the source manager: its Deployment goes to zero replicas, and

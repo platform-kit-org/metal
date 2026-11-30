@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/platform-kit-org/kit/bmc"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
-	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // firmwareRegistry serves one single-layer artifact over TLS and returns

@@ -1773,7 +1773,7 @@ terms:
     see: lab:page/simulated-bmc
     related: [fleet, redfish]
     def: >-
-      A Redfish server from pk-metal sim that acts as a BMC. It controls a QEMU
+      A Redfish server from pk-lab sim that acts as a BMC. It controls a QEMU
       machine or a Talos container.
 
   - id: fleet
@@ -1784,7 +1784,7 @@ terms:
     see: lab:page/simulated-bmc
     related: [simulated-bmc]
     def: >-
-      A group of simulated BMCs from one file, with pk-metal sim fleet. Each
+      A group of simulated BMCs from one file, with pk-lab sim fleet. Each
       BMC has a machine behind it.
 
   - id: qemu
@@ -1884,5 +1884,5 @@ terms:
     see: lab:page/lab-yaml
     related: [lab-yaml, virtual-lab]
     def: >-
-      The file lab/lab.yaml. It gives the cluster name, the versions, the size
+      The file lab.yaml of the repository lab. It gives the cluster name, the versions, the size
       and the shape of the lab machines.

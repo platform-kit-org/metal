@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
 )
 

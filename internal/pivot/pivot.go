@@ -35,8 +35,8 @@ import (
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	"github.com/platform-kit-org/kit/poll"
 	"github.com/platform-kit-org/metal/internal/audit"
-	"github.com/platform-kit-org/metal/internal/poll"
 )
 
 // Markers on the operator namespace. They let a rerun continue a move, and a

@@ -28,63 +28,65 @@ module github.com/platform-kit-org/metal
 go 1.26.5
 
 require (
-	// pk-metal top: Bubble Tea and Lip Gloss are the most used Go terminal UI stack, kept
+	// Already in the module graph through image-factory (same version); the S3 backup sink
+	// Already linked through controller-gen and image-factory; kubectl's command and flag
+	// Already linked through controller-gen; go/packages loads the module typed for the
+	// Already linked through controller-runtime, whose metrics registry the manager serves;
+	// Already linked through controller-runtime, whose zap logger the manager sets up:
+	// Already linked through machinery's generated API; durationpb carries the try-mode
+	// Already linked through machinery, whose compatibility package parses versions with it;
+	// Already linked through machinery; formats and parses the sha256: digests the API stores.
+	// Already linked through machinery; its pkg/name checks the firmware image reference grammar.
+	// Part of the same stack (lipgloss depends on it); width-aware truncation and escape
+	// and cobratreetest checks the command lines of the pages against the tree. The tree
+	// authenticates every 64 KiB chunk, so a damaged backup fails while it is read instead
+	// code but a new place for signing bugs; aws-sdk-go-v2 would be a dozen new modules.
 	// current by Charm; the model/update/view split lets tests render the screen as text.
+	// escape policy for each line that pk-metal prints. cobratree makes the command tree
+	// etcd backups are encrypted to age public keys, so the operator stores what it cannot
+	// exposition format would be a second /metrics endpoint for no gain.
+	// library, so that pk-metal's commands and flags read as kubectl's do.
+	// links one more module, mousetrap (Windows only).
+	// of restoring garbage. It is the tool SOPS users already hold keys for.
+	// of the format by its designer, small (one more module, hpke), and its stream format
+	// orders Talos versions for the per-node render contract the same way that package does.
+	// pk-metal top: Bubble Tea and Lip Gloss are the most used Go terminal UI stack, kept
+	// pk-metal: termtext escapes the text that a BMC or a cluster wrote before it reaches the
+	// read and a person decrypts on their own machine. age is the reference implementation
+	// streams snapshots of unknown length as multipart uploads, signs with SigV4 and talks
+	// strict about its command line (an unknown command or flag is an error, with a hint),
+	// stripping for the tiles and the console lines.
+	// terminal, and cliout aligns the tables by display width and escapes each cell: one
+	// test that keeps Phase and BlockedOn written only by internal/phase.
+	// the domain gauges (internal/metrics) register on that same registry, so a second
+	// the ts layout and the stack trace level of each log line.
+	// timeout of an apply-config request.
+	// to AWS, MinIO, Ceph RGW and Garage alike. A hand-rolled SigV4 client would be less
 	charm.land/bubbletea/v2 v2.1.2
 	charm.land/lipgloss/v2 v2.1.1
-	// etcd backups are encrypted to age public keys, so the operator stores what it cannot
-	// read and a person decrypts on their own machine. age is the reference implementation
-	// of the format by its designer, small (one more module, hpke), and its stream format
-	// authenticates every 64 KiB chunk, so a damaged backup fails while it is read instead
-	// of restoring garbage. It is the tool SOPS users already hold keys for.
 	filippo.io/age v1.3.1
-	// pk-metal: termtext escapes the text that a BMC or a cluster wrote before it reaches the
-	// terminal, and cliout aligns the tables by display width and escapes each cell: one
-	// escape policy for each line that pk-metal prints. cobratree makes the command tree
-	// strict about its command line (an unknown command or flag is an error, with a hint),
-	// and cobratreetest checks the command lines of the pages against the tree. The tree
-	// links one more module, mousetrap (Windows only).
 	github.com/GSI-HPC/go-clikit v0.11.0
-	// Already linked through machinery, whose compatibility package parses versions with it;
-	// orders Talos versions for the per-node render contract the same way that package does.
 	github.com/blang/semver/v4 v4.0.0
-	// Part of the same stack (lipgloss depends on it); width-aware truncation and escape
-	// stripping for the tiles and the console lines.
 	github.com/charmbracelet/x/ansi v0.11.9
 	github.com/cosi-project/runtime v1.16.3
-	// Already linked through machinery; its pkg/name checks the firmware image reference grammar.
 	github.com/google/go-containerregistry v0.21.7
 	github.com/kdomanski/iso9660 v0.4.0
-	// Already in the module graph through image-factory (same version); the S3 backup sink
-	// streams snapshots of unknown length as multipart uploads, signs with SigV4 and talks
-	// to AWS, MinIO, Ceph RGW and Garage alike. A hand-rolled SigV4 client would be less
-	// code but a new place for signing bugs; aws-sdk-go-v2 would be a dozen new modules.
 	github.com/minio/minio-go/v7 v7.2.1
-	// Already linked through machinery; formats and parses the sha256: digests the API stores.
 	github.com/opencontainers/go-digest v1.0.0
-	// Already linked through controller-runtime, whose metrics registry the manager serves;
-	// the domain gauges (internal/metrics) register on that same registry, so a second
-	// exposition format would be a second /metrics endpoint for no gain.
+	github.com/platform-kit-org/kit v0.0.0-20261130155843-df437a9ee553
+	github.com/platform-kit-org/lab v0.0.0-20261130160652-8e65c51f9167
 	github.com/prometheus/client_golang v1.23.2
 	github.com/siderolabs/crypto v0.6.5
 	github.com/siderolabs/image-factory v1.4.0
 	github.com/siderolabs/talos/pkg/machinery v1.14.6
-	// Already linked through controller-gen and image-factory; kubectl's command and flag
-	// library, so that pk-metal's commands and flags read as kubectl's do.
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 	github.com/stmcginnis/gofish v0.23.0
 	github.com/stretchr/testify v1.12.1
-	// Already linked through controller-runtime, whose zap logger the manager sets up:
-	// the ts layout and the stack trace level of each log line.
 	go.uber.org/zap v1.28.0
 	go.yaml.in/yaml/v4 v4.0.0-rc.6
-	// Already linked through controller-gen; go/packages loads the module typed for the
-	// test that keeps Phase and BlockedOn written only by internal/phase.
 	golang.org/x/tools v0.51.0
 	google.golang.org/grpc v1.83.2
-	// Already linked through machinery's generated API; durationpb carries the try-mode
-	// timeout of an apply-config request.
 	google.golang.org/protobuf v1.36.12
 	k8s.io/api v0.36.2
 	k8s.io/apiextensions-apiserver v0.36.0

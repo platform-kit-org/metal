@@ -1,8 +1,10 @@
-# The operator as the virtual lab runs it (lab/README.md). `mise run lab:up` does
-# not apply this directory directly: it generates .lab/deploy/, a kustomization
-# on top of this one that adds the three things only known at run time, which
-# are the image tag just built, the ledger rendered from lab/lab.yaml, and the
-# Talos secrets bundle generated on the workstation.
+# The operator as the virtual lab runs it (https://github.com/platform-kit-org/lab).
+# `mise run lab:up` there does not apply this directory directly: it generates
+# .lab/deploy/, a kustomization on top of this one that adds the three things
+# only known at run time, which are the image tag just built, the ledger
+# rendered from lab.yaml, and the Talos secrets bundle generated on the
+# workstation. The lab uses this directory at the commit of this repository
+# that it runs, so a change here needs no change of the lab.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -10,7 +12,7 @@ resources:
   - admins.yaml
   - metrics_reader.yaml
 # The lab can install a machine behind a one-slot BMC, which needs the media
-# store (https://metal.platform-kit.org/reference/lab/simulated-bmc/#one-slot-bmc).
+# store (https://lab.platform-kit.org/reference/simulated-bmc/#one-slot-bmc).
 components:
   - ../media-store
 patches:

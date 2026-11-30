@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
-	"github.com/platform-kit-org/metal/internal/poll"
+	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/kit/poll"
 )
 
 // The manager's HTTPS identity has three replacement surfaces. The two OEM

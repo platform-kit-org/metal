@@ -28,10 +28,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
+	"github.com/platform-kit-org/kit/bmc"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/asset"
-	"github.com/platform-kit-org/metal/internal/bmc"
 	"github.com/platform-kit-org/metal/internal/drain"
 	"github.com/platform-kit-org/metal/internal/talos"
 	talosfake "github.com/platform-kit-org/metal/internal/talos/fake"

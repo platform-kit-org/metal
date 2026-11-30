@@ -7,7 +7,7 @@ xref: { cat: ctrl, id: taloscluster }
 
 import LoopFlow from '../../../../components/controllers/LoopFlow.astro';
 import RbacRows from '../../../../components/controllers/RbacRows.astro';
-import Callout from '../../../../components/Callout.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
 
 The TalosCluster controller brings a [](kind:TalosCluster) from "nodes booted" to "bootstrapped, healthy, kubeconfig available".
 It bootstraps etcd once, and it publishes the admin kubeconfig and talosconfig as Secrets.

@@ -2,7 +2,7 @@
 // Source: src/data/generated/cli/*.json, which hack/docgen writes from the
 // command tree that `pk-metal __docs` prints (cmd/pk-metal/cli.go).
 import { readFileSync } from 'node:fs';
-import { root } from '../../../scripts/root.mjs';
+import { root } from '@platform-kit/docs/scripts/root.mjs';
 
 const dir = `${root}/src/data/generated/cli`;
 
@@ -74,12 +74,6 @@ export const groups = [
     title: 'Day 2: operation',
     lead: 'Ask the operator for a change to a node or to a cluster that runs.',
     commands: ['reboot', 'upgrade', 'scale', 'reinstall', 'replace', 'wipe', 'backup', 'restore'],
-  },
-  {
-    id: 'lab',
-    title: 'Lab and simulation',
-    lead: 'Run simulated BMCs for tests and for the virtual lab.',
-    commands: ['sim'],
   },
   {
     id: 'shell',

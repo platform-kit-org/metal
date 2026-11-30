@@ -5,12 +5,13 @@ bin/
 !.claude/settings.json
 !.claude/hooks/
 !.claude/skills/
+!.claude/kit-files
+!.claude/generated-files
 mise.local.toml
 # The site files that the install how-to and the real-server tutorial put in
 # the clone. Ignored, so that the image tag stays the commit.
 /overlays/
 /kind.yaml
-.lab/
 /manager
 /pk-metal
 docs/node_modules/

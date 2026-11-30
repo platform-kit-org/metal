@@ -7,7 +7,7 @@ xref: { cat: ctrl, id: hostclaim }
 
 import LoopFlow from '../../../../components/controllers/LoopFlow.astro';
 import RbacRows from '../../../../components/controllers/RbacRows.astro';
-import Callout from '../../../../components/Callout.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
 
 The HostClaim controller binds each [](kind:HostClaim) to one [](kind:Host), like a volume claim binds a volume.
 If the claim names a [](kind:TalosNode), it proposes one boot operation. When you delete the claim, it releases the machine.

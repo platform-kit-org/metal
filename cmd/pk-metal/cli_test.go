@@ -143,10 +143,10 @@ func TestVerbsNameWhatIsMissing(t *testing.T) {
 // subcommand, and help <verb> <subcommand> shows the flags of the
 // subcommand.
 func TestHelpOfSubcommands(t *testing.T) {
-	code, stdout, _ := runCLI(t, "sim", "-h")
+	code, stdout, _ := runCLI(t, "upgrade", "-h")
 	assert.Equal(t, 0, code)
-	assert.Contains(t, stdout, "\n  serve ")
-	assert.Contains(t, stdout, "\n  fleet ")
+	assert.Contains(t, stdout, "\n  talos ")
+	assert.Contains(t, stdout, "\n  kubernetes ")
 	code, stdout, _ = runCLI(t, "backup")
 	assert.Equal(t, 0, code)
 	assert.Contains(t, stdout, "\n  decrypt ")

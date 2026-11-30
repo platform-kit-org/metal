@@ -108,7 +108,6 @@ func TestCompleteStatic(t *testing.T) {
 		{[]string{"--context", "x", "sta"}, []string{"status"}, noFiles},
 		{[]string{"rollout", "p"}, []string{"pause"}, noFiles},
 		{[]string{"backup", ""}, []string{"now", "list", "get", "decrypt"}, noFiles},
-		{[]string{"sim", ""}, []string{"serve", "fleet"}, noFiles},
 		{[]string{"rollout", "approve", "--y"}, []string{"--yes"}, noFiles},
 		{[]string{"rollout", "show", "--y"}, nil, noFiles},
 		{[]string{"approve", "-"}, []string{"--context", "--kubeconfig", "--help", "-h", "--namespace", "-n", "--yes"}, noFiles},
@@ -124,7 +123,6 @@ func TestCompleteStatic(t *testing.T) {
 		{[]string{"render", "--dir", ""}, nil, dirs},
 		{[]string{"render", ""}, nil, noFiles},
 		{[]string{"backup", "get", "x", "--to-file", ""}, nil, files},
-		{[]string{"sim", "serve", "--fixture", "./"}, nil, files},
 		{[]string{"approve", "--", "-"}, nil, noFiles}, // after "--" a dash is an argument
 		{[]string{"nosuchverb", ""}, nil, noFiles},
 		{[]string{"rollout", "nosuchsub", ""}, nil, noFiles},
@@ -134,13 +132,6 @@ func TestCompleteStatic(t *testing.T) {
 		if !slices.Equal(got, tc.want) || dir != tc.dir {
 			t.Errorf("complete(%q) = %q, %d; want %q, %d", tc.words, got, dir, tc.want, tc.dir)
 		}
-	}
-}
-
-func TestCompleteFixtures(t *testing.T) {
-	got, _ := complete(t, noCluster, "sim", "serve", "--fixture", "")
-	if !slices.Contains(got, "generic") {
-		t.Errorf("fixtures = %q; want generic among them", got)
 	}
 }
 

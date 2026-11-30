@@ -2,9 +2,9 @@
 // "Who writes what": each row reads from left to right. An object, the controller
 // that reads it, and the object or the machine that the controller writes.
 // Source: the Reconcile functions in internal/controller.
-import Figure from '../diagram/Figure.astro';
-import Box from '../diagram/Box.astro';
-import Edge from '../diagram/Edge.astro';
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 type Obj = { label: string; sub?: string; kind?: string; soft?: boolean };

@@ -1,0 +1,94 @@
+# The values of this site. The docs system of platform-kit-org/kit reads them;
+# https://github.com/platform-kit-org/kit/blob/main/docs/src/content/docs/reference/site-file.mdx
+# describes each key.
+name: pk-metal
+description: pk-metal installs Talos Linux on bare-metal servers through their BMCs, with Kubernetes objects and a human approval step.
+url: https://metal.platform-kit.org
+repo: platform-kit-org/metal
+component: metal
+
+# The texts of the link categories, and the samples of the legend.
+categories:
+  kind: { text: id, example: Host }
+  ctrl: { example: host }
+  act: { text: id, example: PowerCycle }
+  cli: { prefix: 'pk-metal ', example: pk-metal approve }
+  # The pages and the tasks of the virtual lab, on the site of pk-lab.
+  lab: { example: 'mise run lab:up' }
+  ref: { example: Phases }
+  concept: { example: Approval }
+  howto: { example: Roll out a change }
+  rb: { example: Host in Mismatch }
+  tut: { example: Your first cluster }
+  term: { example: BMC }
+  ext: { example: redfish.dmtf.org }
+  src: { example: host_types.go }
+titleIds: [index, global-flags]
+
+types:
+  kind: { title: Kind }
+  controller: { eyebrow: Controller · manager, title: Controller }
+  cli: { eyebrow: Command · pk-metal }
+
+sidebar:
+  - { label: Start, dir: start, ordered: true }
+  - { label: Tutorials, dir: learn, ordered: true }
+  - { label: Concepts, dir: concepts, ordered: true }
+  - label: Operate
+    groups:
+      - { label: Day 1, dir: operate/day-1, ordered: true }
+      - { label: Day 2, dir: operate/day-2, ordered: true }
+      - { label: Runbooks, dir: operate/runbooks }
+  - label: Reference
+    groups:
+      - { label: Kinds, dir: reference/kinds }
+      - { label: Controllers, dir: reference/controllers }
+      - { label: Commands, dir: reference/cli }
+      - { label: Security, dir: reference/security }
+      - { label: Catalogs, dir: reference, flat: true }
+  - { label: Project, dir: project }
+
+tabs:
+  - { label: Learn, groups: [Start, Tutorials, Concepts], href: start/overview/ }
+  - { label: Operate, groups: [Operate], href: operate/day-1/ }
+  - { label: Reference, groups: [Reference, Project], href: reference/kinds/ }
+
+backlinks:
+  kind: { needs: [ctrl], what: a kind page must link its controller }
+  controller: { needs: [kind], what: a controller page must link its kinds }
+  cli: { needs: [howto, rb, tut], what: 'a command page must link a how-to, a runbook or a tutorial' }
+
+# The virtual lab has its own site. Its tasks and its reference pages link
+# from the pages of this site, most of all from the lab tutorials.
+external:
+  - { name: lab, url: https://lab.platform-kit.org, file: src/data/external/lab.json }
+
+# The lab pages were on this site until the lab got its own repository.
+moved:
+  reference/lab/: https://lab.platform-kit.org/reference/
+  reference/lab/prerequisites/: https://lab.platform-kit.org/reference/prerequisites/
+  reference/lab/lab-yaml/: https://lab.platform-kit.org/reference/lab-yaml/
+  reference/lab/tasks/: https://lab.platform-kit.org/reference/tasks/
+  reference/lab/simulated-bmc/: https://lab.platform-kit.org/reference/simulated-bmc/
+  reference/lab/network/: https://lab.platform-kit.org/reference/network/
+  reference/lab/what-runs-as-root/: https://lab.platform-kit.org/reference/what-runs-as-root/
+  reference/lab/lab-e2e/: https://lab.platform-kit.org/reference/lab-e2e/
+  reference/lab/troubleshooting/: https://lab.platform-kit.org/reference/troubleshooting/
+  reference/cli/sim/: https://lab.platform-kit.org/reference/pk-lab/
+
+# One page of each type, and the pages with the most components.
+shots:
+  - ''
+  - start/how-to-read/
+  - learn/lab-first-cluster/
+  - concepts/approval/
+  - operate/day-2/roll-out-a-change/
+  - operate/runbooks/host-mismatch/
+  - reference/kinds/host/
+  - reference/kinds/hostoperation/
+  - reference/controllers/hostclaim/
+  - reference/cli/approve/
+  - reference/actions/
+  - reference/phases/
+  - reference/security/rbac/
+  - reference/glossary/

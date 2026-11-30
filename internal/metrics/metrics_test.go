@@ -17,11 +17,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
+	"github.com/platform-kit-org/kit/testpki"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/scheme"
 	"github.com/platform-kit-org/metal/internal/talos/render"
-	"github.com/platform-kit-org/metal/internal/testpki"
 )
 
 func newReader(t *testing.T, objs ...client.Object) client.Reader {

@@ -7,12 +7,12 @@ sidebar:
   order: 3
 ---
 
-import Callout from '../../../components/Callout.astro';
-import Checkpoint from '../../../components/lab/Checkpoint.astro';
-import TermReplay from '../../../components/lab/TermReplay.astro';
-import Figure from '../../../components/diagram/Figure.astro';
-import Box from '../../../components/diagram/Box.astro';
-import Edge from '../../../components/diagram/Edge.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
+import Checkpoint from '@platform-kit/docs/components/Checkpoint.astro';
+import TermReplay from '@platform-kit/docs/components/TermReplay.astro';
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
 In this tutorial, you change the size of a cluster that runs.
 You tell the operator the size that you want. The operator proposes one operation for each machine.
@@ -282,7 +282,7 @@ If a step does not give its checkpoint, see [](lab:page/troubleshooting).
 
 The default shape of five machines needs about 19 GiB. You can give each machine less memory.
 
-1. Copy `lab/lab.yaml` to `lab-small.yaml`.
+1. Copy `lab.yaml` to `lab-small.yaml`.
 2. In the copy, set `controlPlane.memoryMiB` to `2048` and `worker.memoryMiB` to `1024`.
 3. In step 1, start the lab with the copy.
 

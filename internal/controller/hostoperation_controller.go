@@ -23,10 +23,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
+	"github.com/platform-kit-org/kit/bmc"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/asset"
 	"github.com/platform-kit-org/metal/internal/audit"
-	"github.com/platform-kit-org/metal/internal/bmc"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
 	"github.com/platform-kit-org/metal/internal/phase"
 	"github.com/platform-kit-org/metal/internal/redact"

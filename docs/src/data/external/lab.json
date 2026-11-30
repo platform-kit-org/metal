@@ -1,0 +1,284 @@
+{
+ "from": "https://lab.platform-kit.org/xref.json",
+ "xrefs": {
+  "lab:apply": {
+   "cat": "lab",
+   "title": "apply",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#apply",
+   "text": "mise run lab:apply",
+   "prefixed": true
+  },
+  "lab:approve": {
+   "cat": "lab",
+   "title": "approve",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#approve",
+   "text": "mise run lab:approve",
+   "prefixed": true
+  },
+  "lab:backup-restore": {
+   "cat": "lab",
+   "title": "backup-restore",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#backup-restore",
+   "text": "mise run lab:backup-restore",
+   "prefixed": true
+  },
+  "lab:collect": {
+   "cat": "lab",
+   "title": "collect",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#collect",
+   "text": "mise run lab:collect",
+   "prefixed": true
+  },
+  "lab:day2": {
+   "cat": "lab",
+   "title": "day2",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#day2",
+   "text": "mise run lab:day2",
+   "prefixed": true
+  },
+  "lab:doctor": {
+   "cat": "lab",
+   "title": "doctor",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#doctor",
+   "text": "mise run lab:doctor",
+   "prefixed": true
+  },
+  "lab:down": {
+   "cat": "lab",
+   "title": "down",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#down",
+   "text": "mise run lab:down",
+   "prefixed": true
+  },
+  "lab:kubeconfig": {
+   "cat": "lab",
+   "title": "kubeconfig",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#kubeconfig",
+   "text": "mise run lab:kubeconfig",
+   "prefixed": true
+  },
+  "lab:load": {
+   "cat": "lab",
+   "title": "load",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#load",
+   "text": "mise run lab:load",
+   "prefixed": true
+  },
+  "lab:observe": {
+   "cat": "lab",
+   "title": "observe",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#observe",
+   "text": "mise run lab:observe",
+   "prefixed": true
+  },
+  "lab:page/index": {
+   "cat": "lab",
+   "title": "Virtual lab",
+   "description": "What runs where in the virtual lab. The machines are QEMU virtual machines, and each one has a simulated BMC.",
+   "href": "reference/",
+   "text": "Virtual lab",
+   "prefixed": true
+  },
+  "lab:page/lab-e2e": {
+   "cat": "lab",
+   "title": "lab-e2e workflow",
+   "description": "The GitHub workflow that runs the virtual lab from an Asset to a Ready node, its inputs and its jobs.",
+   "href": "reference/lab-e2e/",
+   "text": "lab-e2e workflow",
+   "prefixed": true
+  },
+  "lab:page/lab-yaml": {
+   "cat": "lab",
+   "title": "lab.yaml",
+   "description": "The one file that describes the virtual lab, the files that the lab renders from it, and the environment variables that change it.",
+   "href": "reference/lab-yaml/",
+   "text": "lab.yaml",
+   "prefixed": true
+  },
+  "lab:page/network": {
+   "cat": "lab",
+   "title": "Lab network",
+   "description": "The bridge pkbr0, the addresses and ports of the virtual lab, the firewall rules and the proxy settings.",
+   "href": "reference/network/",
+   "text": "Lab network",
+   "prefixed": true
+  },
+  "lab:page/operator": {
+   "cat": "lab",
+   "title": "The operator in the lab",
+   "description": "Where the lab gets the operator of pk-metal, what it takes from it, and how to run the lab with a work tree of metal.",
+   "href": "reference/operator/",
+   "text": "The operator in the lab",
+   "prefixed": true
+  },
+  "lab:page/pk-lab": {
+   "cat": "lab",
+   "title": "pk-lab",
+   "description": "The command of the lab. It writes the files of the lab, checks the network and serves simulated BMCs.",
+   "href": "reference/pk-lab/",
+   "text": "pk-lab",
+   "prefixed": true
+  },
+  "lab:page/prerequisites": {
+   "cat": "lab",
+   "title": "Lab prerequisites",
+   "description": "The hardware, the packages for each Linux distribution and the container engine that the virtual lab needs.",
+   "href": "reference/prerequisites/",
+   "text": "Lab prerequisites",
+   "prefixed": true
+  },
+  "lab:page/simulated-bmc": {
+   "cat": "lab",
+   "title": "Simulated BMC",
+   "description": "The simulated Redfish BMCs of the virtual lab, their personalities, the state endpoint and the firmware-hang guard.",
+   "href": "reference/simulated-bmc/",
+   "text": "Simulated BMC",
+   "prefixed": true
+  },
+  "lab:page/tasks": {
+   "cat": "lab",
+   "title": "Lab tasks",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/",
+   "text": "Lab tasks",
+   "prefixed": true
+  },
+  "lab:page/troubleshooting": {
+   "cat": "lab",
+   "title": "Lab troubleshooting",
+   "description": "How to find the cause when the virtual lab does not start or a machine does not install, and what the diagnostics contain.",
+   "href": "reference/troubleshooting/",
+   "text": "Lab troubleshooting",
+   "prefixed": true
+  },
+  "lab:page/what-runs-as-root": {
+   "cat": "lab",
+   "title": "What runs as root",
+   "description": "The one script of the virtual lab that uses sudo, what it changes on the workstation, and how it removes the changes.",
+   "href": "reference/what-runs-as-root/",
+   "text": "What runs as root",
+   "prefixed": true
+  },
+  "lab:pivot": {
+   "cat": "lab",
+   "title": "pivot",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#pivot",
+   "text": "mise run lab:pivot",
+   "prefixed": true
+  },
+  "lab:release": {
+   "cat": "lab",
+   "title": "release",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#release",
+   "text": "mise run lab:release",
+   "prefixed": true
+  },
+  "lab:render": {
+   "cat": "lab",
+   "title": "render",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#render",
+   "text": "mise run lab:render",
+   "prefixed": true
+  },
+  "lab:reset": {
+   "cat": "lab",
+   "title": "reset",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#reset",
+   "text": "mise run lab:reset",
+   "prefixed": true
+  },
+  "lab:scale": {
+   "cat": "lab",
+   "title": "scale",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#scale",
+   "text": "mise run lab:scale",
+   "prefixed": true
+  },
+  "lab:status": {
+   "cat": "lab",
+   "title": "status",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#status",
+   "text": "mise run lab:status",
+   "prefixed": true
+  },
+  "lab:top": {
+   "cat": "lab",
+   "title": "top",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#top",
+   "text": "mise run lab:top",
+   "prefixed": true
+  },
+  "lab:up": {
+   "cat": "lab",
+   "title": "up",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#up",
+   "text": "mise run lab:up",
+   "prefixed": true
+  },
+  "lab:upgrade": {
+   "cat": "lab",
+   "title": "upgrade",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#upgrade",
+   "text": "mise run lab:upgrade",
+   "prefixed": true
+  },
+  "lab:wait": {
+   "cat": "lab",
+   "title": "wait",
+   "description": "Each mise run lab task and each verb of scripts/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/tasks/#wait",
+   "text": "mise run lab:wait",
+   "prefixed": true
+  }
+ },
+ "domains": {
+  "hw": {
+   "name": "Hardware and BMC",
+   "icon": "chip"
+  },
+  "k8s": {
+   "name": "Kubernetes and operator",
+   "icon": "wheel"
+  },
+  "lab": {
+   "name": "Virtual lab",
+   "icon": "flask"
+  },
+  "ops": {
+   "name": "Day-2 operations",
+   "icon": "calendar"
+  },
+  "redfish": {
+   "name": "Redfish",
+   "icon": "plug"
+  },
+  "safety": {
+   "name": "Approval and safety",
+   "icon": "shield"
+  },
+  "talos": {
+   "name": "Talos and nodes",
+   "icon": "layers"
+  }
+ },
+ "terms": {}
+}

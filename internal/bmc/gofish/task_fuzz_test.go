@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/lab/sim"
 )
 
 // taskURI is where the fuzz harness serves its task monitor.

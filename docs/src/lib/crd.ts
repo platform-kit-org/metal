@@ -3,7 +3,7 @@
 // docgen has already flattened the schema and rewritten the text that the site must
 // not show as is (the upstream text of object reference fields).
 import { readFileSync, readdirSync } from 'node:fs';
-import { root } from '../../scripts/root.mjs';
+import { root } from '@platform-kit/docs/scripts/root.mjs';
 
 const dataDir = `${root}/src/data/generated/crds/`;
 

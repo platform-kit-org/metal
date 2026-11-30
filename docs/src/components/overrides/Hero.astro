@@ -1,8 +1,8 @@
 ---
 // The landing hero: name, one claim, the actions from the `hero` frontmatter, and a
 // small status panel.
-import { loadRegistry } from '../../../scripts/registry.mjs';
-import { byScheme } from '../../data/categories.mjs';
+import { loadRegistry } from '@platform-kit/docs/scripts/registry.mjs';
+import { byScheme } from '@platform-kit/docs/data/categories.mjs';
 
 const { hero, title: pageTitle } = Astro.locals.starlightRoute.entry.data as any;
 const title = hero.title ?? pageTitle;

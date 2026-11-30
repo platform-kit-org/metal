@@ -121,11 +121,6 @@
       "changes": true
     },
     {
-      "name": "sim",
-      "summary": "run simulated BMCs: serve one, or a fleet with a VM behind each",
-      "changes": false
-    },
-    {
       "name": "completion",
       "summary": "print the script that completes pk-metal on TAB in a shell",
       "changes": false

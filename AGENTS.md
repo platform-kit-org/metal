@@ -20,8 +20,8 @@ The Go module is at the repository root. Run tasks from there.
 | `mise run docs:check` | After a change to a page or the glossary. It also runs `docs:lint`. |
 
 Never edit a generated file: `config/crd/`, `config/rbac/role.yaml`,
-`docs/src/data/generated/`, `zz_generated.deepcopy.go`. The hook in
-`.claude/settings.json` refuses such an edit.
+`docs/src/data/generated/`, `zz_generated.deepcopy.go`. `.claude/generated-files`
+lists them, and the hook in `.claude/settings.json` refuses such an edit.
 
 ## Rules that a test now holds
 
@@ -36,18 +36,10 @@ the check to make a change pass.
 | An alert names only series that the manager serves, and a runbook that exists. | An alert that never fires. | `TestAlertRulesNameServedSeriesAndRunbooks`, `mise run metrics:rules`. |
 | A name stamp (mutating policy) and the validating policy of the same field agree. | The API server writes a value that the next check refuses. | envtest `TestNameStampMatchesTheValidatingPolicies`. |
 | A runbook step uses only what `pk-metal-oncall` may do. | 403 in the first step of an incident. | envtest `TestOnCallRole` lists the steps. Add a case when a runbook gets a new `kubectl` verb or resource. |
-| BMC behavior lives in the simulator (`internal/bmc/sim`) and in the conformance checks (`bmctest`), for each fixture. | The client works on the simulator only. | `bmctest.Run`. Model a vendor quirk only from a record of real hardware. |
-
-## How to prove a fix
-
-1. Write the test first. It must fail on the code without the fix, for the
-   reason that the fix removes. Revert the fix once, run the test, and see it
-   fail; then restore the fix.
-2. A test that passes either way proves nothing. A conformance check that
-   waits for a later read-back can hide an error of an earlier step.
-3. For a stale cache, give the reconciler a client whose reads answer from an
-   older snapshot (`internal/controller/stalecache_test.go` has them), and
-   the real store as `APIReader`.
+| BMC behavior lives in the simulator (`sim`) and in the conformance checks (`bmctest`) of [platform-kit-org/lab](https://github.com/platform-kit-org/lab), for each fixture. Take a change of them with `mise run lab:update <commit>`. | The client works on the simulator only. | `bmctest.Run`. Model a vendor quirk only from a record of real hardware. |
+| `go.mod` and the workflow `lab-e2e.yml` name the same commit of lab. Change it with `mise run lab:update <commit>`. | The workflow runs a lab that the tests here did not read. | `TestLabCommit` (`test/lab`). |
+| The manifests and the ledger that the lab writes for the operator have only fields of the API types. | The API server refuses the files of the lab, and a lab run fails after minutes. | `TestTheOperatorReadsTheFilesOfTheLab` (`test/lab`). |
+| The lab uses these paths of this tree at a commit: `config/lab`, `config/name-stamp`, `config/etcd-backup`, `hack/image.sh`, `cmd/pk-metal`. A change of one of them comes with a change of the lab. | The lab cannot start the operator of the new commit. | The workflow `lab-e2e`. |
 
 ## Keep the repository consistent
 
@@ -55,10 +47,48 @@ The skill `.claude/skills/change-checklist` lists what else to change for each
 kind of change, so that the code, the tests, the docs and the generated files
 agree.
 
+## How to prove a fix of a stale cache
+
+Give the reconciler a client whose reads answer from an older snapshot
+(`internal/controller/stalecache_test.go` has them), and the real store as
+`APIReader`. The rules of "How to prove a fix" below apply too.
+
+<!-- kit:begin agents -->
+## The common files
+
+Some files of this repository come from
+[platform-kit-org/kit](https://github.com/platform-kit-org/kit): the agent
+hooks, the lint settings, the common tasks and this section.
+`.claude/kit-files` lists them. Do not change them here: the hook in
+`.claude/settings.json` refuses such an edit, and `mise run kit:check` fails
+in CI. Change the file in kit (`harness/`). Then run
+`mise run kit:update <commit>` here.
+
+| Task | When |
+| --- | --- |
+| `mise run kit:check` | Before each commit. It checks the common files and the structure of the repository. |
+| `mise run kit:sync` | After a change of `kit.ref`. It copies the common files again. |
+| `mise run kit:update <commit>` | To take a newer commit of kit. It changes `kit.ref`, `go.mod`, the docs package and the workflows together. |
+
+Each repository has the same structure. A Go module is at the repository
+root. A documentation site is in `docs/`. Each other part has one folder at
+the root.
+
+## How to prove a fix
+
+1. Write the test first. It must fail on the code without the fix, for the
+   reason that the fix removes. Revert the fix once, run the test, and see it
+   fail; then restore the fix.
+2. A test that passes either way proves nothing. A check that waits for a
+   later read-back can hide an error of an earlier step.
+
 ## Writing
 
 - Pages and commit bodies use ASD-STE100 rules: short sentences, one
-  instruction for each step, the words in `docs/styles`. Vale checks the pages
-  (`mise run docs:lint`); an error fails CI.
+  instruction for each step, the words of the STE style of the docs system.
+  Vale checks the pages (`mise run docs:lint`); an error fails CI.
 - Commits: Conventional Commits, one logical change for each commit, a body
   of short bullets that says what was wrong and what changed.
+- A commit message has no temporary or local context: no link to a chat, a
+  session or a work folder.
+<!-- kit:end agents -->

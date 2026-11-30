@@ -6,9 +6,9 @@ eyebrow: Reference · security
 xref: { cat: ref, id: admission-policies }
 ---
 
-import Figure from '../../../../components/diagram/Figure.astro';
-import Box from '../../../../components/diagram/Box.astro';
-import Edge from '../../../../components/diagram/Edge.astro';
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
 RBAC says who may create or patch an object. It cannot see the name that a person writes into a field.
 Six [ValidatingAdmissionPolicies](term:vap) close that gap. They are [CEL](term:cel) in the API server: no webhook, no certificate, no pod.

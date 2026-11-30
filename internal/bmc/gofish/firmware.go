@@ -14,7 +14,7 @@ import (
 
 	"github.com/stmcginnis/gofish/schemas"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 )
 
 // smcInstallAction is the X12's OEM install action. An UpdateService that

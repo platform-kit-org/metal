@@ -7,7 +7,7 @@ sidebar:
   order: 3
 ---
 
-import Callout from '../../../components/Callout.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
 
 This page is for a person who changes the code. [](concept:architecture) shows the parts of the operator.
 [](ctrl:index) has one page for each controller.
@@ -41,7 +41,7 @@ Each level is slower than the one before it, and it proves more. Run the lowest 
 | TLA+ model check | `mise run spec` | TLC on the specifications in `spec`. See [](ref:protocol-model). | Minutes | A Java runtime. The task downloads the TLA+ tools. |
 | Kind tier | `mise run e2e:kind` | The operator against kind, a simulated BMC, Talos in a container | Many minutes | Docker, a kind cluster named `pk-metal` |
 | VM tier | `mise run e2e:qemu` | A simulated BMC with a QEMU machine. A real install from virtual media. | Many minutes | KVM, QEMU, OVMF |
-| Virtual lab | `mise run lab:up`, then `mise run lab:wait` | kind, the operator image, QEMU machines, real Talos and Kubernetes | 15 minutes or more | See [](lab:page/prerequisites) |
+| Virtual lab | `mise run lab:up`, then `mise run lab:wait`, in a clone of the repository lab with `PK_METAL_DIR` set to this work tree | kind, the operator image, QEMU machines, real Talos and Kubernetes | 15 minutes or more | See [](lab:page/operator) and [](lab:page/prerequisites) |
 | Fuzz | `mise run fuzz` | Each Go fuzz target for a short time | Minutes | Go |
 | Hardware checks | `mise run test:hardware` | One real BMC, read only. See [](cli:check#check-the-client-against-real-hardware). | Minutes | `PK_METAL_HW_URL` and `PK_METAL_BMC_PASSWORD` |
 
@@ -73,7 +73,7 @@ Also run the tasks that your change needs:
 | `lint:go` | `golangci-lint` with the configuration in `.golangci.yml`. It also fails on a file that `gofmt` or `goimports` would change. `golangci-lint fmt` writes the change. |
 | `lint:phase` | The phase rule. See the invariants below. |
 | `lint:reads` | The rule for uncached reads. See the invariants below. |
-| `lint:shell` | `bash -n` and `shellcheck` for the scripts in `lab/`, `hack/` and `.claude/hooks/` |
+| `lint:shell` | `bash -n` and `shellcheck` for the scripts in `hack/` and `.claude/hooks/` |
 | `lint:vuln` | `govulncheck`: the known vulnerabilities in the code that the module calls. It reads `vuln.go.dev`. |
 | `metrics:rules` | `promtool`: the alert rules in `config/prometheus` and their unit tests |
 | `generate` | Writes the deepcopy code, the CRDs, the role of the manager and the reference data of this site |
@@ -115,7 +115,7 @@ These are the places to change. The compiler finds only some of them.
 | 4 | The executor (`step` in `hostoperation_steps.go`, or `talosStep` in `hostoperation_talos_steps.go` for an action that names a node) | Write the step: start, observe, done. A step must be safe to run again. `talosStep` gives the step its TalosNode and the access to its cluster. | Your tests. Write them in `hostoperation_test.go` with `executorFor` and `runOp`. |
 | 5 | `Budget` in `api/v1alpha1/hostoperation_actions.go`, or `stepBudget` in `hostoperation_steps.go` for a budget from a manager flag | Give the step a time budget if it waits. The plan in `pk-metal` shows the budget from `Budget`. | A unit test compares the defaults with the CRD. A missing budget: nothing. Check by hand. |
 | 6 | `describeAction` in `cmd/pk-metal/approve.go`, or `describeTalosAction` in `describe_talos.go` for a Talos action | Write the line that the approver reads in the plan. Add the action to the fixture of `TestEveryActionIsDescribed`. | A unit test over all keys |
-| 7 | The simulated BMC (`internal/bmc/sim`) and the conformance checks (`bmctest`) | For a BMC action: add the behavior of each fixture and a check. | Your tests |
+| 7 | The simulated BMC (`sim`) and the conformance checks (`bmctest`) in the repository [lab](https://github.com/platform-kit-org/lab) | For a BMC action: add the behavior of each fixture and a check. Then take the new commit of lab: `mise run lab:update <commit>`. | Your tests |
 | 8 | `docs/src/content/docs/reference/actions.mdx` | Add the row and the section. | `docs:check` (`check-actions.mjs`) finds a missing anchor, Summary row, section or field |
 | 9 | The proposer | Add the action to the plan that uses it (install, release, rollout, convergence). | Your tests |
 
@@ -124,15 +124,17 @@ A missing budget in row 5 fails without a message. The test of row 3 finds a mis
 ## Add a BMC model
 
 1. Read a real BMC with [](cli:check) and [](cli:inventory). They change nothing.
-2. Write a fixture in `internal/bmc/sim/fixtures/`. Use only synthetic serials, MAC addresses and names.
-3. Run the conformance checks against the fixture: `go test ./internal/bmc/...`.
-4. Change the Redfish client in `internal/bmc/gofish` where the model deviates.
-5. Add the model to [](ref:hardware), with what is proven and what is not.
+2. Write a fixture in `sim/fixtures/` of the repository [lab](https://github.com/platform-kit-org/lab). Use only synthetic serials, MAC addresses and names.
+3. Take the commit of lab that has the fixture: `mise run lab:update <commit>`. For a commit that is not pushed, add a `replace` line for `github.com/platform-kit-org/lab` to `go.mod` while you work.
+4. Run the conformance checks against the fixture: `go test ./internal/bmc/...`.
+5. Change the Redfish client in `internal/bmc/gofish` where the model deviates.
+6. Add the model to [](ref:hardware), with what is proven and what is not.
 
 ## Write for this site
 
 - The pages are in `docs/src/content/docs`. They use ASD-STE100 style (`CONTRIBUTING.md`). [How to read this site](/start/how-to-read/) explains the link categories and the page types.
 - `mise run docs:dev` serves the site with live reload.
+- The theme, the link plugins and the checks of the site come from the docs system of [kit](https://github.com/platform-kit-org/kit). `docs/site.yaml` holds the values of this site: the sidebar, the tabs and the texts of the link categories.
 - A link to a kind, a command or a page uses its category and id: `[](kind:Host)`. A new page declares its id in the frontmatter (`xref`).
 - The reference tables for fields, flags, conditions and phases come from the code. Change the comment in the Go source, then run `mise run generate`.
 
@@ -145,7 +147,8 @@ The repository has files for coding agents. They are also useful to a person.
 | `AGENTS.md` | The commands, the rules that a check now holds, and how to prove a fix. `CLAUDE.md` imports it. |
 | `.claude/skills/change-checklist` | What else to change for each kind of change. |
 | `.claude/skills/stale-cache-fix` | How to find a decision on a stale cache, fix it and test it. |
-| `.claude/settings.json` | Two hooks. One refuses an edit of a generated file. One formats a Go file after an edit. |
+| `.claude/settings.json` | Two hooks. One refuses an edit of a generated file or of a common file. One formats a Go file after an edit. |
+| `kit.ref` | The commit of [kit](https://github.com/platform-kit-org/kit) that gives the common files, the docs system and the Go packages `bmc`, `poll` and `testpki`. `mise run kit:update <commit>` changes it. |
 
 ## Related
 

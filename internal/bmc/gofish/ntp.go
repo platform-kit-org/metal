@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 )
 
 // ntpSurface is the discovered time-source dialect: the OEM NtpService link

@@ -1,4 +1,4 @@
-# platform-kit
+# metal
 
 [![ci](https://github.com/platform-kit-org/metal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/platform-kit-org/metal/actions/workflows/ci.yml)
 

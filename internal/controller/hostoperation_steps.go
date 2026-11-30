@@ -19,13 +19,13 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
+	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/kit/poll"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/asset"
-	"github.com/platform-kit-org/metal/internal/bmc"
 	"github.com/platform-kit-org/metal/internal/boot"
 	"github.com/platform-kit-org/metal/internal/oci"
-	"github.com/platform-kit-org/metal/internal/poll"
 	"github.com/platform-kit-org/metal/internal/redact"
 )
 

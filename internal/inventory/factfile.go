@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 )
 
 // Facts is everything the fact file carries, gathered over one bmc.Client.

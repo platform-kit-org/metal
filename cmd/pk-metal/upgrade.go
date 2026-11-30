@@ -13,9 +13,9 @@ import (
 	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/spf13/cobra"
 
+	"github.com/platform-kit-org/kit/poll"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/metrics"
-	"github.com/platform-kit-org/metal/internal/poll"
 	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 

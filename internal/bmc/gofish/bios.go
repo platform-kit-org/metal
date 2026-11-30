@@ -9,7 +9,7 @@ import (
 
 	"github.com/stmcginnis/gofish/schemas"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 )
 
 func (c *client) Bios(ctx context.Context, systemID string) (bmc.BiosState, error) {

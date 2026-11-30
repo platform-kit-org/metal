@@ -24,8 +24,8 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
+	"github.com/platform-kit-org/kit/bmc"
 	"github.com/platform-kit-org/metal/internal/asset"
-	"github.com/platform-kit-org/metal/internal/bmc"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
 	"github.com/platform-kit-org/metal/internal/bmc/sim"
 	"github.com/platform-kit-org/metal/internal/boot"

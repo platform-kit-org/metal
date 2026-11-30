@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.yaml.in/yaml/v4"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
 	"github.com/platform-kit-org/metal/internal/bmc/sim"
 	"github.com/platform-kit-org/metal/internal/inventory"

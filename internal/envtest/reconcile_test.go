@@ -25,9 +25,9 @@ import (
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	"github.com/platform-kit-org/kit/bmc"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
-	"github.com/platform-kit-org/metal/internal/bmc"
 	"github.com/platform-kit-org/metal/internal/bmc/sim"
 	"github.com/platform-kit-org/metal/internal/controller"
 )

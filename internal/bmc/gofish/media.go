@@ -11,8 +11,8 @@ import (
 
 	"github.com/stmcginnis/gofish/schemas"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
-	"github.com/platform-kit-org/metal/internal/poll"
+	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/kit/poll"
 	"github.com/platform-kit-org/metal/internal/redact"
 )
 

@@ -22,9 +22,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	"github.com/platform-kit-org/kit/poll"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/etcdbackup"
-	"github.com/platform-kit-org/metal/internal/poll"
 )
 
 func backupCmd() *cobra.Command {

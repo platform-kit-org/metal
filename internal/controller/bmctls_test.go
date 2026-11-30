@@ -16,11 +16,11 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
+	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/kit/testpki"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/asset"
-	"github.com/platform-kit-org/metal/internal/bmc"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
-	"github.com/platform-kit-org/metal/internal/testpki"
 )
 
 // newLeaf makes a certificate with a key of its own.

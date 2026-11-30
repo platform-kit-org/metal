@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/platform-kit-org/kit/bmc"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
-	"github.com/platform-kit-org/metal/internal/bmc"
 	"github.com/platform-kit-org/metal/internal/redact"
 )
 

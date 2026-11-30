@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 )
 
 // The NTP model: the standard tree (and the X12) serves the

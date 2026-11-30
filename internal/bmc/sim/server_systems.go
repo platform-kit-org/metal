@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 )
 
 // ComputerSystem and what hangs off it: host NICs, storage, BIOS.

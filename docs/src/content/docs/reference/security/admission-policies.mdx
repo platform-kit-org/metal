@@ -9,7 +9,6 @@ xref: { cat: ref, id: admission-policies }
 import Figure from '../../../../components/diagram/Figure.astro';
 import Box from '../../../../components/diagram/Box.astro';
 import Edge from '../../../../components/diagram/Edge.astro';
-import Callout from '../../../../components/Callout.astro';
 
 RBAC says who may create or patch an object. It cannot see the name that a person writes into a field.
 Six [ValidatingAdmissionPolicies](term:vap) close that gap. They are [CEL](term:cel) in the API server: no webhook, no certificate, no pod.
@@ -75,7 +74,7 @@ The operator never approves, with each value. [](howto:approval-permissions) tel
   <Box x={10} y={40} w={120} h={50} label="Propose" sub="manager creates" cat="ctrl" href="/reference/controllers/hostclaim/" />
   <Box x={160} y={40} w={130} h={50} label="Policy" sub="rules 1 to 3" variant="warn" />
   <Box x={320} y={40} w={120} h={50} label="Approve" sub="a person patches" variant="accent" />
-  <Box x={470} y={40} w={110} h={50} label="Policy" sub="rules 4 to 7" variant="warn" />
+  <Box x={470} y={40} w={110} h={50} label="Policy" sub="rules 4 to 8" variant="warn" />
   <Box x={610} y={40} w={100} h={50} label="Run" sub="executor" variant="ok" cat="ctrl" href="/reference/controllers/hostoperation/" />
   <Edge points={[[130, 65], [160, 65]]} />
   <Edge points={[[290, 65], [320, 65]]} />
@@ -101,11 +100,11 @@ The approval of a rollout also names the `planHash` that you read. The [](ctrl:t
 
 <dl>
   <dt>Why rule 3</dt>
-  <dd>Anybody else could skip the gate. The operator itself creates such operations in three cases. These are the node steps of an approved rollout, an install of a claim with `provisioning.approval: Automatic`, and a release that needs no person.</dd>
+  <dd>Anybody else could skip the gate. See [Operator work without approval](ref:threat-model#known-limits).</dd>
   <dt>Why rule 6 names the operator</dt>
   <dd>The operator proposes most operations. A person must approve them. RBAC also stops the operator: it has no `patch` on operations. See [](ref:rbac). Rule 6 is the second lock. No setting changes it.</dd>
   <dt>Why rule 7 is a setting</dt>
-  <dd>A small team cannot always find a second person. With `Allowed`, the record still names who proposed and who approved. A value that is not `Allowed` or `Forbidden` closes the gate. The message names the value.</dd>
+  <dd>A small team cannot always find a second person. With `Allowed`, the record still names who proposed and who approved. See [The `selfApproval` setting](#the-selfapproval-setting).</dd>
   <dt>Why rule 8</dt>
   <dd>The operator proposes most operations as the result of an edit by a person. Without rule 8, that person could approve the result of their own edit. The operator copies the names from the `requested-by` annotations into `spec.requestedBy`. The CRD schema freezes the field.</dd>
 </dl>
@@ -131,11 +130,7 @@ A claim that names a [](kind:TalosNode) makes the operator mount the config of t
 
 - A value that did not change passes. So the finalizers of the operator and edits to other fields need no admin.
 - Each refusal says who you are, your groups, and where group membership comes from.
-
-<Callout type="caution">
-Cluster admin (`system:masters`) is not enough. The policy asks for the group `pk-metal:admins` by name.
-A ClusterRoleBinding does not make you a member of a group. Your credential does. See [Get into the admin group](ref:rbac#get-into-the-admin-group).
-</Callout>
+- Cluster admin is not a member of the admin group. See [Get into the admin group](ref:rbac#get-into-the-admin-group).
 
 ## `admin-guard`
 
@@ -154,7 +149,7 @@ Three kinds have no approval of their own. So some of their changes are an admin
 - Labels and annotations of a profile need no admin.
 - The sink includes the S3 endpoint, the bucket, `credentialsSecretRef` and `caSecretRef`. `spec.interval`, `spec.retention` and `spec.suspend` need no admin.
 - The CRD schema refuses an `http://` S3 endpoint unless [`allowPlainHTTP`](kind:EtcdBackupPolicy#spec.sink.s3.allowPlainHTTP) is `true`. Set it only for a store in a lab.
-- Each person who can patch a cluster can make the time shorter, or remove it. The on-call role can patch clusters.
+- Each person who can patch a cluster can make the time shorter, or remove it. The roles `pk-metal-oncall` and `pk-metal-admin` can patch clusters.
 - Each refusal says who you are, your groups, and where group membership comes from.
 
 ## `guard-lift`
@@ -166,6 +161,7 @@ These annotations lift a safety rule of the operator, or decide a step of a chan
 | 1 | A request that sets a lift, or changes its value, gives the value `<username>: <reason>`. The username is the username of the request. The reason is not empty. | CREATE, UPDATE | `a guard lift must name you and say why: set … to "<username>: <reason>"` |
 | 2 | A request that removes `metal.platform-kit.org/disk-not-wiped` from a Host also sets `metal.platform-kit.org/wipe-waived` to `<username>: <reason>`. The operator is exempt: it removes the mark after a wipe. | UPDATE | `the machine may still hold the install of another cluster: wipe it (pk-metal wipe), or waive the wipe in the same request` |
 
+- Where the site installs [`guard-lift-stamp`](#guard-lift-stamp), give the reason only. The API server writes your username in front of it.
 - A request that removes a lift passes. That puts the rule back.
 - A request that leaves the value as it is passes. So the writes of the operator and a value from before the policy pass.
 - The operator sets none of these annotations, so it has no exemption from rule 1.
@@ -175,11 +171,11 @@ These annotations lift a safety rule of the operator, or decide a step of a chan
 
 ## `requested-by`
 
-The operator proposes most changes itself, as the result of an edit. The proposal names the operator as proposer. If the site forbids self-approval, this policy makes each such edit name the user who made it, in the annotation `metal.platform-kit.org/requested-by`. The operator copies the names into `spec.requestedBy` of the proposal. Rule 8 of `hostoperation-approval` then applies.
+The operator proposes most changes itself, as the result of an edit. The proposal names the operator as proposer. If the site forbids self-approval, this policy makes each such edit name the user who made it, in the annotation `metal.platform-kit.org/requested-by`. The operator copies the names into `spec.requestedBy` of the proposal. Rule 8 of [`hostoperation-approval`](#hostoperation-approval) then applies.
 
 The policy also checks the ConfigMaps with the label `os.platform-kit.org/patch`. They have a binding of their own, `requested-by-patches`. It selects these ConfigMaps by their label before the API server reads the parameters. So without the parameters, a request on another ConfigMap passes. The binding `requested-by` leaves out the ConfigMaps.
 
-The key `selfApproval` of the parameters sets the mode. A missing key is `Allowed`. A value other than `Allowed` is the same as `Forbidden`.
+The key `selfApproval` of the parameters sets the mode. A missing key and another value count as in [The `selfApproval` setting](#the-selfapproval-setting).
 
 | Mode | An edit without the annotation | An edit of an object with the annotation |
 | --- | --- | --- |

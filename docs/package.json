@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.10",
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.2",
     "@expressive-code/plugin-line-numbers": "0.44.4",
     "@platform-kit/docs": "github:platform-kit-org/kit#df437a9ee553c1ecc912a4d20995530db89a4fac",
     "astro": "7.4.13",

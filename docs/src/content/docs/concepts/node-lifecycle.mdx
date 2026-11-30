@@ -11,7 +11,7 @@ sidebar:
 import AddRemoveNodes from '../../../components/explainers/AddRemoveNodes.astro';
 
 A [](kind:TalosNode) is a member of its cluster while a claim gives it a machine.
-For etcd, the operator does not trust these counts. Before a control plane joins or leaves, it reads the member list from etcd.
+For etcd, the operator does not trust the TalosNode count. Before a control plane joins or leaves, it reads the member list from etcd.
 
 <AddRemoveNodes />
 
@@ -21,11 +21,9 @@ For etcd, the operator does not trust these counts. Before a control plane joins
   <dt>Member</dt>
   <dd>A TalosNode that a claim gave a machine. A TalosNode that waits for a machine is in `status.unassignedNodes` and does not lower `Available`.</dd>
   <dt>Join serialization</dt>
-  <dd>A control plane boot waits with `EtcdJoinWaiting` while another control plane boots or leaves. It also waits while a member is not healthy, a member is a learner, or etcd has a member with the same name.</dd>
+  <dd>A control plane boot waits with `EtcdJoinWaiting` while another control plane boots or leaves. It also waits while an etcd member is not healthy, an etcd member is a learner, or etcd has a member with the same name.</dd>
   <dt>Leave verdict</dt>
   <dd>The decision whether a control plane can leave etcd now. See [Leave rules](#leave-rules).</dd>
-  <dt>ack-etcd-risk</dt>
-  <dd>The annotation `metal.platform-kit.org/ack-etcd-risk` on the claim or the TalosNode. Its value is your username and your reason for an unsafe removal.</dd>
   <dt>RemovalBlocked</dt>
   <dd>The condition of a TalosNode that is deleted. It waits for the release of its machine or the removal of its etcd member.</dd>
 </dl>
@@ -63,12 +61,9 @@ Use 1, 3 or 5. An even count costs one more machine for no more safety.
 | [](cli:replace) | Moves a node to another machine. The operator releases the old machine first. |
 | [](cli:reinstall) | Drains, resets and installs a node again on the same machine |
 
-## In the reference
+## Related
 
 - [](ctrl:talosnode-member), [](ctrl:hostclaim)
 - [](concept:cluster-guard)
-
-## Do it
-
 - [](howto:add-a-node), [](howto:remove-a-node), [](howto:scale-control-planes)
 - [](howto:replace-a-node)

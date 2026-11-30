@@ -4,7 +4,7 @@ description: Ask for a new Talos release, approve the rollout and resume it afte
 type: howto
 xref: { cat: howto, id: upgrade-talos }
 sidebar:
-  order: 4
+  order: 8
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -121,6 +121,7 @@ The rollout does not stage an upgrade. A [](act:TalosUpgrade) action with `stage
 | `Complete=False` with `PlanChanged` | [](rb:rollout-paused) |
 | A drain does not end | [](rb:drain-stuck) |
 | A node does not come back | [](rb:node-not-ready) |
+| A node step waits with `SelfDisruption` or `ClusterDisruption` | [](rb:operation-held) |
 
 ## Related
 

@@ -4,7 +4,7 @@ description: Edit a TalosCluster or TalosNode and approve the Config rollout tha
 type: howto
 xref: { cat: howto, id: change-machine-config }
 sidebar:
-  order: 3
+  order: 7
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -89,6 +89,7 @@ Revert the change in git and apply it. The operator proposes a new `Config` roll
 | No rollout appears, `ConfigInSync` is `Unknown` | The dry run failed. The message on `DriftUnknown` says why. |
 | `PlanChanged` | [](rb:rollout-paused) |
 | A node fails | [](rb:operation-failed) |
+| A node step waits with `SelfDisruption` or `ClusterDisruption` | [](rb:operation-held) |
 
 ## Related
 

@@ -1,0 +1,78 @@
+# The tools and tasks of a repository with a documentation site in docs/
+# (Astro, Starlight and the docs system of platform-kit-org/kit). This file
+# comes from platform-kit-org/kit (harness/docs): mise run kit:sync writes it.
+# A tool or a task of the same name in mise.toml replaces the one here.
+
+[tools]
+# Node 24 LTS for the documentation site.
+node = "24.22"
+# Vale checks the pages against the STE style of the docs system.
+vale = "3.28"
+
+[tasks."docs:install"]
+description = "Install the pinned npm packages of the documentation site (npm ci)"
+dir = "docs"
+run = "npm ci --no-audit --no-fund"
+sources = ["package.json", "package-lock.json"]
+outputs = ["node_modules/.package-lock.json"]
+
+[tasks."docs:dev"]
+description = "Serve the documentation site with live reload at http://localhost:4321/"
+dir = "docs"
+depends = ["docs:install"]
+env = { ASTRO_TELEMETRY_DISABLED = "1" }
+run = "npx astro dev"
+
+[tasks."docs:build"]
+description = "Build the documentation site into docs/dist; fails on an unknown category link"
+dir = "docs"
+depends = ["docs:install"]
+env = { ASTRO_TELEMETRY_DISABLED = "1" }
+run = "npx astro build"
+
+[tasks."docs:preview"]
+description = "Serve the built site from docs/dist"
+dir = "docs"
+env = { ASTRO_TELEMETRY_DISABLED = "1" }
+run = "npx astro preview"
+
+[tasks."docs:links"]
+description = "Check the internal links and their anchors in docs/dist, and the pages for links hidden in SVG images and for duplicate ids"
+dir = "docs"
+depends = ["docs:build"]
+run = ["npx pk-docs links dist", "npx pk-docs html dist"]
+
+[tasks."docs:lint"]
+description = "Check the prose of the documentation pages with the STE Vale style (docs/.vale.ini)"
+dir = "docs"
+depends = ["docs:install"]
+run = "npx pk-docs lint"
+
+[tasks."docs:lint:glossary"]
+description = "Check the glossary definitions (docs/src/data/glossary.yaml) against the STE Vale style"
+dir = "docs"
+depends = ["docs:install"]
+run = "npx pk-docs lint-glossary"
+
+[tasks."docs:lint:contrast"]
+description = "Check the WCAG contrast of the theme colors: 4.5:1 for text, 3:1 for diagram lines"
+dir = "docs"
+depends = ["docs:install"]
+run = "npx pk-docs contrast"
+
+[tasks."docs:check"]
+description = "The documentation gate of CI: build, internal links, category links, the STE lint of the pages and the glossary (errors fail), theme contrast"
+depends = ["docs:links", "docs:lint", "docs:lint:glossary", "docs:lint:contrast"]
+
+[tasks."docs:external"]
+description = "Write the pinned copies of the ids of the other sites again (`external` in docs/site.yaml)"
+dir = "docs"
+depends = ["docs:install"]
+run = "npx pk-docs external"
+
+[tasks."docs:shots"]
+description = "Take screenshots of the pages in `shots` of docs/site.yaml (light, dark, phone) into docs/.shots (needs Playwright with Chromium; set NODE_PATH to it)"
+dir = "docs"
+depends = ["docs:build"]
+env = { ASTRO_TELEMETRY_DISABLED = "1" }
+run = "npx pk-docs shots"

@@ -9,9 +9,9 @@ sidebar:
   order: 4
 ---
 
-import Callout from '../../../../components/Callout.astro';
-import TermReplay from '../../../../components/lab/TermReplay.astro';
-import Shot from '../../../../components/lab/Shot.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
+import TermReplay from '@platform-kit/docs/components/TermReplay.astro';
+import Shot from '@platform-kit/docs/components/Shot.astro';
 
 You control the virtual lab with `mise run lab:<task>`.
 Each task calls one verb of [lab/lab.sh](/repo/lab/lab.sh). mise puts the pinned tools on the `PATH`.
@@ -217,7 +217,7 @@ Starts [](cli:top) for the lab: one tile for each machine. A panel below the til
 | `r` | Try a failed operation again. |
 | `q` | Stop. |
 
-<Shot src="top-3-all-ready.png" alt="pk-metal top with three tiles and the panel of the selected machine. Each machine is Provisioned, and each node is Ready." caption="A mock screen of lab:top when the lab is complete. The data is an example." width={1600} height={624} />
+<Shot src="lab/top-3-all-ready.png" alt="pk-metal top with three tiles and the panel of the selected machine. Each machine is Provisioned, and each node is Ready." caption="A mock screen of lab:top when the lab is complete. The data is an example." width={1600} height={624} />
 
 ### approve
 

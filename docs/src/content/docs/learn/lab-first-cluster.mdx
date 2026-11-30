@@ -7,17 +7,17 @@ sidebar:
   order: 1
 ---
 
-import Callout from '../../../components/Callout.astro';
-import Checkpoint from '../../../components/lab/Checkpoint.astro';
-import TermReplay from '../../../components/lab/TermReplay.astro';
-import Shot from '../../../components/lab/Shot.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
+import Checkpoint from '@platform-kit/docs/components/Checkpoint.astro';
+import TermReplay from '@platform-kit/docs/components/TermReplay.astro';
+import Shot from '@platform-kit/docs/components/Shot.astro';
 
 In this tutorial, you start the virtual lab and approve the install of three machines.
 The result is a Kubernetes cluster that the operator installed through simulated BMCs.
 
 ## What you make
 
-<Shot src="top-3-all-ready.png" alt="pk-metal top with three tiles and the panel of the selected machine. Each machine is Provisioned, and each node is Ready." caption="The end of this tutorial, as lab:top shows it. A mock screen with example data." width={1600} height={624} />
+<Shot src="lab/top-3-all-ready.png" alt="pk-metal top with three tiles and the panel of the selected machine. Each machine is Provisioned, and each node is Ready." caption="The end of this tutorial, as lab:top shows it. A mock screen with example data." width={1600} height={624} />
 
 - A management cluster in kind that runs the operator.
 - Three QEMU virtual machines, each with a simulated BMC.
@@ -86,7 +86,7 @@ An install overwrites the install disk of the machine. In the lab, the disk is a
 3. Press `y` to approve.
 4. Press `tab` to select the next machine. Do steps 2 and 3 again for each machine.
 
-<Shot src="top-2-approve.png" alt="The approval dialog of pk-metal top. It shows nine steps: eject media, mount the installer and the machine config, set the boot device, power cycle, wait for the node, eject media." caption="The plan of one install in lab:top. A mock screen with example data." width={1600} height={614} />
+<Shot src="lab/top-2-approve.png" alt="The approval dialog of pk-metal top. It shows nine steps: eject media, mount the installer and the machine config, set the boot device, power cycle, wait for the node, eject media." caption="The plan of one install in lab:top. A mock screen with example data." width={1600} height={614} />
 
 To approve all operations at one time, you can use `mise run lab:approve`. See [](lab:approve).
 For a snapshot of the state, run `mise run lab:status`.

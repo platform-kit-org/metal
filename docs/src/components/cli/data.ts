@@ -2,7 +2,7 @@
 // Source: src/data/generated/cli/*.json, which hack/docgen writes from the
 // command tree that `pk-metal __docs` prints (cmd/pk-metal/cli.go).
 import { readFileSync } from 'node:fs';
-import { root } from '../../../scripts/root.mjs';
+import { root } from '@platform-kit/docs/scripts/root.mjs';
 
 const dir = `${root}/src/data/generated/cli`;
 

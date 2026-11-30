@@ -7,7 +7,7 @@
 // Usage: node scripts/generated-text.mjs <out-dir>
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { root } from './root.mjs';
+import { root } from '@platform-kit/docs/scripts/root.mjs';
 
 const out = process.argv[2];
 if (!out) {

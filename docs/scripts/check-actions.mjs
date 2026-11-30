@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { root } from './root.mjs';
+import { root } from '@platform-kit/docs/scripts/root.mjs';
 
 const pageFile = 'src/content/docs/reference/actions.mdx';
 const page = readFileSync(join(root, pageFile), 'utf8');

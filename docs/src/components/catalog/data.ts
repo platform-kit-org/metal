@@ -6,7 +6,7 @@
 import phasesJson from '../../data/generated/phases.json';
 import conditionsJson from '../../data/generated/conditions.json';
 import keysJson from '../../data/generated/keys.json';
-import { branch, repoUrl } from '../../../scripts/site.mjs';
+import { branch, repoUrl } from '@platform-kit/docs/scripts/site.mjs';
 
 export interface PhaseSet {
   type: string;

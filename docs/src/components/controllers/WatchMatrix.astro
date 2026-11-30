@@ -4,7 +4,7 @@
 // reconciler in internal/controller (For, Owns, Watches). The build stops when
 // controllers.json names a controller that has no row.
 import controllers from '../../data/generated/controllers.json';
-import { stableId } from '../../lib/svg';
+import { stableId } from '@platform-kit/docs/lib/svg.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 

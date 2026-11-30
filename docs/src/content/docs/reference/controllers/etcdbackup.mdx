@@ -11,7 +11,7 @@ anchors:
 
 import LoopFlow from '../../../../components/controllers/LoopFlow.astro';
 import RbacRows from '../../../../components/controllers/RbacRows.astro';
-import Callout from '../../../../components/Callout.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
 
 The etcd backup lane has two controllers. `etcdbackuppolicy` schedules and prunes the snapshots of one [](kind:EtcdBackupPolicy).
 `etcdsnapshot` takes each new [](kind:EtcdSnapshot) once, encrypts it to your age keys and stores it in the sink.

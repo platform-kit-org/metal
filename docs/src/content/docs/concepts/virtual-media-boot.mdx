@@ -9,10 +9,10 @@ sidebar:
 ---
 
 import Provision from '../../../components/explainers/Provision.astro';
-import Figure from '../../../components/diagram/Figure.astro';
-import Box from '../../../components/diagram/Box.astro';
-import Edge from '../../../components/diagram/Edge.astro';
-import Callout from '../../../components/Callout.astro';
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
 
 The operator does not use PXE, TFTP or DHCP to install a machine.
 It mounts the installer and the node configuration as virtual media on the BMC, and boots the machine from them one time.

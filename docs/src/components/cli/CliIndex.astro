@@ -2,7 +2,7 @@
 // The table of all pk-metal commands, in groups by purpose. The commands and the
 // `changes` field come from the generated index; the text of each row is the
 // description of the command's page. The build stops when a command has no group.
-import { loadRegistry } from '../../../scripts/registry.mjs';
+import { loadRegistry } from '@platform-kit/docs/scripts/registry.mjs';
 import { groups, index } from './data';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

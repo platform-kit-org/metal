@@ -20,10 +20,6 @@ kind = "0.32"
 golangci-lint = "2.15"
 jq = "1.8"
 yq = "4.54"
-# Node 24 LTS for the documentation site in docs/ (Astro + Starlight).
-node = "24.22"
-# Vale lints the documentation site against the STE style in docs/styles.
-vale = "3.28"
 # promtool checks and unit-tests the alerting rules (mise run metrics:rules).
 promtool = "3.16"
 # Skyhook Radar, a read-mostly Kubernetes UI (mise run lab:radar). The release ships one
@@ -191,17 +187,6 @@ echo "generate:check: clean"
 description = "Write the docs site's reference data (docs/src/data/generated) from the CRDs, RBAC, API and pk-metal help; also run by generate"
 run = "go run ./hack/docgen"
 
-[tasks."docs:lint:glossary"]
-description = "Check the glossary definitions (docs/src/data/glossary.yaml) against the STE Vale style"
-# Vale reads Markdown, not YAML: write each definition under its term as a
-# heading into a scratch file, so a finding names the term it is in.
-run = '''
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-yq -r '.terms[] | "## " + .term + "\n\n" + .def + "\n"' docs/src/data/glossary.yaml > "$tmp/glossary.md"
-vale --config docs/.vale.ini "$tmp/glossary.md"
-'''
-
 [tasks."sim:demo"]
 description = "Curl walk over two generic simulated BMCs: service root, media, boot override, reset, task monitor"
 run = "hack/sim-demo.sh"
@@ -336,56 +321,19 @@ run = "lab/lab.sh down"
 description = "Wipe the lab machines' disks (the lab must be down)"
 run = "lab/lab.sh reset"
 
-# Documentation site (docs/): Astro + Starlight. The site deploys to GitHub Pages from
-# the metal branch (.github/workflows/docs.yml).
-
-[tasks."docs:install"]
-description = "Install the pinned npm packages of the documentation site (npm ci)"
-dir = "docs"
-run = "npm ci --no-audit --no-fund"
-sources = ["package.json", "package-lock.json"]
-outputs = ["node_modules/.package-lock.json"]
-
-[tasks."docs:dev"]
-description = "Serve the documentation site with live reload at http://localhost:4321/"
-dir = "docs"
-depends = ["docs:install"]
-env = { ASTRO_TELEMETRY_DISABLED = "1" }
-run = "npx astro dev"
-
-[tasks."docs:build"]
-description = "Build the documentation site into docs/dist; fails on an unknown category link"
-dir = "docs"
-depends = ["docs:install"]
-env = { ASTRO_TELEMETRY_DISABLED = "1" }
-run = "npx astro build"
-
-[tasks."docs:preview"]
-description = "Serve the built site from docs/dist"
-dir = "docs"
-env = { ASTRO_TELEMETRY_DISABLED = "1" }
-run = "npx astro preview"
-
-[tasks."docs:links"]
-description = "Check the internal links and their anchors in docs/dist, and the pages for links hidden in SVG images and for duplicate ids"
-dir = "docs"
-depends = ["docs:build"]
-run = ["node scripts/check-xrefs.mjs dist", "node scripts/check-html.mjs dist"]
+# Documentation site (docs/): Astro, Starlight and the docs system of
+# platform-kit-org/kit. The tasks docs:install, docs:dev, docs:build, docs:links,
+# docs:lint and the other common ones are in .config/mise/conf.d/kit-docs.toml.
+# The site deploys to GitHub Pages from the main branch (.github/workflows/docs.yml).
 
 [tasks."docs:check"]
-description = "The documentation gate of CI: build, internal links, category links, the STE lint of the pages and the glossary (errors fail), theme contrast, the actions page against the API"
+description = "The documentation gate of CI: the common checks (build, links, STE lint, glossary, contrast), and the actions page against the API"
 depends = ["docs:links", "docs:lint", "docs:lint:glossary", "docs:lint:contrast", "docs:lint:actions"]
-
-[tasks."docs:shots"]
-description = "Take screenshots of representative pages (light, dark, phone) into docs/.shots (needs Playwright with Chromium; set NODE_PATH to it)"
-dir = "docs"
-depends = ["docs:build"]
-env = { ASTRO_TELEMETRY_DISABLED = "1" }
-run = "node scripts/shots.mjs"
 
 [tasks."docs:lint:generated"]
 description = "Check the generated reference text (Go doc comments, command help) with the STE Vale style; reports only, does not fail yet"
 dir = "docs"
+depends = ["docs:install"]
 # The text comes from api and cmd: fix a finding there, then run docs:gen.
 # Warnings only for now: the text has long sentences that the owners of the Go
 # files rewrite step by step. Make it fail (drop --no-exit) when the count is 0.
@@ -393,7 +341,7 @@ run = '''
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 node scripts/generated-text.mjs "$tmp"
-vale --config .vale.ini --no-exit "$tmp"
+npx pk-docs lint --no-exit "$tmp"
 '''
 
 [tasks."docs:lint:actions"]
@@ -401,13 +349,3 @@ description = "Check that the actions page (reference/actions.mdx) has each acti
 dir = "docs"
 depends = ["docs:install"]
 run = "node scripts/check-actions.mjs"
-
-[tasks."docs:lint:contrast"]
-description = "Check the WCAG contrast of the theme colors (docs/src/styles/theme.css): 4.5:1 for text, 3:1 for diagram lines"
-dir = "docs"
-run = "node scripts/check-contrast.mjs"
-
-[tasks."docs:lint"]
-description = "Check the prose of the documentation pages with the STE Vale style (docs/.vale.ini)"
-dir = "docs"
-run = "vale --config .vale.ini src/content/docs"

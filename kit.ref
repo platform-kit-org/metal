@@ -1,4 +1,4 @@
 # The commit of platform-kit-org/kit that this repository uses: the common
 # files, the Go module, the docs system and the workflows. Change it with
 # mise run kit:update <commit>.
-4bbcacdff1febd92ea714d44a1358e65e215b3df
+df437a9ee553c1ecc912a4d20995530db89a4fac

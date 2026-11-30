@@ -1,14 +1,19 @@
 version: 2
 updates:
-  # The workflows, and the composite actions that they call.
+  # The workflows, and the composite actions that they call. The action and
+  # the workflow of kit change with mise run kit:update.
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "platform-kit-org/kit*"
   # One pull request a week for the Go module. The k8s.io modules and
   # controller-runtime follow the Kubernetes release of mise.toml, and the
   # Talos machinery follows the Talos release: a minor update of these is a
   # change of the supported versions, made by hand.
+  # The modules of platform-kit change by hand: kit with mise run kit:update,
+  # lab together with the workflow that calls it.
   - package-ecosystem: gomod
     directory: /
     schedule:
@@ -17,13 +22,15 @@ updates:
       go:
         patterns: ["*"]
     ignore:
+      - dependency-name: "github.com/platform-kit-org/*"
       - dependency-name: "k8s.io/*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "sigs.k8s.io/controller-runtime"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "github.com/siderolabs/talos/pkg/machinery"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-  # One pull request a week for the documentation site.
+  # One pull request a week for the documentation site. The docs system
+  # changes with mise run kit:update.
   - package-ecosystem: npm
     directory: /docs
     schedule:
@@ -31,3 +38,5 @@ updates:
     groups:
       docs:
         patterns: ["*"]
+    ignore:
+      - dependency-name: "@platform-kit/docs"

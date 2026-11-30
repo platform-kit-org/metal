@@ -126,7 +126,8 @@ Each node is `Ready`. The published kubeconfig expires after the TTL of the clus
 
 ## Say no to an install
 
-- Remove `spec.os` from the claim. The operator deletes the install operations that did not finish.
+- Abort the operation with [](cli:abort). The operator does not propose it again until you retry it.
+- Or remove `spec.os` from the claim. The operator deletes the install operations that did not finish.
 - Or hold the claim with [](cli:hold). See [](howto:approve-hold-retry).
 - Do not delete only the proposed operation. The operator proposes the same plan again.
 

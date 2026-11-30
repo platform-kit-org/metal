@@ -392,7 +392,7 @@ func addMachines(rep *statusReport, in topInput) {
 		if c.Status.HostRef != nil {
 			row.Host = c.Status.HostRef.Name
 		}
-		_, row.OnHold = c.Annotations[holdAnnotation]
+		_, row.OnHold = c.Annotations[metalv1alpha1.AnnotationHold]
 		row.Message = explain(c.Status.Conditions, c.Status.BlockedOn)
 		row.NeedsAttention = (row.BlockedOn != "" && !etcdTurn(row.BlockedOn)) || c.Status.Phase == metalv1alpha1.ClaimAmbiguous
 		rep.Claims = append(rep.Claims, row)
@@ -401,10 +401,10 @@ func addMachines(rep *statusReport, in topInput) {
 	slices.SortFunc(rep.Hosts, func(a, b hostStatus) int { return strings.Compare(a.Name, b.Name) })
 	slices.SortFunc(rep.Endpoints, func(a, b epStatus) int { return strings.Compare(a.Name, b.Name) })
 	slices.SortFunc(rep.Operations, func(a, b opStatus) int {
-		return strings.Compare(nsName(a.Namespace, a.Name), nsName(b.Namespace, b.Name))
+		return cmp.Or(strings.Compare(a.Namespace, b.Namespace), strings.Compare(a.Name, b.Name))
 	})
 	slices.SortFunc(rep.Claims, func(a, b claimStatus) int {
-		return strings.Compare(nsName(a.Namespace, a.Name), nsName(b.Namespace, b.Name))
+		return cmp.Or(strings.Compare(a.Namespace, b.Namespace), strings.Compare(a.Name, b.Name))
 	})
 }
 

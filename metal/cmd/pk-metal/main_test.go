@@ -46,20 +46,20 @@ func TestMain(m *testing.M) {
 }
 
 // runCLI runs pk-metal with args in a child process and returns its exit
-// code and stderr.
-func runCLI(t *testing.T, args ...string) (int, string) {
+// code, stdout and stderr.
+func runCLI(t *testing.T, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
 	cmd := exec.Command(os.Args[0], args...)
 	cmd.Env = append(os.Environ(), runAsCLI+"=1")
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
+	var out, errOut bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, &errOut
 	err := cmd.Run()
 	var exit *exec.ExitError
 	if errors.As(err, &exit) {
-		return exit.ExitCode(), stderr.String()
+		return exit.ExitCode(), out.String(), errOut.String()
 	}
 	require.NoError(t, err)
-	return 0, stderr.String()
+	return 0, out.String(), errOut.String()
 }
 
 // fakeClient is a fake API server that holds objs.

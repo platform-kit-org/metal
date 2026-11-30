@@ -1,6 +1,6 @@
 {
   "name": "retry",
-  "summary": "delete a failed or aborted operation, so that the operator proposes it again (it then waits for approval again); a BIOS, firmware or system firmware proposal is marked for retry instead",
+  "summary": "make the operator propose a failed or aborted operation again",
   "synopsis": "[-n namespace] <operation> | <namespace>/<operation>",
   "usage": [
     "pk-metal retry [-n namespace] <operation> | <namespace>/<operation>"

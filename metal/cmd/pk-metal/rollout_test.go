@@ -180,7 +180,7 @@ func TestApproveRolloutWhatWasShown(t *testing.T) {
 			now.Status.Plan = now.Status.Plan[:1]
 		}, "changed since its plan was shown"},
 		{"an abort between the read and the patch is refused with --yes",
-			func(now *osv1alpha1.TalosRollout) { now.Spec.Abort = true }, "changed since its plan was shown"},
+			func(now *osv1alpha1.TalosRollout) { now.Spec.Abort = true }, "was aborted; there is nothing to approve"},
 		{"a status write with the same plan is read again and approved",
 			func(now *osv1alpha1.TalosRollout) { now.Status.Conditions[0].Message = "3 nodes, checked again" }, ""},
 	} {
@@ -215,9 +215,13 @@ func TestResumePauseAbort(t *testing.T) {
 	require.NoError(t, pauseRollout(ctx, cl, ro.Name, &bytes.Buffer{}))
 	assert.True(t, fetch(t, cl, ro).Spec.Paused)
 
-	require.ErrorContains(t, abortRollout(ctx, cl, ro.Name, false, nil, false, &bytes.Buffer{}), "--yes")
+	require.ErrorContains(t, abortRollout(ctx, cl, ro.Name, prompt{Out: &bytes.Buffer{}}), "--yes")
+	never, wr := io.Pipe()
+	defer wr.Close()
+	slow := prompt{Interactive: true, In: never, Out: &bytes.Buffer{}, Window: 20 * time.Millisecond}
+	require.ErrorContains(t, abortRollout(ctx, cl, ro.Name, slow), "no answer within 0s; nothing changed")
 	assert.False(t, fetch(t, cl, ro).Spec.Abort)
-	require.NoError(t, abortRollout(ctx, cl, ro.Name, true, nil, false, &bytes.Buffer{}))
+	require.NoError(t, abortRollout(ctx, cl, ro.Name, prompt{Yes: true, Out: &bytes.Buffer{}}))
 	assert.True(t, fetch(t, cl, ro).Spec.Abort)
 
 	unapproved := planned()

@@ -96,4 +96,12 @@ func TestUpgrade(t *testing.T) {
 		err = upgrade(ctx, cl, "kubernetes", "lab", "v1.37.1", 0, time.Millisecond, &bytes.Buffer{})
 		require.ErrorContains(t, err, "one minor at a time")
 	})
+	t.Run("an interrupt stops only the wait", func(t *testing.T) {
+		cl := fakeClientAs("bob", cluster())
+		interrupted, stop := context.WithCancel(ctx)
+		stop()
+		err := upgrade(interrupted, cl, "kubernetes", "lab", "v1.36.3", time.Minute, time.Millisecond, &bytes.Buffer{})
+		require.ErrorContains(t, err, "interrupted; cluster lab still asks for kubernetes v1.36.3")
+		assert.Equal(t, "v1.36.3", fetch(t, cl, cluster()).Spec.KubernetesVersion)
+	})
 }

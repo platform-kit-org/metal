@@ -88,6 +88,7 @@ func labRack() topInput {
 		}
 	}
 	failedOp := op("bios-real1-9f8e7d6c", "pk-real-1", 3, "bob", executed(metav1.ConditionFalse))
+	failedOp.Status.Phase = metalv1alpha1.OperationFailed
 	failedOp.Status.Steps[2].Phase = "Failed"
 	failedOp.Status.Conditions[0].Message = "the BMC answered 500 to the media mount"
 
@@ -319,8 +320,20 @@ func TestBuildTop(t *testing.T) {
 		"the failed operation makes the host bad")
 	assert.Equal(t, stWait, d.Tiles[2].hostState(), "a host that waits for approval waits; it has not failed")
 
-	// A fleet machine with no Host yet still gets a tile.
+	// The count is what pk-metal status flags, one for each machine, BMC,
+	// claim, cluster and rollout: also those that have no tile.
 	in := labRack()
+	in.Clusters = append(in.Clusters, osv1alpha1.TalosCluster{ObjectMeta: metav1.ObjectMeta{Name: "prod"},
+		Status: osv1alpha1.TalosClusterStatus{BootstrappedAt: &metav1.Time{}, Conditions: []metav1.Condition{
+			{Type: osv1alpha1.ConditionBootstrapped, Status: metav1.ConditionFalse, Reason: osv1alpha1.ReasonEtcdDataLost}}}})
+	in.Endpoints = append(in.Endpoints, metalv1alpha1.ManagementEndpoint{ObjectMeta: metav1.ObjectMeta{Name: "rack2-u01"},
+		Status: metalv1alpha1.ManagementEndpointStatus{Phase: metalv1alpha1.EndpointUnreachable}})
+	in.Claims = append(in.Claims, metalv1alpha1.HostClaim{ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "spare"},
+		Status: metalv1alpha1.HostClaimStatus{Phase: metalv1alpha1.ClaimPending, BlockedOn: metalv1alpha1.ReasonAssetNotFound}})
+	assert.Equal(t, 2+3, buildTop(in).Attention, "a cluster that lost etcd, a BMC with no Host, a claim with no machine")
+
+	// A fleet machine with no Host yet still gets a tile.
+	in = labRack()
 	in.Hosts = nil
 	d = buildTop(in)
 	require.Len(t, d.Tiles, 3)
@@ -436,6 +449,38 @@ func TestTopShowsRollouts(t *testing.T) {
 	assert.NotContains(t, screen(m), "rollout old")
 }
 
+// A running operation shows the step it is at and what that step waits for.
+func TestTopShowsWhyARunningOperationWaits(t *testing.T) {
+	in := labRack()
+	msg := "step 7/9 awaitCheckIn: BMC unavailable, retrying: connection refused"
+	in.Ops[1].Status.Conditions[1].Message = msg
+	assert.Equal(t, msg, buildTop(in).Tiles[1].Op.Message)
+	m, _ := feed(t, newTopModel(nil, &fakeActions{}, nil, 0), tea.WindowSizeMsg{Width: 100, Height: 50}, topDataMsg(in), key("tab"))
+	assert.Contains(t, screen(m), "BMC unavailable, retrying")
+}
+
+// An aborted operation shows on its tile, as a failed one does, and r
+// retries it: pk-metal retry takes both.
+func TestTopShowsAnAbortedOperation(t *testing.T) {
+	in := labRack()
+	in.Fleet, in.Hosts, in.Ops = nil, in.Hosts[3:], in.Ops[3:]
+	in.Ops[0].Status.Phase = metalv1alpha1.OperationAborted
+	in.Ops[0].Status.Conditions = []metav1.Condition{{Type: metalv1alpha1.ConditionExecuted, Status: metav1.ConditionFalse,
+		Reason: metalv1alpha1.ReasonAborted, Message: "aborted by bob"}}
+	d := buildTop(in)
+	require.Len(t, d.Tiles, 1)
+	require.NotNil(t, d.Tiles[0].Op)
+	assert.Equal(t, "3/9 insertMedia aborted", d.Tiles[0].Op.Step)
+	assert.Equal(t, 1, d.Attention)
+
+	act := &fakeActions{}
+	m, _ := feed(t, newTopModel(nil, act, nil, 0), tea.WindowSizeMsg{Width: 100}, topDataMsg(in))
+	_, cmd := feed(t, m, key("r"))
+	require.NotNil(t, cmd, "r retries an aborted operation")
+	cmd()
+	assert.Equal(t, []string{"pk-metal/bios-real1-9f8e7d6c"}, act.retried)
+}
+
 // hangingActions never answers until its context ends.
 type hangingActions struct{ fakeActions }
 
@@ -485,9 +530,10 @@ func TestTopReadsOnChangeAndTick(t *testing.T) {
 	assert.True(t, m.reading)
 	m, cmd = feed(t, m, topDataMsg(src.Read(context.Background())))
 	assert.False(t, m.reading)
-	assert.NotNil(t, cmd, "the next tick is scheduled")
-	_, cmd = feed(t, m, topTickMsg{})
-	assert.NotNil(t, cmd, "a tick reads again")
+	assert.Nil(t, cmd, "a read schedules no tick: one tick loop runs, whatever starts a read")
+	m, cmd = feed(t, m, topTickMsg{})
+	assert.NotNil(t, cmd, "a tick reads again and schedules the next tick")
+	assert.True(t, m.reading)
 }
 
 // The program runs the model end to end: it reads, draws and quits on q.

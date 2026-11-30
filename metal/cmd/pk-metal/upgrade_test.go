@@ -39,6 +39,41 @@ func TestUpgrade(t *testing.T) {
 		assert.Equal(t, "v1.14.6", c.Spec.TalosVersion)
 		assert.Equal(t, "v1.36.2", c.Spec.KubernetesVersion)
 	})
+	t.Run("waits for a complete plan", func(t *testing.T) {
+		blocked := planned()
+		blocked.Status.Conditions[0] = metav1.Condition{Type: osv1alpha1.ConditionPlanned, Status: metav1.ConditionFalse,
+			Reason: osv1alpha1.ReasonPlanBlocked, Message: "node worker-1 has no fresh dry run"}
+		cl := fakeClientAs("bob", cluster(), blocked)
+		var out bytes.Buffer
+		err := upgrade(ctx, cl, "talos", "lab", "v1.14.7", 5*time.Millisecond, time.Millisecond, &out)
+		require.ErrorContains(t, err, "no fresh dry run")
+		assert.NotContains(t, out.String(), "pk-metal rollout approve", "rollout approve refuses a plan that is blocked")
+	})
+	t.Run("shows the ended rollout of a version that the cluster asks for already", func(t *testing.T) {
+		asks := func() *osv1alpha1.TalosCluster {
+			c := cluster()
+			c.Spec.TalosVersion = "v1.14.7"
+			return c
+		}
+		ended := func(s metav1.ConditionStatus, reason string) *osv1alpha1.TalosRollout {
+			ro := planned()
+			ro.Status.Conditions = append(ro.Status.Conditions, metav1.Condition{Type: osv1alpha1.ConditionComplete,
+				Status: s, Reason: reason, Message: "3 of 3 steps"})
+			return ro
+		}
+		var out bytes.Buffer
+		start := time.Now()
+		require.NoError(t, upgrade(ctx, fakeClientAs("bob", asks(), ended(metav1.ConditionTrue, osv1alpha1.ReasonRolloutSucceeded)),
+			"talos", "lab", "v1.14.7", time.Second, time.Millisecond, &out))
+		assert.Less(t, time.Since(start), 500*time.Millisecond, "a rollout that ended is not waited for")
+		assert.Contains(t, out.String(), "state "+osv1alpha1.ReasonRolloutSucceeded)
+
+		out.Reset()
+		err := upgrade(ctx, fakeClientAs("bob", asks(), ended(metav1.ConditionFalse, osv1alpha1.ReasonRolloutFailed)),
+			"talos", "lab", "v1.14.7", time.Second, time.Millisecond, &out)
+		require.ErrorContains(t, err, "delete it to get a new proposal: kubectl delete talosrollout lab-talosupgrade-1a2b3c4d")
+		assert.Contains(t, out.String(), "state "+osv1alpha1.ReasonRolloutFailed)
+	})
 	t.Run("times out when nothing is proposed", func(t *testing.T) {
 		cl := fakeClientAs("bob", cluster())
 		var out bytes.Buffer

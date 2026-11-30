@@ -962,18 +962,16 @@ status() {
   kubectl get metal --all-namespaces
 }
 
-# Prints "<namespace> <name>" for every operation that waits for a person: the
-# approval is required, nobody has given it, and the operation has not finished.
+# Prints "<namespace> <name>" for every operation that waits for approval, as
+# pk-metal status says. Status exits 2 when one waits: that is no error here.
 # With a host, only the operations of that Host.
 pending_operations() {
   local host=${1:-}
-  kubectl get hostoperations --all-namespaces --output json | jq -r --arg host "$host" '
-    .items[]
-    | select($host == "" or .spec.hostRef.name == $host)
-    | select(.spec.approval.required != false)
-    | select((.spec.approval.approvedBy // "") == "")
-    | select((.status.phase // "") as $p | ["Succeeded", "Failed", "Aborted"] | index($p) | not)
-    | "\(.metadata.namespace) \(.metadata.name)"'
+  { "$PK_METAL" status -o json || (( $? == 2 )); } | jq -r --arg host "$host" '
+    .operations[]
+    | select(.awaitsApproval)
+    | select($host == "" or .host == $host)
+    | "\(.namespace) \(.name)"'
 }
 
 # Approves every pending operation (of the host, if one is given) as the
@@ -1377,7 +1375,7 @@ $members"
       learners=-1 have=-1
     fi
     read -r total ready < <(workload_nodes "$lab_dir" || echo "-1 -1")
-    if (( learners == 0 && have == voters && total == nodes && ready == nodes )) && [[ -z $(pending_operations) ]]; then
+    if (( learners == 0 && have == voters && total == nodes && ready == nodes )) && [[ -z $(pending_operations "$root") ]]; then
       echo "  done after $((SECONDS - (deadline - timeout)))s: $have etcd voter(s), $ready Ready node(s)" >&2
       return 0
     fi

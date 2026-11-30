@@ -378,7 +378,9 @@ Runs two day-2 rounds on a lab that is complete.
 1. It reboots one worker and one control plane with [](cli:reboot). A second user, `lab-admin`, proposes each reboot. The admin approves it.
 2. It checks that the boot ID of each node changed, and that the node is Ready and schedulable.
 3. As `lab-admin`, it adds the label `lab.platform-kit.org/day2` to each TalosNode. The operator proposes a Config rollout.
-4. As the admin, it approves the rollout, continues it after the pause, and checks that no machine rebooted.
+4. As the admin, it approves the rollout and continues it after the pause.
+5. If the plan of the rollout has no step for a node, the operator proposes one more rollout for that node. The task runs that rollout too.
+6. It checks that each node has the label, and that no machine rebooted.
 
 <dl class="pk-glance">
   <dt>Verb</dt>
@@ -386,7 +388,7 @@ Runs two day-2 rounds on a lab that is complete.
   <dt>Runs first</dt>
   <dd>`mise run build`</dd>
   <dt>Time limits</dt>
-  <dd>`PK_LAB_DAY2_TIMEOUT` for each reboot, `PK_LAB_ROLLOUT_TIMEOUT` for the rollout.</dd>
+  <dd>`PK_LAB_DAY2_TIMEOUT` for each reboot, `PK_LAB_ROLLOUT_TIMEOUT` for each rollout.</dd>
   <dt>One control plane</dt>
   <dd>It sets the annotation `metal.platform-kit.org/override-cluster-guard` on the reboot operation, in the name of the user of `kubectl auth whoami`. Without it, the cluster guard holds the reboot.</dd>
 </dl>

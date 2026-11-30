@@ -1356,13 +1356,30 @@ $(nodes_not_on_release "$target" || echo "the kind cluster does not answer")"
   echo "every node runs Talos $target" >&2
 }
 
+# Prints the workload nodes that lack the label of the day 2 change.
+nodes_without_day2_label() {
+  local kubeconfig=$1 stamp=$2
+  kubectl --kubeconfig "$kubeconfig" get nodes --output json | jq -r --arg s "$stamp" '
+    .items[] | select(.metadata.labels["lab.platform-kit.org/day2"] != $s) | .metadata.name'
+}
+
+# Prints the nodes that the plan of a rollout names.
+rollout_plan_nodes() {
+  kubectl get talosrollout "$1" --output json | jq -r '.status.plan[] | .node // empty'
+}
+
 # Day 2: a config change that needs no reboot. A node label is added to every
 # TalosNode; the operator sees the drift in its dry run and proposes a Config
 # rollout. The check: the label is on every Kubernetes node, every TalosNode
 # is in sync again, and no machine rebooted.
+#
+# A plan holds the nodes whose change the operator saw when it made the plan.
+# For a node whose change it saw later, the operator proposes one more
+# rollout. The round runs each of them, as a person does who reads
+# `pk-metal rollout list`.
 day2_config_change() {
   local lab_dir=$1 gen=$2 timeout=$3
-  local cluster_name stamp before after node name missing
+  local cluster_name stamp before after node nodes count name missing planned unchanged done_rollouts=0
   require_cluster "$lab_dir"
   cluster_name=$(lab_value "$gen" TALOS_CLUSTER)
   kubeconfig_fetch "$cluster_name" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
@@ -1371,22 +1388,34 @@ day2_config_change() {
   stamp=$(date +%s)
   before=$(boot_ids "$lab_dir/workload.kubeconfig")
   step "day 2: label every node lab.platform-kit.org/day2=$stamp (a change that needs no reboot)"
+  nodes=$(kubectl get talosnodes --output json | jq -r --arg c "$cluster_name" '
+    .items[] | select(.spec.clusterRef.name == $c) | .metadata.name')
+  [[ -n $nodes ]] || die "cluster $cluster_name has no TalosNode"
+  count=$(wc -l <<<"$nodes")
   while read -r node; do
     # lab-admin asks for the change (the requested-by policy wants its
     # name in the same request), so that the kind admin may approve the
     # rollout it causes.
     kubectl --kubeconfig "$lab_dir/admin.kubeconfig" patch talosnode "$node" --type merge \
       --patch "{\"metadata\":{\"annotations\":{\"metal.platform-kit.org/requested-by\":\"lab-admin\"}},\"spec\":{\"labels\":{\"lab.platform-kit.org/day2\":\"$stamp\"}}}" >&2
-  done < <(kubectl get talosnodes --output json | jq -r --arg c "$cluster_name" '
-    .items[] | select(.spec.clusterRef.name == $c) | .metadata.name')
-  name=$(rollout_wait_proposed "$cluster_name" Config 600)
-  kubectl get talosrollout "$name" --output json | jq -e '[.status.plan[] | select(.rebootRequired)] | length == 0' >/dev/null \
-    || die "the operator planned a reboot for a label change:
+  done <<<"$nodes"
+  while true; do
+    name=$(rollout_wait_proposed "$cluster_name" Config 600)
+    kubectl get talosrollout "$name" --output json | jq -e '[.status.plan[] | select(.rebootRequired)] | length == 0' >/dev/null \
+      || die "the operator planned a reboot for a label change:
 $("$PK_METAL" rollout show "$name")"
-  rollout_through "$lab_dir" "$name" "$timeout"
-  missing=$(kubectl --kubeconfig "$lab_dir/workload.kubeconfig" get nodes --output json | jq -r --arg s "$stamp" '
-    .items[] | select(.metadata.labels["lab.platform-kit.org/day2"] != $s) | .metadata.name')
-  [[ -z $missing ]] || die "rollout $name completed, but these nodes lack the label lab.platform-kit.org/day2=$stamp: $missing"
+    rollout_through "$lab_dir" "$name" "$timeout"
+    done_rollouts=$((done_rollouts + 1))
+    missing=$(nodes_without_day2_label "$lab_dir/workload.kubeconfig" "$stamp") \
+      || die "rollout $name completed, but the workload cluster does not answer: kubectl --kubeconfig $lab_dir/workload.kubeconfig get nodes"
+    [[ -n $missing ]] || break
+    # A step that succeeded has put the label on its node.
+    planned=$(rollout_plan_nodes "$name") || die "rollout $name completed, but the kind cluster does not answer"
+    unchanged=$(grep -Fxf <(printf '%s\n' "$planned") <<<"$missing" || true)
+    [[ -z $unchanged ]] || die "rollout $name completed, but these nodes of its plan lack the label lab.platform-kit.org/day2=$stamp: $(xargs <<<"$unchanged")"
+    (( done_rollouts < count )) || die "$done_rollouts Config rollouts completed, but these nodes lack the label lab.platform-kit.org/day2=$stamp: $(xargs <<<"$missing")"
+    echo "rollout $name had no step for $(xargs <<<"$missing"). Wait for the rollout that the operator proposes for the remaining change." >&2
+  done
   after=$(boot_ids "$lab_dir/workload.kubeconfig")
   [[ $before == "$after" ]] || die "a machine rebooted during a change that needs no reboot. Boot ids before:
 $before

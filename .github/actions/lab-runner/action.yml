@@ -20,6 +20,6 @@ runs:
       run: |
         sudo apt-get update
         sudo apt-get install --yes --no-install-recommends qemu-system-x86 qemu-utils ovmf
-    - uses: platform-kit-org/kit/.github/actions/setup@20da7b67452d9716848d0d4b5536748f7fc84d03
+    - uses: platform-kit-org/kit/.github/actions/setup@4bbcacdff1febd92ea714d44a1358e65e215b3df
       with:
         cache: go-lab

@@ -97,7 +97,7 @@ require (
 
 require github.com/go-logr/logr v1.4.4
 
-require github.com/platform-kit-org/kit v0.0.0-20261130150555-20da7b67452d
+require github.com/platform-kit-org/kit v0.0.0-20261130153340-4bbcacdff1fe
 
 require (
 	cel.dev/expr v0.25.2 // indirect

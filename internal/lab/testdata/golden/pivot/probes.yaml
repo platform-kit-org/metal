@@ -1,0 +1,98 @@
+# Generated from lab.yaml. Do not edit.
+#
+# The endpoints outside the workstation that the operator and Talos need,
+# for pk-lab reach.
+probes:
+  - kind: https
+    target: https://factory.talos.dev/
+    who: workstation
+    for: boot media, schematics
+    fix: the workstation needs these endpoints. Behind a proxy, set HTTPS_PROXY and
+      NO_PROXY (https://lab.platform-kit.org/reference/network/#behind-a-proxy); without
+      internet, see https://metal.platform-kit.org/operate/day-1/air-gapped-site/
+  - kind: https
+    target: https://registry-1.docker.io/v2/
+    who: workstation
+    for: kind node, registry, image build
+    fix: the workstation needs these endpoints. Behind a proxy, set HTTPS_PROXY and
+      NO_PROXY (https://lab.platform-kit.org/reference/network/#behind-a-proxy); without
+      internet, see https://metal.platform-kit.org/operate/day-1/air-gapped-site/
+  - kind: tls
+    target: production.cloudflare.docker.com:443
+    who: workstation
+    for: Docker Hub image layers
+    fix: the workstation needs these endpoints. Behind a proxy, set HTTPS_PROXY and
+      NO_PROXY (https://lab.platform-kit.org/reference/network/#behind-a-proxy); without
+      internet, see https://metal.platform-kit.org/operate/day-1/air-gapped-site/
+  - kind: https
+    target: https://gcr.io/v2/
+    who: workstation
+    for: base of the operator image
+    fix: the workstation needs these endpoints. Behind a proxy, set HTTPS_PROXY and
+      NO_PROXY (https://lab.platform-kit.org/reference/network/#behind-a-proxy); without
+      internet, see https://metal.platform-kit.org/operate/day-1/air-gapped-site/
+  - kind: https
+    target: https://proxy.golang.org/
+    who: workstation
+    for: Go modules of the image build
+    fix: the workstation needs these endpoints. Behind a proxy, set HTTPS_PROXY and
+      NO_PROXY (https://lab.platform-kit.org/reference/network/#behind-a-proxy); without
+      internet, see https://metal.platform-kit.org/operate/day-1/air-gapped-site/
+  - kind: dns
+    target: 1.1.1.1:53
+    who: machines
+    for: every name the machines look up
+    name: factory.talos.dev
+    fix: 'give the machines DNS servers that this network allows, for example the
+      one in /etc/resolv.conf: change the ResolverConfig patch in lab.yaml'
+  - kind: dns
+    target: 8.8.8.8:53
+    who: machines
+    for: every name the machines look up
+    name: factory.talos.dev
+    fix: 'give the machines DNS servers that this network allows, for example the
+      one in /etc/resolv.conf: change the ResolverConfig patch in lab.yaml'
+  - kind: ntp
+    target: time.cloudflare.com:123
+    who: machines
+    for: the clock (boot waits, then goes on)
+    optional: true
+    fix: 'give the machines an NTP server that this network allows: add a TimeSyncConfig
+      patch with ntp.servers to lab.yaml. Without one, each boot waits bootTimeout
+      (2m) for the clock, then continues'
+  - kind: https
+    target: https://factory.talos.dev/v2/
+    who: machines
+    for: installer image
+    fix: the machines pull their images straight through this workstation's NAT, without
+      its proxy. Use a network that allows these registries, a registry mirror (a
+      RegistryMirrorConfig patch in lab.yaml), or give the machines a proxy (https://lab.platform-kit.org/reference/network/#behind-a-proxy)
+  - kind: https
+    target: https://ghcr.io/v2/
+    who: machines
+    for: kubelet, flannel
+    fix: the machines pull their images straight through this workstation's NAT, without
+      its proxy. Use a network that allows these registries, a registry mirror (a
+      RegistryMirrorConfig patch in lab.yaml), or give the machines a proxy (https://lab.platform-kit.org/reference/network/#behind-a-proxy)
+  - kind: https
+    target: https://registry.k8s.io/v2/
+    who: machines
+    for: control plane, etcd, CoreDNS
+    fix: the machines pull their images straight through this workstation's NAT, without
+      its proxy. Use a network that allows these registries, a registry mirror (a
+      RegistryMirrorConfig patch in lab.yaml), or give the machines a proxy (https://lab.platform-kit.org/reference/network/#behind-a-proxy)
+  - kind: tls
+    target: pkg-containers.githubusercontent.com:443
+    who: machines
+    for: ghcr.io image layers
+    fix: the machines pull their images straight through this workstation's NAT, without
+      its proxy. Use a network that allows these registries, a registry mirror (a
+      RegistryMirrorConfig patch in lab.yaml), or give the machines a proxy (https://lab.platform-kit.org/reference/network/#behind-a-proxy)
+  - kind: tls
+    target: discovery.talos.dev:443
+    who: machines
+    for: cluster discovery (talosctl get members)
+    optional: true
+    fix: Talos finds the other members of its cluster through the discovery service;
+      Kubernetes and etcd work without it. Point a DiscoveryServiceConfig patch in
+      lab.yaml at a service that this network allows, or accept the warning

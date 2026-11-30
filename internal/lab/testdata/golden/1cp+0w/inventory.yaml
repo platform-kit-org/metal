@@ -1,0 +1,24 @@
+# Generated from lab.yaml. Do not edit: change the lab file and render again.
+#
+# What the lab tool builds from the lab file: the lab network, the kind
+# cluster and the machines with their simulated BMCs. All identities are
+# synthetic and come from the position of the machine in the lab file.
+network: { bridge: pkbr0, address: 10.77.0.1, subnet: 10.77.0.0/24 }
+kindCluster:
+  name: pk-metal
+  config: "kind.yaml"
+  kubeconfig: ".lab/kubeconfig"
+arch: amd64
+accel: kvm
+machines:
+  - name: node-1
+    role: controlplane
+    address: 10.77.0.11
+    serial: PKLAB0001
+    uuid: 9b1c0001-0000-4000-8000-000000000001
+    nicMACs: ["52:54:00:77:00:11"]
+    diskSerial: pklab-disk-1
+    memoryMiB: 4096
+    cpus: 2
+    console: ".lab/state/node-1/console.log"
+    bmc: { url: "https://10.77.0.1:8441", mac: "02:77:00:00:01:01", username: admin, password: admin-pass, personality: generic }

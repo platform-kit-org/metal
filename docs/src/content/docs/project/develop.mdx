@@ -81,7 +81,7 @@ Also run the tasks that your change needs:
 | `docs:check` | Builds this site, checks each link, and runs `docs:lint` and the other checks of the pages |
 | `docs:lint` | Checks the text of the pages against the writing rules |
 
-After a change to an API type, a `+kubebuilder` marker, a `pk-metal` command or the glossary, run `mise run generate`. Commit the result with your change.
+After a change to an API type, a `+kubebuilder` marker or a `pk-metal` command, run `mise run generate`. Commit the result with your change.
 Do not edit a generated file by hand: `metal/config/crd/`, `metal/config/rbac/role.yaml`, `docs/src/data/generated/`, `zz_generated.deepcopy.go`.
 
 ## The invariants

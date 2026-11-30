@@ -11,7 +11,7 @@
     "os"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/os.platform-kit.org_talosrollouts.yaml",
+  "source": "config/crd/os.platform-kit.org_talosrollouts.yaml",
   "description": "TalosRollout is one change rolled through the nodes of a cluster in a safe order — a Talos upgrade, a Kubernetes upgrade, a config change or a reboot — under one approval of a frozen plan, with a mandatory pause after the first node and health gates between nodes.",
   "statusSubresource": true,
   "printerColumns": [

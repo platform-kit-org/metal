@@ -91,7 +91,7 @@ Thus [](lab:up) wrote `.lab/admin.kubeconfig` for a second user, `lab-admin`. Th
 1. Propose the reboot as `lab-admin`.
 
    ```sh
-   metal/bin/pk-metal --kubeconfig .lab/admin.kubeconfig reboot node-2
+   bin/pk-metal --kubeconfig .lab/admin.kubeconfig reboot node-2
    ```
 
    ```console
@@ -103,7 +103,7 @@ Thus [](lab:up) wrote `.lab/admin.kubeconfig` for a second user, `lab-admin`. Th
 2. Read the plan and approve it as the admin. Use the name from your output.
 
    ```sh
-   metal/bin/pk-metal approve pk-metal/reboot-node-2-x7k2p
+   bin/pk-metal approve pk-metal/reboot-node-2-x7k2p
    ```
 
 3. Watch the operation until its phase is `Succeeded`.
@@ -143,16 +143,16 @@ The operator copies these names into the rollout, and a person in the list canno
 2. Wait until the operator proposes a rollout. This can take some minutes.
 
    ```sh
-   metal/bin/pk-metal rollout list
+   bin/pk-metal rollout list
    ```
 
 3. Read the plan and approve it. Use the name from the list. The command shows the plan and asks. Each step shows `no reboot`.
 
    ```sh
-   metal/bin/pk-metal rollout approve <rollout>
+   bin/pk-metal rollout approve <rollout>
    ```
 
-4. Wait until `metal/bin/pk-metal rollout list` shows the state `PausedAfterFirstNode`. Make sure that the node is `Ready`.
+4. Wait until `bin/pk-metal rollout list` shows the state `PausedAfterFirstNode`. Make sure that the node is `Ready`.
 
    ```sh
    kubectl --kubeconfig .lab/workload.kubeconfig get nodes
@@ -161,7 +161,7 @@ The operator copies these names into the rollout, and a person in the list canno
 5. Continue the rollout.
 
    ```sh
-   metal/bin/pk-metal rollout resume <rollout>
+   bin/pk-metal rollout resume <rollout>
    ```
 
 See [](kind:TalosRollout), [](cli:rollout) and [](concept:rollouts).
@@ -180,7 +180,7 @@ kubectl --kubeconfig .lab/workload.kubeconfig get nodes -L lab.platform-kit.org/
 1. Set the release that the cluster asks for, as `lab-admin`. The target is the release in `lab/lab.yaml`.
 
    ```sh
-   metal/bin/pk-metal --kubeconfig .lab/admin.kubeconfig upgrade --wait 5m talos lab v1.14.6
+   bin/pk-metal --kubeconfig .lab/admin.kubeconfig upgrade --wait 5m talos lab v1.14.6
    ```
 
    ```console
@@ -194,13 +194,13 @@ kubectl --kubeconfig .lab/workload.kubeconfig get nodes -L lab.platform-kit.org/
    The operator proposes no rollout while the rollout of step 3 is not complete. If the wait ends without a plan, the release stays set. Examine the rollouts:
 
    ```sh
-   metal/bin/pk-metal rollout list
+   bin/pk-metal rollout list
    ```
 
 2. Approve the plan.
 
    ```sh
-   metal/bin/pk-metal rollout approve <rollout>
+   bin/pk-metal rollout approve <rollout>
    ```
 
 3. Show the operations of the rollout. The first one is for `node-1`, the only control plane.
@@ -229,7 +229,7 @@ kubectl --kubeconfig .lab/workload.kubeconfig get nodes -L lab.platform-kit.org/
 6. Continue the rollout.
 
    ```sh
-   metal/bin/pk-metal rollout resume <rollout>
+   bin/pk-metal rollout resume <rollout>
    ```
 
 The rollout does the control plane first, then the workers. The action is [](act:TalosUpgrade). See [](cli:upgrade) and [](howto:roll-out-a-change).

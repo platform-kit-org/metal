@@ -1,6 +1,6 @@
 ---
 // The RBAC rules that +kubebuilder:rbac markers in the named source files ask for,
-// from data/generated/rbac.json (metal/hack/docgen). With `role`, the rules of one
+// from data/generated/rbac.json (hack/docgen). With `role`, the rules of one
 // Role or ClusterRole instead. One row for each rule.
 import rbac from '../../data/generated/rbac.json';
 
@@ -11,7 +11,7 @@ interface Rule {
   namespace?: string;
 }
 interface Props {
-  /** File names under metal/internal/controller (or a path that ends with one). */
+  /** File names under internal/controller (or a path that ends with one). */
   sources?: string[];
   /** The name of a role in rbac.json, for example pk-metal-approver. */
   role?: string;

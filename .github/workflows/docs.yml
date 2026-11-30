@@ -12,9 +12,9 @@ name: docs
 on:
   push:
     branches: [main]
-    paths: [docs/**, metal/api/**, metal/config/**, metal/cmd/pk-metal/**, mise.toml, .github/workflows/docs.yml]
+    paths: [docs/**, api/**, config/**, cmd/pk-metal/**, mise.toml, .github/workflows/docs.yml]
   pull_request:
-    paths: [docs/**, metal/api/**, metal/config/**, metal/cmd/pk-metal/**, mise.toml, .github/workflows/docs.yml]
+    paths: [docs/**, api/**, config/**, cmd/pk-metal/**, mise.toml, .github/workflows/docs.yml]
   workflow_dispatch:
 
 permissions:

@@ -1,4 +1,4 @@
-// The generated catalogs (metal/hack/docgen writes them to src/data/generated) and the
+// The generated catalogs (hack/docgen writes them to src/data/generated) and the
 // anchor rules of the catalog pages. A deep link uses these ids:
 //   [Available](ref:phases#host-available)
 //   [Verified](ref:conditions#verified), [SerialMismatch](ref:conditions#reason-serialmismatch)

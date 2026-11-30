@@ -23,7 +23,7 @@ The [](ctrl:hostoperation) then mounts it on a BMC with [](act:InsertMedia).
   <dt>Requeue</dt>
   <dd>While a download runs, every 5 seconds; after a failed download, after 1 minute. Otherwise none: Job and Secret events and TalosNode renders start the next pass.</dd>
   <dt>Source</dt>
-  <dd>[bootasset_controller.go](/repo/metal/internal/controller/bootasset_controller.go)</dd>
+  <dd>[bootasset_controller.go](/repo/internal/controller/bootasset_controller.go)</dd>
 </dl>
 
 ## Watches
@@ -107,6 +107,6 @@ The [BootAsset page](kind:BootAsset#reasons-of-ready) lists the reasons of `Read
 
 ## Tests
 
-- [bootasset_test.go](/repo/metal/internal/controller/bootasset_test.go)
-- [bootasset_embedded_test.go](/repo/metal/internal/controller/bootasset_embedded_test.go)
-- [provisioning_embedded_test.go](/repo/metal/internal/controller/provisioning_embedded_test.go)
+- [bootasset_test.go](/repo/internal/controller/bootasset_test.go)
+- [bootasset_embedded_test.go](/repo/internal/controller/bootasset_embedded_test.go)
+- [provisioning_embedded_test.go](/repo/internal/controller/provisioning_embedded_test.go)

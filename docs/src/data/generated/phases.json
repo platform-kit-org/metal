@@ -3,7 +3,7 @@
     {
       "type": "HostPhase",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/host_types.go",
+      "source": "api/v1alpha1/host_types.go",
       "description": "HostPhase summarizes a machine's conditions together with whether it is claimed. Inspecting means the cluster is still finding out what the machine is; Available means it is understood and free; Assigned means something claimed it; Provisioning means work is happening to it right now and Provisioned that the work finished; Releasing means it is being handed back. Maintenance is the stop: a person has set the metal.platform-kit.org/maintenance annotation.\n\nAssigned and Provisioning are deliberately separate. A machine can be spoken for without anything disruptive happening to it, and conflating the two leaves no way to say so.",
       "kinds": [
         "Host"
@@ -52,7 +52,7 @@
     {
       "type": "ClaimPhase",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostclaim_types.go",
+      "source": "api/v1alpha1/hostclaim_types.go",
       "description": "ClaimPhase says how many machines the claim's selection resolved to: none yet (Pending), exactly one (Bound), or more than one with nothing to choose between them (Ambiguous). Ambiguous is a stop — the cluster will not guess.",
       "kinds": [
         "HostClaim"
@@ -81,7 +81,7 @@
     {
       "type": "OperationPhase",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/hostoperation_types.go",
+      "source": "api/v1alpha1/hostoperation_types.go",
       "description": "OperationPhase summarizes an operation's conditions. Proposed means it exists but has not been approved; AwaitingApproval that it is waiting on a human; Running that steps are executing; Succeeded, Failed and Aborted are terminal. A failed operation stays for inspection — nothing disruptive is retried automatically. Aborted means a person stopped it (metal.platform-kit.org/abort).",
       "kinds": [
         "HostOperation"
@@ -125,7 +125,7 @@
     {
       "type": "EndpointPhase",
       "group": "metal.platform-kit.org",
-      "source": "metal/api/v1alpha1/managementendpoint_types.go",
+      "source": "api/v1alpha1/managementendpoint_types.go",
       "description": "EndpointPhase summarizes an endpoint's conditions, in the order an endpoint normally moves through them: Inventorying and Verifying as the cluster learns what is there, Configuring while settings are applied, and Ready. Unreachable and Mismatch are the two stops — the first means nobody answered, the second that what answered was not the machine the Asset described.",
       "kinds": [
         "ManagementEndpoint"

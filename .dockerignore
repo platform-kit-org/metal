@@ -1,0 +1,14 @@
+# Build outputs and caches: they change on every local build and would defeat
+# the layer cache, and a stale binary has no business in the build context.
+bin/
+.cache/
+# The module is at the repository root, so the build context is the whole
+# repository. The image needs only the Go sources: keep the rest out, so that
+# a change of a page or of the lab does not defeat the layer cache.
+.git/
+.github/
+.claude/
+.lab/
+docs/
+lab/
+overlays/

@@ -1,0 +1,385 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/GSI-HPC/go-clikit/cobratree"
+	"github.com/GSI-HPC/go-clikit/termtext"
+	"github.com/spf13/cobra"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
+	"sigs.k8s.io/controller-runtime/pkg/client"
+
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/metrics"
+)
+
+func rolloutCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:         "rollout",
+		Short:       "list, show, approve, resume, pause or abort cluster rollouts",
+		GroupID:     groupChanges,
+		Annotations: needsCluster(),
+		Long: `A rollout changes the nodes of one Talos cluster one at a time: a config
+change, a Talos upgrade, a Kubernetes upgrade or a rolling reboot. The
+operator proposes rollouts on its own when the cluster spec and the machines
+disagree; it never starts one. A person approves the plan.
+
+The approval names the plan by its hash. If the plan changes before the
+first node starts (a node was added, the spec changed again), the approval
+no longer covers it: the rollout ends as PlanChanged and the operator
+proposes a fresh one.
+
+After the first node the rollout always pauses, so you can look at that node
+before the rest follow. Control planes go first, one at a time, then workers.`,
+		Example: `  pk-metal rollout list
+  pk-metal rollout show lab-talosupgrade-1a2b3c4d
+  pk-metal rollout approve lab-talosupgrade-1a2b3c4d
+  pk-metal rollout resume lab-talosupgrade-1a2b3c4d`,
+	}
+	// sub is a subcommand that takes n arguments and runs with a client.
+	sub := func(use, short string, n int, run func(ctx context.Context, cl client.Client, args []string) error) *cobra.Command {
+		return &cobra.Command{Use: use, Short: short, RunE: func(c *cobra.Command, args []string) error {
+			if len(args) != n {
+				return cobratree.Usagef("rollout %s takes %d argument(s)", c.Name(), n)
+			}
+			return onCluster(func(ctx context.Context, cl client.Client) error { return run(ctx, cl, args) })
+		}}
+	}
+	// Only approve and abort ask, so only they take --yes: on the others it
+	// would be accepted and mean nothing.
+	var approveYes, abortYes *bool
+	approve := sub("approve [--yes] <rollout>", "show the plan, ask, and approve exactly that plan", 1,
+		func(ctx context.Context, cl client.Client, args []string) error {
+			user, err := whoAmI(ctx, cl)
+			if err != nil {
+				return err
+			}
+			return approveRollout(ctx, cl, rolloutApproval{Name: args[0], User: user, Yes: *approveYes,
+				In: os.Stdin, Interactive: isTerminal(os.Stdin), Out: os.Stdout})
+		})
+	approveYes = approve.Flags().Bool("yes", false, "do not ask (for scripts); the plan is still printed and still approved only as read")
+	abort := sub("abort [--yes] <rollout>",
+		"stop for good: no further node starts (this cannot be undone)", 1,
+		func(ctx context.Context, cl client.Client, args []string) error {
+			return abortRollout(ctx, cl, args[0], prompt{Yes: *abortYes, Interactive: isTerminal(os.Stdin), In: os.Stdin, Out: os.Stdout})
+		})
+	abortYes = abort.Flags().Bool("yes", false, "do not ask (for scripts)")
+	cmd.AddCommand(
+		sub("list", "every rollout, by name, with its state as status shows it", 0,
+			func(ctx context.Context, cl client.Client, _ []string) error {
+				return listRollouts(ctx, cl, os.Stdout, os.Stderr, time.Now())
+			}),
+		sub("show <rollout>", "show each node in order, what changes on it, and how far it got", 1,
+			func(ctx context.Context, cl client.Client, args []string) error {
+				ro, err := getRollout(ctx, cl, args[0])
+				if err != nil {
+					return err
+				}
+				fmt.Fprint(os.Stdout, renderRollout(ro))
+				return nil
+			}),
+		approve,
+		sub("resume <rollout>", "go on after the first node, or after a person paused the rollout", 1,
+			func(ctx context.Context, cl client.Client, args []string) error {
+				return resumeRollout(ctx, cl, args[0], os.Stdout)
+			}),
+		sub("pause <rollout>", "stop before the next node; the node that runs now finishes", 1,
+			func(ctx context.Context, cl client.Client, args []string) error {
+				return pauseRollout(ctx, cl, args[0], os.Stdout)
+			}),
+		abort,
+	)
+	return cmd
+}
+
+func getRollout(ctx context.Context, cl client.Client, name string) (*osv1alpha1.TalosRollout, error) {
+	ro := &osv1alpha1.TalosRollout{}
+	if err := cl.Get(ctx, client.ObjectKey{Name: name}, ro); err != nil {
+		if apierrors.IsNotFound(err) {
+			return nil, fmt.Errorf("rollout %s does not exist; see: pk-metal rollout list", name)
+		}
+		return nil, err
+	}
+	return ro, nil
+}
+
+// listRollouts prints each rollout, by name, as the ROLLOUT table of status
+// does, with its target and age. An empty list is a line on errOut, as
+// kubectl does it.
+func listRollouts(ctx context.Context, cl client.Client, w, errOut io.Writer, now time.Time) error {
+	list := &osv1alpha1.TalosRolloutList{}
+	if err := cl.List(ctx, list); err != nil {
+		return fmt.Errorf("list rollouts: %w", err)
+	}
+	if len(list.Items) == 0 {
+		fmt.Fprintln(errOut, "no rollouts")
+		return nil
+	}
+	slices.SortFunc(list.Items, func(a, b osv1alpha1.TalosRollout) int { return strings.Compare(a.Name, b.Name) })
+	var rows [][]string
+	for i := range list.Items {
+		ro := &list.Items[i]
+		r := rolloutRow(ro)
+		age := "-"
+		if !ro.CreationTimestamp.IsZero() {
+			age = shortDuration(now.Sub(ro.CreationTimestamp.Time))
+		}
+		rows = append(rows, []string{r.Name, r.Cluster, r.Kind, orDash(rolloutTarget(ro)),
+			fmt.Sprintf("%d/%d", r.NodesDone, r.NodesTotal), r.State, orDash(r.ApprovedBy), age})
+	}
+	return writeTable(w, "ROLLOUT\tCLUSTER\tKIND\tTARGET\tNODES\tSTATE\tAPPROVED\tAGE", rows)
+}
+
+func rolloutTarget(ro *osv1alpha1.TalosRollout) string {
+	if ro.Spec.Target == nil {
+		return ""
+	}
+	var parts []string
+	if v := ro.Spec.Target.TalosVersion; v != "" {
+		parts = append(parts, "Talos "+v)
+	}
+	if v := ro.Spec.Target.KubernetesVersion; v != "" {
+		parts = append(parts, "Kubernetes "+v)
+	}
+	return strings.Join(parts, ", ")
+}
+
+// renderRollout is what a person reads before approving: the order, what
+// changes on each node and whether it reboots, and how far it got. It quotes
+// the messages of the rollout's conditions and steps, so it is escaped.
+func renderRollout(ro *osv1alpha1.TalosRollout) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "rollout %s: %s on cluster %s", ro.Name, ro.Spec.Kind, ro.Spec.ClusterRef.Name)
+	if t := rolloutTarget(ro); t != "" {
+		fmt.Fprintf(&b, " to %s", t)
+	}
+	fmt.Fprintf(&b, "\n  proposed by %s\n", orDash(ro.Spec.ProposedBy))
+	if len(ro.Spec.RequestedBy) > 0 {
+		fmt.Fprintf(&b, "  asked by %s\n", strings.Join(ro.Spec.RequestedBy, ", "))
+	}
+	if ro.Spec.Approval.ApprovedBy != "" {
+		fmt.Fprintf(&b, "  approved by %s for plan %s\n", ro.Spec.Approval.ApprovedBy, shortDigest(ro.Spec.Approval.PlanHash))
+	}
+	fmt.Fprintf(&b, "  state %s\n", metrics.RolloutStateOf(ro).Reason)
+	for _, t := range []string{osv1alpha1.ConditionPlanned, osv1alpha1.ConditionProgressing,
+		osv1alpha1.ConditionPaused, osv1alpha1.ConditionComplete} {
+		if c := meta.FindStatusCondition(ro.Status.Conditions, t); c != nil && c.Message != "" {
+			fmt.Fprintf(&b, "  %s: %s\n", t, c.Message)
+		}
+	}
+	if len(ro.Status.Plan) == 0 {
+		b.WriteString("\nno plan yet\n")
+		return termtext.EscapeLines(b.String())
+	}
+	maxW := ro.Spec.MaxUnavailableWorkers
+	if maxW < 1 {
+		maxW = 1
+	}
+	fmt.Fprintf(&b, "\nplan %s: control planes one at a time, then up to %d worker(s) at once; "+
+		"it pauses after the first node\n", shortDigest(ro.Status.PlanHash), maxW)
+	for i, s := range ro.Status.Plan {
+		state := ""
+		if i < len(ro.Status.Steps) {
+			st := ro.Status.Steps[i]
+			state = "  [" + string(st.State) + "]"
+			if st.Message != "" {
+				state += " " + st.Message
+			}
+		}
+		if s.Kind == osv1alpha1.RolloutStepKubeProxy {
+			fmt.Fprintf(&b, "%3d. kube-proxy: set the image to %s and wait until it ran on every node%s\n", i+1, s.Image, state)
+			continue
+		}
+		change := ""
+		switch {
+		case s.From != "" || s.To != "":
+			change = fmt.Sprintf("%s -> %s", orDash(s.From), orDash(s.To))
+		case s.ConfigDigest != "":
+			change = "config " + shortDigest(s.ConfigDigest)
+		}
+		reboot := "no reboot"
+		if s.RebootRequired {
+			reboot = "REBOOTS"
+		}
+		fmt.Fprintf(&b, "%3d. %s (%s, host %s): %s, %s%s\n", i+1, s.Node, s.Role, orDash(s.Host), orDash(change), reboot, state)
+		if len(s.Actions) > 0 {
+			fmt.Fprintf(&b, "     steps: %s\n", strings.Join(s.Actions, ", "))
+		}
+	}
+	return termtext.EscapeLines(b.String())
+}
+
+// rolloutApproval is one approve call.
+type rolloutApproval struct {
+	Name        string
+	User        string
+	Yes         bool
+	In          io.Reader
+	Interactive bool
+	Out         io.Writer
+}
+
+// approvableRollout refuses a rollout that nobody can approve now. Whether
+// the proposer may approve it is the site's setting (selfApproval).
+func approvableRollout(ro *osv1alpha1.TalosRollout) error {
+	st := metrics.RolloutStateOf(ro)
+	switch {
+	case ro.Spec.Approval.ApprovedBy != "":
+		return fmt.Errorf("rollout %s is already approved by %s (an approval cannot be changed)", ro.Name, ro.Spec.Approval.ApprovedBy)
+	case st.Ended:
+		return fmt.Errorf("rollout %s has ended (%s: %s); there is nothing to approve", ro.Name, st.Reason, st.Message)
+	case ro.Spec.Abort:
+		return fmt.Errorf("rollout %s was aborted; there is nothing to approve", ro.Name)
+	case ro.Status.PlanHash == "" || len(ro.Status.Plan) == 0:
+		return fmt.Errorf("rollout %s has no plan yet; look again in a minute: pk-metal rollout show %s", ro.Name, ro.Name)
+	}
+	if c := meta.FindStatusCondition(ro.Status.Conditions, osv1alpha1.ConditionPlanned); c == nil || c.Status != "True" {
+		why := "the operator has not finished planning it"
+		if c != nil && c.Message != "" {
+			why = c.Message
+		}
+		return fmt.Errorf("rollout %s cannot be approved: %s", ro.Name, why)
+	}
+	return nil
+}
+
+func approveRollout(ctx context.Context, cl client.Client, a rolloutApproval) error {
+	ro, err := getRollout(ctx, cl, a.Name)
+	if err != nil {
+		return err
+	}
+	if err := approvableRollout(ro); err != nil {
+		return err
+	}
+	role := ownRole(a.User, ro.Spec.ProposedBy, ro.Spec.RequestedBy)
+	var self selfApproval
+	if role != "" {
+		// Admission decides; refusing here, where the setting is readable,
+		// spares the person a plan they cannot approve.
+		self = readSelfApproval(ctx, cl)
+		if err := self.ownProposal("rollout "+ro.Name, a.User, role); err != nil {
+			return err
+		}
+	}
+	shown := renderRollout(ro)
+	fmt.Fprint(a.Out, shown)
+	if role != "" {
+		fmt.Fprint(a.Out, "\n"+self.note("rollout", role))
+	}
+	p := prompt{Yes: a.Yes, Interactive: a.Interactive, In: a.In, Out: a.Out}
+	if err := p.confirm(ctx, "\nApprove plan "+shortDigest(ro.Status.PlanHash)+" as "+a.User+"?", "approved"); err != nil {
+		return err
+	}
+	// The approval lands on exactly the rollout whose plan was shown, with
+	// or without the question, and the plan hash in it makes the operator
+	// refuse to run another plan (PlanChanged). --yes skips the question
+	// only.
+	changed := fmt.Errorf("rollout %s changed since its plan was shown; nothing changed. "+
+		"Look at the plan as it is now and approve again", ro.Name)
+	read := func() (client.Object, error) {
+		now, err := getRollout(ctx, cl, a.Name)
+		if err != nil {
+			return nil, err
+		}
+		if now.UID != ro.UID || now.Status.PlanHash != ro.Status.PlanHash {
+			return nil, changed
+		}
+		return now, approvableRollout(now)
+	}
+	approval := map[string]any{"approval": map[string]any{"approvedBy": a.User, "planHash": ro.Status.PlanHash}}
+	if err := approveAsShown(ctx, cl, ro, !a.Yes, read, approval, "rollout "+ro.Name, changed); err != nil {
+		return err
+	}
+	fmt.Fprintf(a.Out, "approved rollout %s (plan %s) as %s; the first node starts now and the rollout pauses after it. "+
+		"Follow it with: pk-metal rollout show %s\n", ro.Name, shortDigest(ro.Status.PlanHash), a.User, ro.Name)
+	return nil
+}
+
+// resumeRollout clears spec.paused. Once the first node is done, it also lets
+// the rollout past the pause after it, for the plan it runs now; before that,
+// the controller would never take that pause.
+func resumeRollout(ctx context.Context, cl client.Client, name string, w io.Writer) error {
+	ro, err := getRollout(ctx, cl, name)
+	if err != nil {
+		return err
+	}
+	if ro.Spec.Approval.ApprovedBy == "" {
+		return fmt.Errorf("rollout %s is not approved yet; approve it first: pk-metal rollout approve %s", name, name)
+	}
+	if ro.Status.PlanHash == "" {
+		return fmt.Errorf("rollout %s has no plan", name)
+	}
+	done := 0
+	for i, st := range ro.Status.Steps {
+		if i < len(ro.Status.Plan) && ro.Status.Plan[i].Kind == osv1alpha1.RolloutStepNode && st.State == osv1alpha1.RolloutNodeSucceeded {
+			done++
+		}
+	}
+	if done == 0 && !ro.Spec.Paused {
+		return fmt.Errorf("rollout %s has not finished its first node; it pauses after it. Follow it: pk-metal rollout show %s", name, name)
+	}
+	user, err := whoAmI(ctx, cl)
+	if err != nil {
+		return err
+	}
+	set := requestedBy(user, "")
+	if done > 0 {
+		set[osv1alpha1.AnnotationRolloutResume] = ro.Status.PlanHash
+	}
+	if err := mergePatch(ctx, cl, ro, mergeSpec{UID: ro.UID, Annotations: set, Spec: map[string]any{"paused": nil}}); err != nil {
+		return refused("resume rollout "+name, err)
+	}
+	fmt.Fprintf(w, "resumed rollout %s; the next node starts once the cluster is healthy\n", name)
+	return nil
+}
+
+func pauseRollout(ctx context.Context, cl client.Client, name string, w io.Writer) error {
+	ro, err := getRollout(ctx, cl, name)
+	if err != nil {
+		return err
+	}
+	user, err := whoAmI(ctx, cl)
+	if err != nil {
+		return err
+	}
+	if err := mergePatch(ctx, cl, ro, mergeSpec{UID: ro.UID, Spec: map[string]any{"paused": true},
+		Annotations: requestedBy(user, "")}); err != nil {
+		return refused("pause rollout "+name, err)
+	}
+	fmt.Fprintf(w, "paused rollout %s; a node that runs now finishes, no further node starts. Go on with: pk-metal rollout resume %s\n",
+		name, name)
+	return nil
+}
+
+func abortRollout(ctx context.Context, cl client.Client, name string, p prompt) error {
+	w := p.Out
+	ro, err := getRollout(ctx, cl, name)
+	if err != nil {
+		return err
+	}
+	if ro.Spec.Abort {
+		fmt.Fprintf(w, "rollout %s is already aborted\n", name)
+		return nil
+	}
+	if err := p.confirm(ctx, "Abort rollout "+name+" for good? A node that runs now finishes; no further node starts.",
+		"aborted"); err != nil {
+		return err
+	}
+	user, err := whoAmI(ctx, cl)
+	if err != nil {
+		return err
+	}
+	if err := mergePatch(ctx, cl, ro, mergeSpec{UID: ro.UID, Spec: map[string]any{"abort": true},
+		Annotations: requestedBy(user, "")}); err != nil {
+		return refused("abort rollout "+name, err)
+	}
+	fmt.Fprintf(w, "aborted rollout %s. Delete it when you want the operator to propose the change again\n", name)
+	return nil
+}

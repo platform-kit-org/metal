@@ -59,7 +59,8 @@ mise run lab:top       # read the plan of each install (a) and approve it (y)
 
 | Path | Contents |
 | --- | --- |
-| `metal/` | The operator, its API, the `pk-metal` command and the manifests |
+| `api/`, `cmd/`, `internal/`, `config/` | The operator, its API, the `pk-metal` command and the manifests |
+| `spec/`, `test/`, `hack/` | The TLA+ specifications, the end-to-end tests and the build scripts |
 | `lab/` | The virtual lab: simulated BMCs, QEMU machines and a kind management cluster |
 | `docs/` | The documentation site (Astro and Starlight); the pages are in `docs/src/content/docs` |
 

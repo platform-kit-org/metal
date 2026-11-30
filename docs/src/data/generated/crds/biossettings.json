@@ -10,7 +10,7 @@
     "metal"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/metal.platform-kit.org_biossettings.yaml",
+  "source": "config/crd/metal.platform-kit.org_biossettings.yaml",
   "description": "BiosSettings is one machine's BIOS state: what is wanted, what is actually set, and where each wanted value came from. It is the merge of the BiosProfiles that match the Host. Read it before an apply, to see what changes and why.\n\nCluster-scoped like its Host, named after it, and owned by it: deleting the machine takes its settings with it.",
   "statusSubresource": true,
   "printerColumns": [

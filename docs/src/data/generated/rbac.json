@@ -4,7 +4,7 @@
       "kind": "ClusterRole",
       "name": "pk-metal-admin",
       "namespace": "",
-      "source": "metal/config/rbac/admin_role.yaml",
+      "source": "config/rbac/admin_role.yaml",
       "generated": false,
       "description": "What the platform admins need: every pk-metal kind, and the Secrets and ConfigMaps of the operator's namespace (the Role below). Bind both to the admin group, the group that the admission policies name (ConfigMap hostoperation-approval, key adminGroup, default pk-metal:admins); the sample site overlay does (config/samples/site-overlay/bindings.yaml).\n\nWhat it leaves out on purpose: - impersonate, escalate, bind and the RBAC objects. An admin who can act as another user can approve in the name of an approver, or lift a guard in the name of another person, and the record names the wrong person. cluster-admin has all three; - the status of the kinds: the operator writes it, and it says what the operator found. A member can still get a token of the operator with create on Secrets in pk-metal: see the threat model of the docs site; - Secrets outside the operator's namespace; - CRDs, admission policies and the manager's Deployment. Installing and upgrading the operator, and pk-metal pivot, are cluster-admin work.\n\nEdit the list of kinds with the CRDs (a test in internal/envtest checks it).",
       "rules": [
@@ -87,7 +87,7 @@
       "kind": "Role",
       "name": "pk-metal-admin",
       "namespace": "pk-metal",
-      "source": "metal/config/rbac/admin_role.yaml",
+      "source": "config/rbac/admin_role.yaml",
       "generated": false,
       "description": "The operator's namespace: the BMC logins, the secrets bundles, the published admin credentials, the site settings, the ledger and the Talos config patches. Read access to these Secrets is admin on each managed cluster and each BMC: bind this Role to the admin group only. The logs of the manager and of the imager Jobs are here too.",
       "rules": [
@@ -142,7 +142,7 @@
       "kind": "ClusterRole",
       "name": "pk-metal-approver",
       "namespace": "",
-      "source": "metal/config/rbac/approver_role.yaml",
+      "source": "config/rbac/approver_role.yaml",
       "generated": false,
       "description": "The human side of the approval gate. An operation's target and actions are frozen at creation, so a patch cannot change what an operation does; it sets the approval, and the admission policy checks that an approver signs with their own name. Permission to patch IS permission to approve. A patch can also set annotations: abort, retry, and the guard overrides (override-cluster-guard, ignore-window), which let an approved operation run past the etcd quorum guard or outside a maintenance window. So this role also decides who may lift those guards. Bind it to the people (or the group) who may let a disruptive operation run. Nothing binds it by default, and the manager's own role has no patch on operations.\n\nThe same holds for a TalosRollout: what it changes, on which nodes, is frozen at creation and its plan is the operator's status, so a patch approves it, pauses or resumes it, or aborts it. One approval there covers every node's operation of the plan.\n\nIt reads what the plan of pk-metal approve names: the Host, its BMC endpoints (whether anybody checks the BMC's certificate), the boot assets (what the BMC mounts), and the clusters and nodes. A plan that the approver cannot read in full says so. It also reads the claims and the backup policies, so that pk-metal status and top work for an approver.",
       "rules": [
@@ -211,7 +211,7 @@
       "kind": "ClusterRole",
       "name": "pk-metal-backup",
       "namespace": "",
-      "source": "metal/config/rbac/backup_role.yaml",
+      "source": "config/rbac/backup_role.yaml",
       "generated": false,
       "description": "Reading the etcd backup catalogue and asking for a snapshot now (pk-metal backup now|list). Taking a snapshot reads etcd and changes no machine, so this is not part of the approval split; it holds no Secret and cannot decrypt a backup, which only the holders of the age identities can. Restoring one goes through an approved etcdRecover operation (docs site: operate/day-2/restore-etcd). Bind it to the people who look after backups. Nothing binds it by default.",
       "rules": [
@@ -260,7 +260,7 @@
       "kind": "ClusterRole",
       "name": "pk-metal-oncall",
       "namespace": "",
-      "source": "metal/config/rbac/oncall_role.yaml",
+      "source": "config/rbac/oncall_role.yaml",
       "generated": false,
       "description": "What a person on call needs to follow the runbooks (docs site: operate/runbooks), and no more. The runbooks read every pk-metal kind, and they change a few things that start no machine change by themselves: - delete a failed or aborted HostOperation (pk-metal retry); the operator proposes a new one, which waits for approval again; - patch a HostClaim (pk-metal hold, unhold) and a Host (pk-metal wipe, or remove the disk-not-wiped mark); a wipe is still an operation that a person approves. This patch can also set the guard lifts there (allow-self-disruption, wipe-waived, ack-etcd-risk); guard-lift admission makes each one name that person; - patch a TalosCluster to remove the restore-pending mark after a restore; - patch an Asset to correct its ledger facts; - delete a failed or aborted TalosRollout, so that the operator proposes a new one. It may also read the manager's /metrics (the manager asks the API server whether a caller may get that URL), for a look when Prometheus is down, and the admission policies, to find the one PkMetalAdmissionGateDegraded names. The Role below reads the manager's pod, log and Deployment, and the imager Jobs, in pk-metal only: the runbooks read the manager log. It holds no patch on HostOperations or TalosRollouts: that is approval, and belongs to pk-metal-approver. Bind both to a person who must also approve, abort, or resume. It holds no Secret. The base binds nothing; the sample site overlay binds the ClusterRole and the Role to one group (config/samples/site-overlay/bindings.yaml).",
       "rules": [
@@ -415,7 +415,7 @@
       "kind": "Role",
       "name": "pk-metal-oncall",
       "namespace": "pk-metal",
-      "source": "metal/config/rbac/oncall_role.yaml",
+      "source": "config/rbac/oncall_role.yaml",
       "generated": false,
       "description": "",
       "rules": [
@@ -476,7 +476,7 @@
       "kind": "ClusterRole",
       "name": "pk-metal-manager",
       "namespace": "",
-      "source": "metal/config/rbac/role.yaml",
+      "source": "config/rbac/role.yaml",
       "generated": true,
       "description": "",
       "rules": [
@@ -734,7 +734,7 @@
       "kind": "Role",
       "name": "pk-metal-manager",
       "namespace": "pk-metal",
-      "source": "metal/config/rbac/role.yaml",
+      "source": "config/rbac/role.yaml",
       "generated": true,
       "description": "",
       "rules": [
@@ -839,7 +839,7 @@
       "kind": "ClusterRoleBinding",
       "name": "pk-metal-manager",
       "namespace": "",
-      "source": "metal/config/rbac/role_binding.yaml",
+      "source": "config/rbac/role_binding.yaml",
       "description": "Binds the generated roles (role.yaml, from the +kubebuilder:rbac markers on the reconcilers) to the manager's service account. The ClusterRole covers the cluster-scoped kinds and the claims and operations that live in any namespace; the Role covers what stays inside the operator's namespace: Secrets, the leader-election Lease, cert-manager requests.",
       "roleRef": {
         "apiGroup": "rbac.authorization.k8s.io",
@@ -858,7 +858,7 @@
       "kind": "RoleBinding",
       "name": "pk-metal-manager",
       "namespace": "pk-metal",
-      "source": "metal/config/rbac/role_binding.yaml",
+      "source": "config/rbac/role_binding.yaml",
       "description": "",
       "roleRef": {
         "apiGroup": "rbac.authorization.k8s.io",
@@ -876,7 +876,7 @@
   ],
   "markers": [
     {
-      "source": "metal/cmd/manager/main.go",
+      "source": "cmd/manager/main.go",
       "rules": [
         {
           "apiGroups": [
@@ -942,7 +942,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/asset_controller.go",
+      "source": "internal/controller/asset_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1009,7 +1009,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/bootasset_controller.go",
+      "source": "internal/controller/bootasset_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1094,7 +1094,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/convergence_controller.go",
+      "source": "internal/controller/convergence_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1233,7 +1233,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/endpointprofile_controller.go",
+      "source": "internal/controller/endpointprofile_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1317,7 +1317,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/etcdbackup_controller.go",
+      "source": "internal/controller/etcdbackup_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1400,7 +1400,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/host_controller.go",
+      "source": "internal/controller/host_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1483,7 +1483,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/hostclaim_controller.go",
+      "source": "internal/controller/hostclaim_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1612,7 +1612,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/hostoperation_controller.go",
+      "source": "internal/controller/hostoperation_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1748,7 +1748,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/hostoperation_etcdrecover.go",
+      "source": "internal/controller/hostoperation_etcdrecover.go",
       "rules": [
         {
           "apiGroups": [
@@ -1768,7 +1768,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/hostoperation_reinstall.go",
+      "source": "internal/controller/hostoperation_reinstall.go",
       "rules": [
         {
           "apiGroups": [
@@ -1787,7 +1787,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/hostoperation_rollout.go",
+      "source": "internal/controller/hostoperation_rollout.go",
       "rules": [
         {
           "apiGroups": [
@@ -1805,7 +1805,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/identity.go",
+      "source": "internal/controller/identity.go",
       "rules": [
         {
           "apiGroups": [
@@ -1824,7 +1824,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/managementendpoint_controller.go",
+      "source": "internal/controller/managementendpoint_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1881,7 +1881,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/protection_controller.go",
+      "source": "internal/controller/protection_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -1925,7 +1925,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/selfprotect.go",
+      "source": "internal/controller/selfprotect.go",
       "rules": [
         {
           "apiGroups": [
@@ -1952,7 +1952,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/settings.go",
+      "source": "internal/controller/settings.go",
       "rules": [
         {
           "apiGroups": [
@@ -1970,7 +1970,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/taloscluster_controller.go",
+      "source": "internal/controller/taloscluster_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -2052,7 +2052,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/talosnode_controller.go",
+      "source": "internal/controller/talosnode_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -2148,7 +2148,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/talosnode_day2.go",
+      "source": "internal/controller/talosnode_day2.go",
       "rules": [
         {
           "apiGroups": [
@@ -2191,7 +2191,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/talosnode_finalizer.go",
+      "source": "internal/controller/talosnode_finalizer.go",
       "rules": [
         {
           "apiGroups": [
@@ -2258,7 +2258,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/talosrollout_controller.go",
+      "source": "internal/controller/talosrollout_controller.go",
       "rules": [
         {
           "apiGroups": [
@@ -2367,7 +2367,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/talosrollout_proposer.go",
+      "source": "internal/controller/talosrollout_proposer.go",
       "rules": [
         {
           "apiGroups": [
@@ -2386,7 +2386,7 @@
       ]
     },
     {
-      "source": "metal/internal/controller/window.go",
+      "source": "internal/controller/window.go",
       "rules": [
         {
           "apiGroups": [

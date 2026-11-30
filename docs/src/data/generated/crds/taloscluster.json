@@ -11,7 +11,7 @@
     "os"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/os.platform-kit.org_talosclusters.yaml",
+  "source": "config/crd/os.platform-kit.org_talosclusters.yaml",
   "description": "TalosCluster is one Talos cluster: what its members share, and the observed state of the cluster they form.",
   "statusSubresource": true,
   "printerColumns": [

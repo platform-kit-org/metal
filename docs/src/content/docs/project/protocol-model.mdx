@@ -66,7 +66,7 @@ A `// go:` line above each pass of the model keeps a hash of the function whose 
 `TestProtocolModel` checks the Host phase from the true world. The Host controller does not see the true world.
 It reads its caches, and each kind has its own cache.
 A cache is late, but it never shows an older version again. Two caches can be late by different amounts.
-The TLA+ specification `metal/spec/claimhost/ClaimHost.tla` models exactly this.
+The TLA+ specification `spec/claimhost/ClaimHost.tla` models exactly this.
 
 <Figure title="The API server writes each change of a kind into the queue of that kind. An informer delivers the queue to the cache in order, late. The claim controller and the Host controller read the same two caches. An Update fails on a conflict; a status apply from a late read lands." caption="Per kind: one queue, one cache. The Host cache can be behind the claim cache." width={720} height={210} wide>
   <Box x={10} y={80} w={130} h={50} label="API server" sub="claims, Host" variant="accent" />
@@ -106,10 +106,9 @@ A cache cannot be behind the last pass on the path. All controllers read the sam
 
 ## Run it
 
-[](/repo/metal/spec/README.md) says how to run the specification and how to keep it in step with the code. To check the model test to a greater depth:
+[](/repo/spec/README.md) says how to run the specification and how to keep it in step with the code. To check the model test to a greater depth:
 
 ```sh
-cd metal
 PK_MODEL_DEPTH=16 go test -count=1 -run TestProtocolModel -v ./internal/controller
 ```
 

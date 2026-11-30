@@ -12,7 +12,7 @@
     "metal"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/metal.platform-kit.org_managementendpoints.yaml",
+  "source": "config/crd/metal.platform-kit.org_managementendpoints.yaml",
   "description": "ManagementEndpoint is one BMC — iDRAC, iLO, XCC, iBMC or any other Redfish controller — that the operator talks to. The operator creates it from an Asset; you read it to see whether the BMC answers and what it reports (kubectl get mep).\n\nIts status holds what the BMC reports: vendor, model, serial numbers, the machines behind it, virtual media slots and firmware. The Verified condition compares that with the Asset. Phase Mismatch means the BMC at this address is not the machine that the Asset describes. The operator then does nothing to it. Phase Unreachable means that nothing answered at the address.",
   "statusSubresource": true,
   "printerColumns": [

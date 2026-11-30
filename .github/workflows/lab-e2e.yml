@@ -164,7 +164,7 @@ jobs:
         run: |
           mise run lab:day2
           mise run lab:status
-          metal/bin/pk-metal --kubeconfig .lab/kubeconfig rollout list
+          bin/pk-metal --kubeconfig .lab/kubeconfig rollout list
 
       # About three minutes: the window it creates opens two minutes later.
       - name: Check the day-2 views (status tables, metrics, maintenance window)

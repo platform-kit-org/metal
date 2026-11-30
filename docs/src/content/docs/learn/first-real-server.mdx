@@ -106,10 +106,10 @@ This stage is a short form of [](howto:install-operator). That page explains eac
 5. Copy the sample overlay.
 
    ```sh
-   mkdir -p overlays && cp -r metal/config/samples/site-overlay overlays/site
+   mkdir -p overlays && cp -r config/samples/site-overlay overlays/site
    ```
 
-6. In `overlays/site/kustomization.yaml`, replace `../../` with `../../metal/config/` in the three paths: the base and the two components. Set `images` to `newName: pk-metal` and `newTag` to your tag.
+6. In `overlays/site/kustomization.yaml`, replace `../../` with `../../config/` in the three paths: the base and the two components. Set `images` to `newName: pk-metal` and `newTag` to your tag.
 
 7. In `overlays/site/manager_args.yaml`, set `--media-url=https://<workstation address>:30443`.
 

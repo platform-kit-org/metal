@@ -3,7 +3,7 @@
 // notes) to Markdown files, so that Vale can check it with the STE style
 // (mise run docs:lint:generated). Each text is under a heading that names its
 // source, so a finding says where to fix it: the Go comment or the help text
-// that metal/hack/docgen read.
+// that hack/docgen read.
 // Usage: node scripts/generated-text.mjs <out-dir>
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';

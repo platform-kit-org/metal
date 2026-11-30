@@ -1,6 +1,6 @@
 {
   "kind": "HostOperation",
-  "source": "metal/api/v1alpha1/hostoperation_types.go",
+  "source": "api/v1alpha1/hostoperation_types.go",
   "actions": [
     {
       "key": "powerCycle",

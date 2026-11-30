@@ -1,6 +1,6 @@
 // Checks the actions page (src/content/docs/reference/actions.mdx) against the
 // actions that the API defines (src/data/generated/actions.json, written by
-// metal/hack/docgen from the HostOperation types). The page is written by hand,
+// hack/docgen from the HostOperation types). The page is written by hand,
 // in STE; this check makes sure that it cannot miss an action or a field.
 //
 // Fails when

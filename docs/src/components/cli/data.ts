@@ -1,6 +1,6 @@
 // The pk-metal command data for the CLI reference components.
-// Source: src/data/generated/cli/*.json, which metal/hack/docgen writes from the
-// command tree that `pk-metal __docs` prints (metal/cmd/pk-metal/cli.go).
+// Source: src/data/generated/cli/*.json, which hack/docgen writes from the
+// command tree that `pk-metal __docs` prints (cmd/pk-metal/cli.go).
 import { readFileSync } from 'node:fs';
 import { root } from '../../../scripts/root.mjs';
 

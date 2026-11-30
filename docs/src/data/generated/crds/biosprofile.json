@@ -10,7 +10,7 @@
     "metal"
   ],
   "scope": "Cluster",
-  "source": "metal/config/crd/metal.platform-kit.org_biosprofiles.yaml",
+  "source": "config/crd/metal.platform-kit.org_biosprofiles.yaml",
   "description": "BiosProfile is a set of BIOS settings for a group of machines. You keep it in git, and it applies to the Hosts that match its selector. Several profiles can match one machine. The operator merges them by layer into the BiosSettings of the machine, which records the profile of each value.\n\nNothing reconciles a BiosProfile directly. It states intent; the settings it produces are what a machine is held against.",
   "statusSubresource": false,
   "printerColumns": [

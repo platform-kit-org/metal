@@ -1,5 +1,5 @@
 // Reads a kind's fields from the generated CRD data (src/data/generated/crds, written
-// by metal/hack/docgen from metal/config/crd) and shapes them into table rows.
+// by hack/docgen from config/crd) and shapes them into table rows.
 // docgen has already flattened the schema and rewritten the text that the site must
 // not show as is (the upstream text of object reference fields).
 import { readFileSync, readdirSync } from 'node:fs';

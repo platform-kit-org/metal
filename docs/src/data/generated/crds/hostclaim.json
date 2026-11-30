@@ -10,7 +10,7 @@
     "metal"
   ],
   "scope": "Namespaced",
-  "source": "metal/config/crd/metal.platform-kit.org_hostclaims.yaml",
+  "source": "config/crd/metal.platform-kit.org_hostclaims.yaml",
   "description": "HostClaim takes one machine for your use. What it does to the machine:\n\n- Creating it with spec.os proposes installing that TalosNode. Once the install is approved, the disk picked by the TalosNode's installDiskSelector is erased and overwritten.\n- Deleting it releases the machine. If the operator installed the machine, it is shut down: a graceful shutdown first, then forced off after 5 minutes (the manager's --release-shutdown-timeout). If the machine runs a node, the shutdown waits for approval unless spec.provisioning.approval is Automatic. A machine the claim never installed is left running.\n- Without spec.os the claim only reserves the machine; nothing is done to it.\n\nEach proposed step is a HostOperation; with approval Required (the default) it waits until you run pk-metal approve <namespace>/<operation>. To stop all proposals for a claim, set the metal.platform-kit.org/hold annotation on it. After a finished install, status.handOff records which machine runs which node; the operator does not install it again.\n\nA claim binds exactly one Host, and only one claim can hold a Host. Keep claims in git, so that taking a machine is a reviewed change.",
   "statusSubresource": true,
   "printerColumns": [

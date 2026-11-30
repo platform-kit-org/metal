@@ -12,7 +12,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/GSI-HPC/go-clikit/termtext"
+	"github.com/spf13/cobra"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -29,109 +31,110 @@ import (
 	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
 )
 
-func init() {
-	verbHelp["restore"] = `
-restore looks at a cluster's etcd on every control plane and says what is
+// labelRestoreCluster marks the operations restore proposes for a cluster.
+const labelRestoreCluster = "os.platform-kit.org/etcd-restore"
+
+func restoreCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:         "restore",
+		Short:       "plan the restore of a cluster's etcd; upload a snapshot for it",
+		GroupID:     groupChanges,
+		Annotations: needsCluster(),
+		Long: `restore looks at a cluster's etcd on every control plane and says what is
 wrong and what would fix it. It changes nothing on a machine itself: with
 --propose it creates the operations of the plan, and each waits for a
 person's approval like any other (selfApproval decides if that can be you).
 
-subcommands:
-  plan <cluster> [--snapshot name] [--node name] [--propose]
-      One member lost (its etcd does not run or reports errors while the
-      others keep their majority): remove that member, wipe the node's etcd
-      data (EPHEMERAL) and let it join again.
-      Majority or everything lost (no control plane lists etcd members):
-      wipe the etcd data of the members that still run a stuck etcd, then
-      restore one control plane from a snapshot (etcdRecover); the others
-      join it. The newest verified snapshot is used unless --snapshot names
-      one.
-  upload <operation> --identity <file> [--in <file.age>]
-      For an approved etcdRecover operation: decrypt the snapshot on this
-      machine with your age identity, check it against the snapshot record,
-      and stream it to the node over the Talos API with your talosconfig.
-      The operator then starts etcd from it.
-
 The talosconfig is read from the cluster's published Secret
 (<cluster>-talosconfig in pk-metal) unless --talosconfig names a file.
 
-examples:
-  pk-metal restore plan lab
+https://metal.platform-kit.org/operate/day-2/restore-etcd/ walks through each case.`,
+		Example: `  pk-metal restore plan lab
   pk-metal restore plan lab --snapshot lab-daily-20261124-060000 --propose
   pk-metal approve pk-metal/lab-etcd-recover-node-1          (a person; see selfApproval)
-  pk-metal restore upload pk-metal/lab-etcd-recover-node-1 --identity ~/.config/age/keys.txt
-
-https://metal.platform-kit.org/operate/day-2/restore-etcd/ walks through each case.`
-}
-
-// labelRestoreCluster marks the operations restore proposes for a cluster.
-const labelRestoreCluster = "os.platform-kit.org/etcd-restore"
-
-func restoreCmd(args []string) {
-	sub, rest := subcommand("restore", args)
-	fs := newFlags("restore " + sub)
-	addGlobalFlags(fs)
-	talosconfigFile := fs.String("talosconfig", "", "talosconfig file (default: the cluster's published Secret)")
-	ctx, stop := signalContext()
-	defer stop()
-	switch sub {
-	case "plan":
-		snapshot := fs.String("snapshot", "", "EtcdSnapshot to restore (default: the cluster's newest verified one)")
-		node := fs.String("node", "", "control plane to restore on (default: the first by name that answers)")
-		propose := fs.Bool("propose", false, "create the plan's operations (each waits for approval)")
-		parseFlags(fs, rest)
-		if fs.NArg() != 1 {
-			badUsage(fs, "give exactly one TalosCluster")
-		}
-		cl := mustClient()
-		tc, err := talosconfigFor(ctx, cl, fs.Arg(0), *talosconfigFile)
-		if err != nil {
-			die(err)
-		}
-		user := ""
-		if *propose {
-			if user, err = whoAmI(ctx, cl); err != nil {
-				die(err)
-			}
-		}
-		p, err := planRestore(ctx, cl, machineapi.Dial, tc, restoreInput{
-			Cluster: fs.Arg(0), Snapshot: *snapshot, Node: *node, User: user, Now: time.Now()})
-		if err != nil {
-			die(err)
-		}
-		fmt.Print(p.render())
-		if *propose {
-			if err := p.propose(ctx, cl, os.Stdout); err != nil {
-				die(err)
-			}
-		} else if len(p.Ops) > 0 {
-			fmt.Printf("\nnothing was created; to propose these operations: pk-metal restore plan %s --propose%s\n",
-				fs.Arg(0), p.flags())
-		}
-	case "upload":
-		ns := fs.String("n", operatorNamespace, "namespace of the operation")
-		identity := fs.String("identity", "", "age identity file (required)")
-		inFile := fs.String("in", "", "the encrypted snapshot as a file (needed for a pvc sink)")
-		parseFlags(fs, rest)
-		if fs.NArg() != 1 || *identity == "" {
-			badUsage(fs, "give one operation and --identity")
-		}
-		namespace, name, err := splitRef(fs.Arg(0), *ns, flagGiven(fs, "n"))
-		if err != nil {
-			badUsage(fs, err.Error())
-		}
-		cl := mustClient()
-		user, err := whoAmI(ctx, cl)
-		if err != nil {
-			die(err)
-		}
-		if err := uploadSnapshot(ctx, cl, machineapi.Dial, uploadInput{
-			Namespace: namespace, Name: name, User: user, Identity: *identity, FromFile: *inFile,
-			TalosconfigFile: *talosconfigFile,
-		}, os.Stdout); err != nil {
-			die(err)
-		}
+  pk-metal restore upload pk-metal/lab-etcd-recover-node-1 --identity ~/.config/age/keys.txt`,
 	}
+	talosconfigFile := cmd.PersistentFlags().String("talosconfig", "", "talosconfig file (default: the cluster's published Secret)")
+
+	plan := &cobra.Command{Use: "plan <cluster> [--snapshot name] [--node name] [--propose]",
+		Short: "say what is wrong with a cluster's etcd and what would fix it",
+		Long: `--propose creates the operations of the plan.
+
+One member lost (its etcd does not run or reports errors while the
+others keep their majority): remove that member, wipe the node's etcd
+data (EPHEMERAL) and let it join again.
+Majority or everything lost (no control plane lists etcd members):
+wipe the etcd data of the members that still run a stuck etcd, then
+restore one control plane from a snapshot (etcdRecover); the others
+join it. The newest verified snapshot is used unless --snapshot names
+one.`}
+	snapshot := plan.Flags().String("snapshot", "", "EtcdSnapshot to restore (default: the cluster's newest verified one)")
+	node := plan.Flags().String("node", "", "control plane to restore on (default: the first by name that answers)")
+	propose := plan.Flags().Bool("propose", false, "create the plan's operations (each waits for approval)")
+	plan.RunE = func(_ *cobra.Command, pos []string) error {
+		if len(pos) != 1 {
+			return cobratree.Usagef("give exactly one TalosCluster")
+		}
+		cluster := pos[0]
+		return onCluster(func(ctx context.Context, cl client.Client) error {
+			tc, err := talosconfigFor(ctx, cl, cluster, *talosconfigFile)
+			if err != nil {
+				return err
+			}
+			user := ""
+			if *propose {
+				if user, err = whoAmI(ctx, cl); err != nil {
+					return err
+				}
+			}
+			p, err := planRestore(ctx, cl, machineapi.Dial, tc, restoreInput{
+				Cluster: cluster, Snapshot: *snapshot, Node: *node, User: user, Now: time.Now()})
+			if err != nil {
+				return err
+			}
+			fmt.Print(p.render())
+			if *propose {
+				return p.propose(ctx, cl, os.Stdout)
+			}
+			if len(p.Ops) > 0 {
+				fmt.Printf("\nnothing was created; to propose these operations: pk-metal restore plan %s --propose%s\n",
+					cluster, p.flags())
+			}
+			return nil
+		})
+	}
+
+	upload := &cobra.Command{Use: "upload <operation> --identity <file> [--in <file.age>]",
+		Short: "stream the snapshot of an approved etcdRecover to its node",
+		Long: `For an approved etcdRecover operation: decrypt the snapshot on this
+machine with your age identity, check it against the snapshot record,
+and stream it to the node over the Talos API with your talosconfig.
+The operator then starts etcd from it.`}
+	ns := upload.Flags().StringP("namespace", "n", operatorNamespace, "namespace of the operation")
+	identity := upload.Flags().String("identity", "", "age identity file (required)")
+	inFile := upload.Flags().String("in", "", "the encrypted snapshot as a file (needed for a pvc sink)")
+	upload.RunE = func(cmd *cobra.Command, pos []string) error {
+		if len(pos) != 1 || *identity == "" {
+			return cobratree.Usagef("give one operation and --identity")
+		}
+		namespace, name, err := splitRef(pos[0], *ns, cmd.Flags().Changed("namespace"))
+		if err != nil {
+			return cobratree.Usage(err)
+		}
+		return onCluster(func(ctx context.Context, cl client.Client) error {
+			user, err := whoAmI(ctx, cl)
+			if err != nil {
+				return err
+			}
+			return uploadSnapshot(ctx, cl, machineapi.Dial, uploadInput{
+				Namespace: namespace, Name: name, User: user, Identity: *identity, FromFile: *inFile,
+				TalosconfigFile: *talosconfigFile,
+			}, os.Stdout)
+		})
+	}
+
+	cmd.AddCommand(plan, upload)
+	return cmd
 }
 
 // talosconfigFor reads a file, or the talosconfig the operator published

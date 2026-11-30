@@ -9,14 +9,19 @@ import (
 	"time"
 
 	"github.com/GSI-HPC/go-clikit/termtext"
+	"github.com/spf13/cobra"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
 )
 
-func init() {
-	verbHelp["retry"] = `
-A failed operation stays in the cluster, so that you can read why it failed
+func retryCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:         "retry [-n namespace] <operation> | <namespace>/<operation>",
+		Short:       "make the operator propose a failed or aborted operation again",
+		GroupID:     groupChanges,
+		Annotations: needsCluster(),
+		Long: `A failed operation stays in the cluster, so that you can read why it failed
 (pk-metal status shows the reason). The operator does not try again while it
 is there. retry deletes it; the operator then proposes the same plan again,
 and the new operation waits for approval like the first one. A BIOS,
@@ -30,32 +35,20 @@ deletes it and names the command that makes it again.
 
 To stop an install or a release from coming back instead, hold the claim:
   pk-metal hold default/<claim>
-For a BIOS or firmware proposal, put the Host in maintenance.`
-	verbHelp["hold"] = `
-A hold tells the operator to propose no install, reinstall, release or node
-removal for the claim. It withdraws the install and release proposals of the
-claim that wait for approval. A node removal that waits for approval stays
-until you approve it, and an approved operation keeps running. A hold changes
-nothing on the machine, and it does not stop BIOS or firmware proposals: put
-the Host in maintenance for those. The reason is stored on the claim, so that
-others can see why.
-
-Claims usually live in namespace default, so that is the default here.
-
-examples:
-  pk-metal hold --reason "disk swap, ticket 123" default/node-1
-  pk-metal unhold default/node-1`
-}
-
-func retryCmd(args []string) {
-	fs := newFlags("retry")
-	ns := fs.String("n", operatorNamespace, "namespace of the operation")
-	addGlobalFlags(fs)
-	parseFlags(fs, args)
-	namespace, name := oneRef(fs, *ns, "operation")
-	onCluster(func(ctx context.Context, cl client.Client) error {
-		return retry(ctx, cl, namespace, name, os.Stdout)
-	})
+For a BIOS or firmware proposal, put the Host in maintenance.`,
+	}
+	fs := cmd.Flags()
+	ns := fs.StringP("namespace", "n", operatorNamespace, "namespace of the operation")
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		namespace, name, err := oneRef(cmd, args, *ns, "operation")
+		if err != nil {
+			return err
+		}
+		return onCluster(func(ctx context.Context, cl client.Client) error {
+			return retry(ctx, cl, namespace, name, os.Stdout)
+		})
+	}
+	return cmd
 }
 
 // retry deletes a failed operation, or marks a failed convergence proposal
@@ -167,27 +160,58 @@ func failedStep(op *metalv1alpha1.HostOperation) string {
 	return ""
 }
 
-func holdCmd(args []string) {
-	fs := newFlags("hold")
-	ns := fs.String("n", claimNamespace, "namespace of the claim")
+func holdCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:         "hold [-n namespace] [--reason text] <claim> | <namespace>/<claim>",
+		Short:       "stop new operations for a claim; nothing on the machine changes",
+		GroupID:     groupChanges,
+		Annotations: needsCluster(),
+		Long: `A hold tells the operator to propose no install, reinstall, release or node
+removal for the claim. It withdraws the install and release proposals of the
+claim that wait for approval. A node removal that waits for approval stays
+until you approve it, and an approved operation keeps running. A hold changes
+nothing on the machine, and it does not stop BIOS or firmware proposals: put
+the Host in maintenance for those. The reason is stored on the claim, so that
+others can see why.
+
+Claims usually live in namespace default, so that is the default here.`,
+		Example: `  pk-metal hold --reason "disk swap, ticket 123" default/node-1
+  pk-metal unhold default/node-1`,
+	}
+	fs := cmd.Flags()
+	ns := fs.StringP("namespace", "n", claimNamespace, "namespace of the claim")
 	reason := fs.String("reason", "", "why, for the people who see the hold (stored on the claim)")
-	addGlobalFlags(fs)
-	parseFlags(fs, args)
-	namespace, name := oneRef(fs, *ns, "claim")
-	onCluster(func(ctx context.Context, cl client.Client) error {
-		return hold(ctx, cl, namespace, name, *reason, true, os.Stdout)
-	})
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		namespace, name, err := oneRef(cmd, args, *ns, "claim")
+		if err != nil {
+			return err
+		}
+		return onCluster(func(ctx context.Context, cl client.Client) error {
+			return hold(ctx, cl, namespace, name, *reason, true, os.Stdout)
+		})
+	}
+	return cmd
 }
 
-func unholdCmd(args []string) {
-	fs := newFlags("unhold")
-	ns := fs.String("n", claimNamespace, "namespace of the claim")
-	addGlobalFlags(fs)
-	parseFlags(fs, args)
-	namespace, name := oneRef(fs, *ns, "claim")
-	onCluster(func(ctx context.Context, cl client.Client) error {
-		return hold(ctx, cl, namespace, name, "", false, os.Stdout)
-	})
+func unholdCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:         "unhold [-n namespace] <claim> | <namespace>/<claim>",
+		Short:       "remove a hold, so that the operator proposes operations again",
+		GroupID:     groupChanges,
+		Annotations: needsCluster(),
+	}
+	fs := cmd.Flags()
+	ns := fs.StringP("namespace", "n", claimNamespace, "namespace of the claim")
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		namespace, name, err := oneRef(cmd, args, *ns, "claim")
+		if err != nil {
+			return err
+		}
+		return onCluster(func(ctx context.Context, cl client.Client) error {
+			return hold(ctx, cl, namespace, name, "", false, os.Stdout)
+		})
+	}
+	return cmd
 }
 
 // hold sets (on) or removes the hold annotation on a claim.

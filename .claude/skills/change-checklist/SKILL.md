@@ -24,7 +24,7 @@ Paths are from the repository root; the Go module is `metal/`.
 | A function that a model names (a `\* go:` line in `metal/spec/*/*.tla`, a `// go:` line in `internal/controller/protocol_model_test.go`) | The operator or the pass below the line, if the code does something new. `project/protocol-model.mdx` if the steps change. | `TestSpecSync`; its message says what to do |
 | A decision that a later pass cannot undo | Read its inputs through the API reader, mark the function `//pk:uncached`, add it to `mustBeUncached`, write a stale-cache test. A sentence on the controller page. See the skill `stale-cache-fix`. | `mise run lint:reads` |
 | A new action of a HostOperation | See the table "Add an action" of `project/develop.mdx`. | Partly unit tests |
-| A controller | Its page under `reference/controllers/`: watches, loop, writes, failure modes, tests. | `docs:check` for the links only |
+| A controller | Its page under `reference/controllers/`: watches, loop, writes, tests. Its reasons in the runbook index (`operate/runbooks/index.mdx`). | `docs:check` for the links only |
 
 ## Before you commit
 

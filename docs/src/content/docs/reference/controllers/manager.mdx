@@ -147,7 +147,7 @@ All series have the prefix `pk_metal_`. Most come from the cache at scrape time.
 | `credentials_issued_timestamp_seconds` | cluster, kind | When a published credential became valid. The alert divides by the lifetime, so it works for each TTL. |
 | `etcd_backup_last_success_timestamp_seconds` | cluster | Time of the newest verified snapshot. |
 | `etcd_backup_interval_seconds` | cluster | The shortest interval of the backup policies of the cluster. |
-| `rollout_condition` | rollout, cluster, reason | 1 for each rollout that did not succeed, with the reason where it stands. |
+| `rollout_condition` | rollout, cluster, reason | 1 for each rollout that did not succeed, with the reason where it stands. A later rollout of the cluster can replace a `PlanChanged` rollout. Then it has no series. |
 | `rollout_nodes_done`, `rollout_nodes_total` | rollout, cluster | Progress of a rollout. |
 | `admission_gate_degraded` | policy | 1 while an admission policy of the approval gate is missing or does not deny, or nothing binds it. |
 

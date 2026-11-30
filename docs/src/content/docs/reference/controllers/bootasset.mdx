@@ -101,14 +101,6 @@ See [](ctrl:manager) for the flags.
 
 The [BootAsset page](kind:BootAsset#reasons-of-ready) lists the reasons of `Ready`.
 
-## Failure modes
-
-| You see | Cause | Do this |
-| --- | --- | --- |
-| `Ready=False`, `BuilderUnavailable` | No media store, no store claim, or no imager digest for the version. | Set the flags on the [](ctrl:manager). |
-| `Ready=False`, `BuildFailed` | The imager Job failed twice, or the download of a `factory` image failed. | Read the Job log, then delete the Job. For a download, read the message: the manager tries again after 1 minute. |
-| `Ready=False`, `SchematicUnavailable` | The image factory does not answer. | See [](howto:air-gapped-site). |
-
 ## Permissions
 
 <RbacRows sources={['bootasset_controller.go']} />

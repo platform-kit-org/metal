@@ -279,7 +279,7 @@ func (m *Mover) Run(ctx context.Context) (*Report, error) {
 // watch waits until the target manager runs, then watches it settle.
 func (m *Mover) watch(ctx context.Context, rep *Report) error {
 	if err := m.WaitRunning(ctx); err != nil {
-		return err
+		return m.notRunning(err)
 	}
 	return m.Settle(ctx, rep)
 }
@@ -305,6 +305,15 @@ func (m *Mover) Moved(ctx context.Context) (*Report, error) {
 		}
 	}
 	return rep, nil
+}
+
+// notRunning says how to go on when the target manager is scaled up but does
+// not run: once its pod starts, a manager next to the source acts on the same
+// machines.
+func (m *Mover) notRunning(err error) error {
+	return fmt.Errorf("%w\nThe manager on %s is scaled up but does not run. Fix the cause and run the move again, "+
+		"or stop it with kubectl -n %s scale deployment %s --replicas=0 (on %s) and give the source its manager back: %s",
+		err, m.Target.Name, m.Options.Namespace, m.Options.Deployment, m.Target.Name, m.resumeSourceCommand())
 }
 
 // stopped says how to go on after a move broke off before the target

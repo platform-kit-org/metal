@@ -36,7 +36,7 @@ const defaults = [
   'start/how-to-read/',
   'learn/lab-first-cluster/',
   'concepts/approval/',
-  'operate/day-2/upgrade-talos/',
+  'operate/day-2/roll-out-a-change/',
   'operate/runbooks/host-mismatch/',
   'reference/kinds/host/',
   'reference/kinds/hostoperation/',

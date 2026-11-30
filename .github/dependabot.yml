@@ -10,7 +10,7 @@ updates:
   # Talos machinery follows the Talos release: a minor update of these is a
   # change of the supported versions, made by hand.
   - package-ecosystem: gomod
-    directory: /metal
+    directory: /
     schedule:
       interval: weekly
     groups:

@@ -74,7 +74,7 @@ require (
 	github.com/minio/minio-go/v7 v7.2.1
 	github.com/opencontainers/go-digest v1.0.0
 	github.com/platform-kit-org/kit v0.0.0-20261130155843-df437a9ee553
-	github.com/platform-kit-org/lab v0.0.0-20261130160652-8e65c51f9167
+	github.com/platform-kit-org/lab v0.0.0-20261130190930-52956633ab87
 	github.com/prometheus/client_golang v1.23.2
 	github.com/siderolabs/crypto v0.6.5
 	github.com/siderolabs/image-factory v1.4.0

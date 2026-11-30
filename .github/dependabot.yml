@@ -1,8 +1,7 @@
 version: 2
 updates:
   # The workflows, and the composite actions that they call. The action and
-  # the workflow of kit change with mise run kit:update, the workflow of lab
-  # with mise run lab:update.
+  # the workflow of kit change with mise run kit:update.
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule:
@@ -14,7 +13,7 @@ updates:
   # Talos machinery follows the Talos release: a minor update of these is a
   # change of the supported versions, made by hand.
   # The modules of platform-kit change by hand: kit with mise run kit:update,
-  # lab with mise run lab:update, together with the workflow that calls it.
+  # lab with mise run lab:update.
   - package-ecosystem: gomod
     directory: /
     schedule:

@@ -1,0 +1,10 @@
+# Generated from lab.yaml. Do not edit: change the spec and run mise run lab:up.
+#
+# The lab file for pk-lab: the machines that the lab tool builds for this
+# spec, and the kind cluster that runs the operator.
+machines:
+  - { name: node-1, role: controlplane, personality: generic, memoryMiB: 4096, cpus: 2 }
+arch: amd64
+accel: kvm
+kindCluster:
+  config: "kind.yaml"

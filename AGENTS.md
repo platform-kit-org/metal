@@ -37,9 +37,9 @@ the check to make a change pass.
 | A name stamp (mutating policy) and the validating policy of the same field agree. | The API server writes a value that the next check refuses. | envtest `TestNameStampMatchesTheValidatingPolicies`. |
 | A runbook step uses only what `pk-metal-oncall` may do. | 403 in the first step of an incident. | envtest `TestOnCallRole` lists the steps. Add a case when a runbook gets a new `kubectl` verb or resource. |
 | BMC behavior lives in the simulator (`sim`) and in the conformance checks (`bmctest`) of [platform-kit-org/lab](https://github.com/platform-kit-org/lab), for each fixture. Take a change of them with `mise run lab:update <commit>`. | The client works on the simulator only. | `bmctest.Run`. Model a vendor quirk only from a record of real hardware. |
-| `go.mod` and the workflow `lab-e2e.yml` name the same commit of lab. Change it with `mise run lab:update <commit>`. | The workflow runs a lab that the tests here did not read. | `TestLabCommit` (`test/lab`). |
-| The manifests and the ledger that the lab writes for the operator have only fields of the API types. | The API server refuses the files of the lab, and a lab run fails after minutes. | `TestTheOperatorReadsTheFilesOfTheLab` (`test/lab`). |
-| The lab uses these paths of this tree at a commit: `config/lab`, `config/name-stamp`, `config/etcd-backup`, `hack/image.sh`, `cmd/pk-metal`. A change of one of them comes with a change of the lab. | The lab cannot start the operator of the new commit. | The workflow `lab-e2e`. |
+| The manifests and the ledger that the render of the lab (`internal/lab`) writes have only fields of the API types. | The API server refuses the files of the lab, and a lab run fails after minutes. | `TestTheOperatorReadsTheFilesOfTheLab` (`go test ./internal/lab`). |
+| The lab script (`lab/lab.sh`) uses the lab tool only through `bin/pk-lab` and the inventory that it writes. `pk-lab` comes from the commit of lab in `go.mod`. Take a newer one with `mise run lab:update <commit>`. | A script that names a file of the lab repository works on one workstation only. | The workflow `lab-e2e`. |
+| A change of `lab/lab.yaml` or of the render code comes with new golden files: `go test ./internal/lab -update`. Read the diff. | The lab applies manifests that nobody read. | `TestGolden` (`go test ./internal/lab`). |
 
 ## Keep the repository consistent
 

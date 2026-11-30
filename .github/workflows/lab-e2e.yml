@@ -1,22 +1,62 @@
-# The virtual lab, end to end, on a hosted runner, with the operator of this
-# commit: a kind cluster with the operator in it, three simulated BMCs each
-# driving a QEMU machine, and the whole provisioning path from an Asset to a
-# Ready Kubernetes node.
+# The virtual lab, end to end, on a hosted runner: a kind cluster with the
+# operator in it, three simulated BMCs each driving a QEMU machine, and the
+# whole provisioning path from an Asset to a Ready Kubernetes node. Nothing is
+# mocked between the operator and the machines except the hardware itself.
 #
-# The lab is in platform-kit-org/lab. This workflow calls the lab-e2e
-# workflow of lab at one commit, and gives it the commit of this run. The lab
-# gets that commit of metal, builds the operator image and pk-metal from it,
-# and applies its manifests (config/lab). The page
-# https://lab.platform-kit.org/reference/lab-e2e/ has the jobs and the rounds.
+# The run stands in for the one human step by approving what the operator
+# proposes (lab/lab.sh wait), through the same `pk-metal approve` a person uses,
+# so the approval gate is exercised and not bypassed. After the install it
+# releases one claim and waits until that machine is back, so the release path
+# (a gated shutdown of a running node) runs against a real machine too. The
+# fleet mixes BMC dialects: node-3 is a simulated Supermicro X12.
 #
-# The commit of lab is in three places: the `uses` line and lab-ref below,
-# and go.mod. `mise run lab:update <commit>` changes them together, and
-# TestLabCommit holds them equal.
+# The pivot round runs on request only (workflow_dispatch with pivot set), in
+# its own job: the operator installs a one-machine Talos cluster from kind,
+# moves onto it with pk-metal pivot, kind is deleted, and from its new place
+# the operator installs a second one-machine cluster.
 #
-# A push to a claude/** branch runs the default round. A run started by hand
-# can add a round with an input. Every night the schedule runs all rounds on
-# the default branch. The workflow of lab reads the event of this run, so the
-# nightly run needs no input here.
+# The etcd disaster-recovery round runs on request only (workflow_dispatch
+# with backup_restore set), in its own job: the operator installs a
+# one-machine Talos cluster from kind and backs its etcd up to the backup
+# volume; the run wipes etcd on the control plane and restores it through
+# pk-metal restore, an approval by a second identity, and the upload
+# (docs site: operate/day-2/restore-etcd).
+#
+# The scale round also runs on request only (workflow_dispatch with scale
+# set), in its own job on five machines: control planes leave and join one at
+# a time, a worker is removed, a control plane moves to another machine, and
+# every removed machine must come back reset. It checks etcd on every turn:
+# never two learners at once, never fewer voters than the step allows.
+#
+# A run started by hand can give node-2 a Huawei iBMC, which holds one
+# virtual medium only. Its machine then boots an installer the operator builds
+# for it, with its machine config inside (the imager runs as a Job in kind).
+# That run pulls the imager image (about 270 MB) and builds an ISO of about
+# 370 MB on top of the default run, so it is not the default.
+#
+# The day-2 rounds run on request only, each behind its own input, all
+# default false (the docs site lists them under reference/lab/tasks):
+#
+# - day2, in this lab job before the release, while every machine still runs
+#   its node (lab/lab.sh day2): a worker and then a control plane are
+#   rebooted the way a person would (pk-metal reboot proposes, a second user
+#   approves; the run checks each node booted again and is Ready and
+#   schedulable), then a node label reaches every machine through an approved
+#   Config rollout, and no machine may reboot for it.
+# - observe, in this lab job too: the status tables, the operator's metrics
+#   and a maintenance window that holds an approved operation until it opens.
+# - upgrade, in its own job: a lab brought up one Talos release behind is
+#   upgraded through an approved rollout.
+# - backup_restore and scale, in their own jobs, above.
+#
+# Every night the schedule runs all of them: the default job with day2 and
+# observe, and the pivot, backup-restore, scale and upgrade jobs. The huawei
+# input changes the fleet, not a round, so the nightly run leaves it off.
+# GitHub starts a scheduled run on the default branch only.
+#
+# The operator is the one of this commit. The machines, the network and the
+# kind cluster come from the lab tool pk-lab, at the commit of
+# platform-kit-org/lab in go.mod (mise run build:pk-lab).
 name: lab-e2e
 
 on:
@@ -59,18 +99,240 @@ on:
 permissions:
   contents: read
 
-# No concurrency group here: the workflow of lab has one for the ref of this
-# run, and a second group of the same name here would cancel the run.
+env:
+  # A hosted runner promises 14 GB of free disk. The lab's sparse disks, the
+  # installer image and the container images stay well below that.
+  PK_LAB_MIN_FREE_GIB: "10"
+  # KVM or nothing: a runner without it fails doctor, instead of a round
+  # under tcg that runs out of time.
+  PK_LAB_ACCEL: kvm
+  PK_LAB_WAIT_TIMEOUT: "2400"
+
+concurrency:
+  group: lab-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lab:
-    uses: platform-kit-org/lab/.github/workflows/lab-e2e.yml@8e65c51f916730ad8cf5682d0ba627437e50f6fd
-    with:
-      lab-ref: 8e65c51f916730ad8cf5682d0ba627437e50f6fd
-      metal-ref: ${{ github.sha }}
-      pivot: ${{ inputs.pivot == true }}
-      huawei: ${{ inputs.huawei == true }}
-      day2: ${{ inputs.day2 == true }}
-      upgrade: ${{ inputs.upgrade == true }}
-      backup_restore: ${{ inputs.backup_restore == true }}
-      scale: ${{ inputs.scale == true }}
-      observe: ${{ inputs.observe == true }}
+    name: provision the virtual lab
+    runs-on: ubuntu-latest
+    # Doctor and up take about four minutes with the Go caches restored, and
+    # up to five without them. The wait is capped at forty, and a failed run
+    # still needs time to collect its evidence. The day-2 round adds two
+    # reboots of at most twenty minutes each and a config rollout without
+    # reboots; observe adds about three minutes.
+    # The nightly run has both.
+    timeout-minutes: ${{ (github.event_name == 'schedule' || (inputs.day2 && inputs.observe)) && 145 || inputs.day2 && 135 || inputs.observe && 85 || 75 }}
+    env:
+      # A graceful Talos shutdown takes well under a minute; the manager forces
+      # the machine off after five. Ten minutes covers both.
+      PK_LAB_RELEASE_TIMEOUT: "600"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/lab-runner
+
+      # The spec is changed in a copy: the default lab stays as committed.
+      - name: Give node-2 a one-slot Huawei iBMC
+        if: inputs.huawei
+        run: |
+          yq '.nodes."node-2" = {"personality": "huawei-2288h-v5"}' lab/lab.yaml >"$RUNNER_TEMP/lab.yaml"
+          yq '.nodes' "$RUNNER_TEMP/lab.yaml"
+          echo "PK_LAB_SPEC=$RUNNER_TEMP/lab.yaml" >>"$GITHUB_ENV"
+
+      - name: What the runner has
+        run: |
+          nproc
+          free --giga
+          df --human-readable / /mnt || true
+
+      - name: Check the prerequisites
+        run: mise run lab:doctor
+
+      - name: Bring the lab up
+        run: mise run lab:up
+
+      - name: Approve and wait for three provisioned hosts and three Ready nodes
+        run: mise run lab:wait
+
+      - name: The result
+        run: |
+          mise run lab:status
+          mise run lab:kubeconfig
+          kubectl --kubeconfig .lab/workload.kubeconfig get nodes --output wide
+
+      # Reboots through pk-metal reboot, then a change that needs no reboot
+      # through a Config rollout: the operator sees the drift in its dry run,
+      # proposes, and the run approves and resumes it as a person would.
+      - name: "Day 2: reboot a worker and a control plane, then a config change without a reboot"
+        if: github.event_name == 'schedule' || inputs.day2
+        run: |
+          mise run lab:day2
+          mise run lab:status
+          bin/pk-metal --kubeconfig .lab/kubeconfig rollout list
+
+      # About three minutes: the window it creates opens two minutes later.
+      - name: Check the day-2 views (status tables, metrics, maintenance window)
+        if: github.event_name == 'schedule' || inputs.observe
+        run: mise run lab:observe
+
+      # Deleting the claim of a running node proposes a shutdown that waits
+      # for a person. lab:release approves it, as lab:wait does, and checks the
+      # outcome: the claim is gone and the Host is Available again.
+      - name: Release one claim and get its machine back
+        run: |
+          mise run lab:release default/node-3
+          mise run lab:status
+
+      - if: failure() || cancelled()
+        uses: ./.github/actions/lab-diagnostics
+        with:
+          name: lab-diagnostics
+
+  pivot:
+    name: move the operator onto the cluster it built
+    if: github.event_name == 'schedule' || inputs.pivot
+    # A hosted runner has 16 GiB. Two machines of 4 GiB and the kind node fit;
+    # kind goes away after the move.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PK_LAB_NODES: "1cp+0w"
+      PK_LAB_WORKLOAD: "1cp+0w"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/lab-runner
+
+      - name: Check the prerequisites
+        run: mise run lab:doctor
+
+      - name: Bring the lab up
+        run: mise run lab:up
+
+      - name: Install the first cluster from kind
+        run: mise run lab:wait
+
+      # pk-metal pivot fails when the operator proposes anything after the
+      # move; the machine it installed must not be installed again.
+      - name: Move the operator onto it and install the second cluster from there
+        run: |
+          mise run lab:pivot
+          mise run lab:status
+          kubectl --kubeconfig .lab/second.kubeconfig get nodes --output wide
+
+      - if: failure() || cancelled()
+        uses: ./.github/actions/lab-diagnostics
+        with:
+          name: lab-pivot-diagnostics
+
+  backup-restore:
+    name: back up etcd, lose it, restore it
+    if: github.event_name == 'schedule' || inputs.backup_restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PK_LAB_NODES: "1cp+0w"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/lab-runner
+
+      - name: Check the prerequisites
+        run: mise run lab:doctor
+
+      - name: Bring the lab up
+        run: mise run lab:up
+
+      - name: Install the cluster
+        run: mise run lab:wait
+
+      # The round checks the outcome: the TalosCluster is Bootstrapped again,
+      # a ConfigMap written before the snapshot is back and one written after
+      # it is not.
+      - name: Back up, lose and restore etcd
+        run: |
+          mise run lab:backup-restore
+          mise run lab:status
+
+      - if: failure() || cancelled()
+        uses: ./.github/actions/lab-diagnostics
+        with:
+          name: lab-backup-restore-diagnostics
+
+  scale:
+    name: add, remove and replace nodes
+    if: github.event_name == 'schedule' || inputs.scale
+    runs-on: ubuntu-latest
+    # Install, then five rounds of joins and removals of about ten minutes
+    # each.
+    timeout-minutes: 150
+    env:
+      PK_LAB_NODES: "3cp+2w"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/lab-runner
+
+      # A hosted runner has 16 GiB, of which a little under 15 are available
+      # once the caches are restored. Three control planes at the default
+      # 4 GiB and two workers do not fit beside the kind node. 2.5 GiB is
+      # above Talos' minimum for a control plane and 1.5 GiB above a
+      # worker's; together with the 3 GiB lab:doctor keeps for the kind node
+      # and the fleet that is 13.5 GiB. With 2 GiB workers it was 14.5 GiB,
+      # which a runner did not always have. The spec is changed in a copy.
+      - name: Make five machines fit the runner
+        run: |
+          yq '.controlPlane.memoryMiB = 2560 | .worker.memoryMiB = 1536' lab/lab.yaml >"$RUNNER_TEMP/lab.yaml"
+          echo "PK_LAB_SPEC=$RUNNER_TEMP/lab.yaml" >>"$GITHUB_ENV"
+          free -m
+
+      - name: Check the prerequisites
+        run: mise run lab:doctor
+
+      - name: Bring the lab up
+        run: mise run lab:up
+
+      - name: Install three control planes and two workers
+        run: mise run lab:wait
+
+      - name: Scale down, up, remove a worker, replace a control plane, scale down
+        run: |
+          mise run lab:scale
+          mise run lab:status
+
+      - if: failure() || cancelled()
+        uses: ./.github/actions/lab-diagnostics
+        with:
+          name: lab-scale-diagnostics
+
+  upgrade:
+    name: "day 2: upgrade Talos through a rollout"
+    if: github.event_name == 'schedule' || inputs.upgrade
+    runs-on: ubuntu-latest
+    # Install, then a drain, an upgrade and a reboot per machine.
+    timeout-minutes: 120
+    env:
+      PK_LAB_ROLLOUT_TIMEOUT: "3000"
+      # The lab comes up one patch release behind the spec; lab:upgrade
+      # upgrades it to the spec's release.
+      PK_LAB_TALOS: "v1.14.5"
+      PK_LAB_NODES: "1cp+1w"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/lab-runner
+
+      - name: Check the prerequisites
+        run: mise run lab:doctor
+
+      - name: Bring the lab up on the older release
+        run: mise run lab:up
+
+      - name: Install it
+        run: mise run lab:wait
+
+      - name: Upgrade it through an approved rollout
+        run: |
+          mise run lab:upgrade
+          mise run lab:status
+
+      - if: failure() || cancelled()
+        uses: ./.github/actions/lab-diagnostics
+        with:
+          name: lab-upgrade-diagnostics

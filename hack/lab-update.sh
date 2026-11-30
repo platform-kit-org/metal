@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Takes another commit of platform-kit-org/lab: the Go module in go.mod, and
-# the lab-e2e workflow of lab that .github/workflows/lab-e2e.yml calls.
-# TestLabCommit (test/lab) holds the three places equal.
+# Takes another commit of platform-kit-org/lab: the Go module in go.mod. The
+# lab tool pk-lab, the simulator, the conformance checks and the machine
+# drivers come from this one line.
 #
 # Usage: mise run lab:update <commit>
 set -euo pipefail
@@ -15,4 +15,3 @@ cd "$(dirname "$0")/.."
 
 go get "github.com/platform-kit-org/lab@$ref"
 go mod tidy
-sed -i -E "s|(platform-kit-org/lab/[^@ ]*@)[0-9a-f]{40}|\1$ref|g; s|(lab-ref: )[0-9a-f]{40}|\1$ref|" .github/workflows/lab-e2e.yml

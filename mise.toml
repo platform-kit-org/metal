@@ -16,8 +16,8 @@
 # `mise run e2e:qemu`. A Java runtime (11 or later) runs the TLA+ model checker
 # (`mise run spec`).
 #
-# The virtual lab is in platform-kit-org/lab. To run it with this work tree:
-# PK_METAL_DIR=<this folder> mise run lab:up, in a clone of lab.
+# Not managed here also, for the virtual lab (mise run lab:up): docker, QEMU,
+# OVMF or AAVMF, iproute2, iptables. `mise run lab:doctor` checks for them.
 
 [tools]
 # Talos 1.14 — the release the os.platform-kit.org kinds render for (go.mod pins machinery).
@@ -29,6 +29,10 @@ jq = "1.8"
 yq = "4.54"
 # promtool checks and unit-tests the alerting rules (mise run metrics:rules).
 promtool = "3.16"
+# Skyhook Radar, a read-mostly Kubernetes UI (mise run lab:radar). The release ships one
+# binary, kubectl-radar, so it also runs as the kubectl plugin `kubectl radar`. Unlike the
+# rest, it floats on the latest release: it is a viewer, and nothing must match it.
+"github:skyhook-io/radar" = "latest"
 
 [tasks.build]
 description = "Build the pk-metal CLI and the manager into bin/"
@@ -38,6 +42,10 @@ run = '''
 version=$(hack/image.sh tag)
 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$version" -o bin/ ./cmd/pk-metal ./cmd/manager
 '''
+
+[tasks."build:pk-lab"]
+description = "Build pk-lab, the lab tool, from the commit of platform-kit-org/lab in go.mod, into bin/"
+run = 'CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/ github.com/platform-kit-org/lab/cmd/pk-lab'
 
 [tasks.image]
 description = "Build the operator image (manager and pk-metal), tagged with the commit it was built from"
@@ -166,8 +174,138 @@ description = "Write the docs site's reference data (docs/src/data/generated) fr
 run = "go run ./hack/docgen"
 
 [tasks."lab:update"]
-description = "Take another commit of platform-kit-org/lab: mise run lab:update <commit>. Changes go.mod and the lab-e2e workflow"
+description = "Take another commit of platform-kit-org/lab: mise run lab:update <commit>. Changes go.mod: the lab tool pk-lab, the simulator and the machine drivers"
 run = "hack/lab-update.sh"
+
+# The virtual lab (lab/lab.sh): a kind cluster with the operator, a fleet of
+# simulated BMCs with a QEMU machine behind each, and the bridge between them.
+# The script does the work; the tasks exist so that it runs with the pinned
+# tools on its PATH. The machines, the network and the kind cluster are the
+# work of the lab tool, bin/pk-lab, at the commit of platform-kit-org/lab in
+# go.mod. A task that starts or stops them builds pk-lab first. lab:doctor
+# builds it by itself: a build that fails is a line of its report.
+
+[tasks."lab:doctor"]
+description = "Check the workstation for what the virtual lab needs; every miss names its fix"
+run = "lab/lab.sh doctor"
+
+[tasks."lab:render"]
+description = "Render the lab from lab/lab.yaml (size: PK_LAB_NODES=3cp+2w) into .lab/generated; touches nothing else"
+depends = ["build:pk-lab"]
+run = "lab/lab.sh render"
+
+[tasks."lab:up"]
+description = "Bring the virtual lab up: render lab/lab.yaml, network, kind, operator, simulated fleet, lab manifests"
+depends = ["build", "build:pk-lab"]
+run = "lab/lab.sh up"
+
+[tasks."lab:load"]
+description = "Build the operator image, load it into the lab's kind cluster and roll the manager"
+run = "lab/lab.sh deploy"
+
+[tasks."lab:status"]
+description = "The rack as the operator sees it, then every kind"
+run = "lab/lab.sh status"
+
+[tasks."lab:top"]
+description = "Live view of the lab: each machine's BMC, VM, operation and node; keys approve, hold and retry"
+depends = ["build", "build:pk-lab"]
+# The fleet serves its state on loopback (pk-lab sim fleet --state-listen). The
+# workload cluster's kubeconfig exists once lab:kubeconfig ran; top shows the
+# kubelets' Ready state only then.
+run = '''
+lab=${PK_LAB_DIR:-.lab}
+[ -s "$lab/kubeconfig" ] || { echo "lab:top: $lab/kubeconfig is missing. Bring the lab up: mise run lab:up" >&2; exit 1; }
+if [ -s "$lab/workload.kubeconfig" ]; then
+  exec bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:8440/state --workload-kubeconfig "$lab/workload.kubeconfig"
+fi
+exec bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:8440/state
+'''
+
+[tasks."lab:radar"]
+description = "Open Skyhook Radar on the lab's clusters: the kind cluster and every Talos cluster whose kubeconfig lab:kubeconfig wrote; extra flags pass through (--port 9281)"
+# Radar merges the files of a colon-separated KUBECONFIG and lists each context in its
+# header picker. Only files that exist go in: the workload kubeconfig appears once the
+# first Talos cluster is up, the second one after lab:pivot. lab:kubeconfig runs first
+# (quietly, and its failure does not matter) so that a rebuilt cluster does not leave a
+# stale file.
+run = '''
+lab=$(cd "${PK_LAB_DIR:-.lab}" 2>/dev/null && pwd) || { echo "lab:radar: there is no lab directory. Bring the lab up: mise run lab:up" >&2; exit 1; }
+command -v kubectl-radar >/dev/null || { echo "lab:radar: kubectl-radar is not on PATH; install it: mise install" >&2; exit 1; }
+[ -s "$lab/kubeconfig" ] && lab/lab.sh kubeconfig >/dev/null 2>&1 || true
+files=
+for name in kubeconfig workload.kubeconfig second.kubeconfig; do
+  [ -s "$lab/$name" ] || { echo "lab:radar: no $lab/$name yet, so its cluster is not listed" >&2; continue; }
+  files=${files:+$files:}$lab/$name
+done
+[ -n "$files" ] || { echo "lab:radar: the lab has no kubeconfig. Bring the lab up: mise run lab:up" >&2; exit 1; }
+echo "lab:radar: http://localhost:9280 (Ctrl-C stops it)" >&2
+KUBECONFIG=$files exec kubectl-radar "$@"
+'''
+
+[tasks."lab:approve"]
+description = "Approve every operation that waits for a person"
+run = "lab/lab.sh approve"
+
+[tasks."lab:apply"]
+description = "Apply manifests as a member of the admin group the claim policy asks for (default: the rendered lab manifests)"
+run = "lab/lab.sh apply"
+
+[tasks."lab:kubeconfig"]
+description = "Write the workload cluster's kubeconfig and talosconfig to .lab/"
+run = "lab/lab.sh kubeconfig"
+
+[tasks."lab:wait"]
+description = "Unattended: approve what is proposed and wait until every host is Provisioned and every node Ready"
+run = "lab/lab.sh wait"
+
+[tasks."lab:release"]
+description = "Unattended: delete a claim (namespace/name), approve its shutdown and wait until its Host is Available"
+run = "lab/lab.sh release"
+
+[tasks."lab:day2"]
+description = "Unattended, on a converged lab: reboot a worker and a control plane with pk-metal reboot, approved by a second user, then roll a node label (no reboot) through an approved Config rollout"
+depends = ["build", "build:pk-lab"]
+run = "lab/lab.sh day2"
+
+[tasks."lab:upgrade"]
+description = "Unattended day 2: upgrade a lab brought up on an older Talos (PK_LAB_TALOS=v1.14.5) to the spec's release through an approved rollout"
+depends = ["build", "build:pk-lab"]
+run = "lab/lab.sh upgrade"
+
+[tasks."lab:scale"]
+description = "Unattended day 2 on a 3cp+2w lab: control planes 3 -> 1 -> 3, remove a worker, replace a control plane, back to 1"
+depends = ["build", "build:pk-lab"]
+run = "lab/lab.sh scale"
+
+[tasks."lab:backup-restore"]
+description = "Unattended day 2: back up the first cluster's etcd, wipe it on every control plane, and restore it through pk-metal restore"
+depends = ["build", "build:pk-lab"]
+run = "lab/lab.sh backup-restore"
+
+[tasks."lab:observe"]
+description = "On a converged lab: check the CLUSTER/NODE tables of pk-metal status, the operator's metrics, and a maintenance window holding an approved operation until it opens"
+run = "lab/lab.sh observe"
+
+[tasks."lab:pivot"]
+description = "Unattended: move the operator from kind onto the first Talos cluster, delete kind, and install the second cluster (PK_LAB_WORKLOAD) from there"
+depends = ["build", "build:pk-lab"]
+run = "lab/lab.sh pivot"
+
+[tasks."lab:collect"]
+description = "Write logs and object dumps of the lab to .lab/diagnostics"
+depends = ["build:pk-lab"]
+run = "lab/lab.sh collect"
+
+[tasks."lab:down"]
+description = "Stop the fleet, delete the kind cluster, remove the lab network; keeps disks and caches"
+depends = ["build:pk-lab"]
+run = "lab/lab.sh down"
+
+[tasks."lab:reset"]
+description = "Wipe the lab machines' disks (the lab must be down)"
+depends = ["build:pk-lab"]
+run = "lab/lab.sh reset"
 
 [tasks."e2e:kind"]
 description = "Kind tier: simulated BMC, a real Talos container, the full reconcile path"

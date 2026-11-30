@@ -42,12 +42,11 @@ has the details.
 The virtual lab builds a three-node cluster on one workstation. It needs Linux
 with KVM, Docker Engine (not Docker Desktop, podman or rootless Docker), QEMU
 with OVMF, `sudo`, and about 12 GiB of free memory. All other tools come from
-[mise](https://mise.jdx.dev/). The lab is in the repository
-[lab](https://github.com/platform-kit-org/lab). It gets the operator from this
-repository.
+[mise](https://mise.jdx.dev/). The machines and their simulated BMCs come from
+the lab tool of the repository [lab](https://github.com/platform-kit-org/lab).
 
 ```sh
-git clone https://github.com/platform-kit-org/lab && cd lab
+git clone https://github.com/platform-kit-org/metal && cd metal
 mise trust && mise install
 mise run lab:doctor    # check the prerequisites; changes nothing
 mise run lab:up        # start the virtual lab
@@ -63,6 +62,7 @@ mise run lab:top       # read the plan of each install (a) and approve it (y)
 | Path | Contents |
 | --- | --- |
 | `api/`, `cmd/`, `internal/`, `config/` | The operator, its API, the `pk-metal` command and the manifests. `config/lab` is the operator as the virtual lab runs it. |
+| `lab/` | The virtual lab of the operator: the lab spec, the kind cluster and the script of the lab tasks. The machines and their simulated BMCs come from the lab tool `pk-lab` of the repository [lab](https://github.com/platform-kit-org/lab). |
 | `spec/`, `test/`, `hack/` | The TLA+ specifications, the end-to-end tests and the build scripts |
 | `docs/` | The documentation site (Astro, Starlight and the docs system of [kit](https://github.com/platform-kit-org/kit)); the pages are in `docs/src/content/docs` |
 

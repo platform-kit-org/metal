@@ -31,10 +31,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/lab/sim"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/asset"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // The executor model test. It drives the real Reconcile over generated

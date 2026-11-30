@@ -16,7 +16,6 @@ import (
 
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // Shell completion. Cobra completes the commands and the flag names, and
@@ -64,7 +63,6 @@ const (
 	kindSnapshot                    // an EtcdSnapshot
 	kindRollout                     // a TalosRollout
 	kindBMC                         // the address of a ManagementEndpoint
-	kindFixture                     // an embedded simulator fixture, or a file
 	kindStatic                      // the words in kindSpec.words
 )
 
@@ -141,7 +139,6 @@ var flagKinds = map[string]kindSpec{
 	"config":              {kind: kindFile},
 	"dir":                 {kind: kindDir},
 	"out":                 {kind: kindDir},
-	"fixture":             {kind: kindFixture},
 	"relay-secret-file":   {kind: kindFile},
 	// Names that are not objects of the cluster.
 	"bootstrap:node": {}, // a TalosNode of --dir
@@ -149,9 +146,9 @@ var flagKinds = map[string]kindSpec{
 	// Free text: durations, numbers, versions, addresses, names and reasons.
 	"ack-etcd-risk": {}, "reason": {}, "talos-version": {}, "control-planes": {}, "workers": {},
 	"drain-timeout": {}, "grace-period": {}, "wait": {}, "timeout": {}, "settle": {}, "interval": {},
-	"ttl": {}, "credentials-ttl": {}, "hang-timeout": {},
+	"ttl": {}, "credentials-ttl": {},
 	"image": {}, "image-factory": {}, "media-url": {}, "media": {}, "fleet": {}, "user": {}, "system": {},
-	"address": {}, "listen": {}, "state-listen": {}, "relay": {}, "front": {}, "tunnel": {}, "advertise": {},
+	"address": {}, "listen": {}, "relay": {}, "front": {}, "tunnel": {}, "advertise": {},
 	"allow": {},
 }
 
@@ -248,11 +245,6 @@ func kindCandidates(k kindSpec, l line, connect func() (client.Client, error)) (
 		return nil, cobra.ShellCompDirectiveFilterDirs
 	case kindStatic:
 		return filter(words2cands(k.words), l.current), none
-	case kindFixture:
-		if strings.ContainsAny(l.current, "./") {
-			return nil, cobra.ShellCompDirectiveDefault
-		}
-		return filter(words2cands(sim.Fixtures()), l.current), none
 	case kindContext:
 		return filter(contexts(global.kubeconfig), l.current), none
 	case kindToContext:

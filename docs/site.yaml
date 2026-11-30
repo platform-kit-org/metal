@@ -74,6 +74,7 @@ moved:
   reference/lab/what-runs-as-root/: https://lab.platform-kit.org/reference/what-runs-as-root/
   reference/lab/lab-e2e/: https://lab.platform-kit.org/reference/lab-e2e/
   reference/lab/troubleshooting/: https://lab.platform-kit.org/reference/troubleshooting/
+  reference/cli/sim/: https://lab.platform-kit.org/reference/pk-lab/
 
 # One page of each type, and the pages with the most components.
 shots:

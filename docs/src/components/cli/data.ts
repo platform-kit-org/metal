@@ -76,12 +76,6 @@ export const groups = [
     commands: ['reboot', 'upgrade', 'scale', 'reinstall', 'replace', 'wipe', 'backup', 'restore'],
   },
   {
-    id: 'lab',
-    title: 'Lab and simulation',
-    lead: 'Run simulated BMCs for tests and for the virtual lab.',
-    commands: ['sim'],
-  },
-  {
     id: 'shell',
     title: 'Shell',
     lead: 'Make the program easier to use in your terminal.',

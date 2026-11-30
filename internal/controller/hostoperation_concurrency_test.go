@@ -14,8 +14,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/lab/sim"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // TestStepBudgetCountsFromTheFirstLook: an operation that sat behind other

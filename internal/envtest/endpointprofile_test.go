@@ -35,10 +35,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	testpki "github.com/platform-kit-org/kit/testpki"
+	"github.com/platform-kit-org/lab/sim"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/asset"
 	"github.com/platform-kit-org/metal/internal/audit"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 	"github.com/platform-kit-org/metal/internal/controller"
 )
 

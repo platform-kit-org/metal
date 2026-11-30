@@ -36,7 +36,10 @@ the check to make a change pass.
 | An alert names only series that the manager serves, and a runbook that exists. | An alert that never fires. | `TestAlertRulesNameServedSeriesAndRunbooks`, `mise run metrics:rules`. |
 | A name stamp (mutating policy) and the validating policy of the same field agree. | The API server writes a value that the next check refuses. | envtest `TestNameStampMatchesTheValidatingPolicies`. |
 | A runbook step uses only what `pk-metal-oncall` may do. | 403 in the first step of an incident. | envtest `TestOnCallRole` lists the steps. Add a case when a runbook gets a new `kubectl` verb or resource. |
-| BMC behavior lives in the simulator (`internal/bmc/sim`) and in the conformance checks (`bmctest`), for each fixture. | The client works on the simulator only. | `bmctest.Run`. Model a vendor quirk only from a record of real hardware. |
+| BMC behavior lives in the simulator (`sim`) and in the conformance checks (`bmctest`) of [platform-kit-org/lab](https://github.com/platform-kit-org/lab), for each fixture. Take a change of them with `mise run lab:update <commit>`. | The client works on the simulator only. | `bmctest.Run`. Model a vendor quirk only from a record of real hardware. |
+| `go.mod` and the workflow `lab-e2e.yml` name the same commit of lab. Change it with `mise run lab:update <commit>`. | The workflow runs a lab that the tests here did not read. | `TestLabCommit` (`test/lab`). |
+| The manifests and the ledger that the lab writes for the operator have only fields of the API types. | The API server refuses the files of the lab, and a lab run fails after minutes. | `TestTheOperatorReadsTheFilesOfTheLab` (`test/lab`). |
+| The lab uses these paths of this tree at a commit: `config/lab`, `config/name-stamp`, `config/etcd-backup`, `hack/image.sh`, `cmd/pk-metal`. A change of one of them comes with a change of the lab. | The lab cannot start the operator of the new commit. | The workflow `lab-e2e`. |
 
 ## Keep the repository consistent
 

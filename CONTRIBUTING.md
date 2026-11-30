@@ -56,7 +56,7 @@ history.
 <!-- kit:end commits -->
 
 Scopes in use in this repository: `controller`, `bmc`, `talos`, `pk-metal`,
-`api`, `lab`, `site` (for the documentation site), and so on.
+`api`, `site` (for the documentation site), and so on.
 
 ## Before you open a pull request
 

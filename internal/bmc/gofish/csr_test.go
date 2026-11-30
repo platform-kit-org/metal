@@ -12,7 +12,7 @@ import (
 
 	"github.com/platform-kit-org/kit/bmc"
 	"github.com/platform-kit-org/kit/testpki"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/lab/sim"
 )
 
 // The iBMC takes a while to make a key, and HttpsCert serves the previous

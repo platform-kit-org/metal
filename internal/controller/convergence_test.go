@@ -13,8 +13,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/lab/sim"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 func biosProfile(name string, layer int32, attrs map[string]apiextensionsv1.JSON) metalv1alpha1.BiosProfile {

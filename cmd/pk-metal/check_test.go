@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/lab/sim"
 )
 
 // check shows the slots that the operator takes for an install and the boot

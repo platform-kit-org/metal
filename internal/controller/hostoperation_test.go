@@ -7,10 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -30,10 +27,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
 	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/lab/sim"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/asset"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 	pkscheme "github.com/platform-kit-org/metal/internal/scheme"
 )
 
@@ -118,6 +115,12 @@ func executorFor(t *testing.T, fixture string, objs ...client.Object) (*HostOper
 	t.Helper()
 	f, err := sim.LoadFixture(fixture)
 	require.NoError(t, err)
+	return executorOn(t, f, objs...)
+}
+
+// executorOn is executorFor with a fixture that the test changed.
+func executorOn(t *testing.T, f *sim.Fixture, objs ...client.Object) (*HostOperationReconciler, *sim.State, *recordingClient) {
+	t.Helper()
 	st := sim.NewState(f)
 	rec := &recordingClient{Client: st}
 	host := &metalv1alpha1.Host{ObjectMeta: metav1.ObjectMeta{Name: "host-a"}}
@@ -873,25 +876,22 @@ func TestCheckInRevokesTheGrants(t *testing.T) {
 	assert.False(t, live, "the check-in ends the grant")
 }
 
-// slowFixture writes the generic fixture with the timing of a real BMC: a
-// reset takes a while to show in the power state, and every answer is late.
-func slowFixture(t *testing.T) string {
+// slowFixture is the generic fixture with the timing of a real BMC: a reset
+// takes a while to show in the power state, and every answer is late.
+func slowFixture(t *testing.T) *sim.Fixture {
 	t.Helper()
-	raw, err := os.ReadFile("../bmc/sim/fixtures/generic.yaml")
+	f, err := sim.LoadFixture("generic")
 	require.NoError(t, err)
-	slow := strings.Replace(string(raw), "protocol:\n",
-		"protocol:\n  power_transition: 700ms\n  latency: 5ms\n", 1)
-	require.NotEqual(t, string(raw), slow)
-	path := filepath.Join(t.TempDir(), "slow.yaml")
-	require.NoError(t, os.WriteFile(path, []byte(slow), 0o600))
-	return path
+	f.Protocol.PowerTransition = 700 * time.Millisecond
+	f.Protocol.Latency = 5 * time.Millisecond
+	return f
 }
 
 // On a BMC that reports PoweringOff and PoweringOn while a reset takes
 // effect, a power cycle is still one off and one on: a pass that finds the
 // machine on its way does not send the action again.
 func TestPowerCycleOnASlowBMC(t *testing.T) {
-	r, st, rec := executorFor(t, slowFixture(t),
+	r, st, rec := executorOn(t, slowFixture(t),
 		preClearedOp(metalv1alpha1.HostOperationAction{PowerCycle: &metalv1alpha1.PowerCycleAction{}}))
 	require.NoError(t, st.SetPower(t.Context(), "1", bmc.ActionOn))
 	require.Eventually(t, func() bool {

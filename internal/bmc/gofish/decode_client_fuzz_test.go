@@ -15,8 +15,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/lab/sim"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // crawl lists every resource reachable from the service root, in a stable

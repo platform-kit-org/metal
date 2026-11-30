@@ -2,7 +2,7 @@
 #
 # --media-url: the BMC simulators run on the workstation and fetch granted media
 #   from the lab bridge address, where kind maps host port 30443 to the NodePort
-#   of the media Service (lab/kind.yaml). Without this flag the manager runs no
+#   of the media Service (kind.yaml of the lab). Without this flag the manager runs no
 #   media service and provisions nothing.
 # --bmc-insecure: the simulated BMCs serve an ephemeral self-signed certificate.
 # --poll-interval: a lab is watched by a person, and five minutes between two

@@ -1,19 +1,20 @@
 version: 2
 updates:
   # The workflows, and the composite actions that they call. The action and
-  # the workflow of kit change with mise run kit:update.
+  # the workflow of kit change with mise run kit:update, the workflow of lab
+  # with mise run lab:update.
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
     ignore:
-      - dependency-name: "platform-kit-org/kit*"
+      - dependency-name: "platform-kit-org/*"
   # One pull request a week for the Go module. The k8s.io modules and
   # controller-runtime follow the Kubernetes release of mise.toml, and the
   # Talos machinery follows the Talos release: a minor update of these is a
   # change of the supported versions, made by hand.
   # The modules of platform-kit change by hand: kit with mise run kit:update,
-  # lab together with the workflow that calls it.
+  # lab with mise run lab:update, together with the workflow that calls it.
   - package-ecosystem: gomod
     directory: /
     schedule:

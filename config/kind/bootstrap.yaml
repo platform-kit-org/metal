@@ -1,0 +1,25 @@
+# A kind cluster on a workstation, for the operator that installs the first
+# machines of a site
+# (https://metal.platform-kit.org/operate/day-1/install-operator/). Copy the
+# file to kind.yaml in the repository root and set listenAddress.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: bootstrap
+nodes:
+  - role: control-plane
+    # Kubernetes 1.36, the minor that the k8s.io modules in go.mod are built
+    # against. Pinned by digest, because kind documents a node image as only
+    # guaranteed to work with the kind release that it was built for. This is
+    # the image of the kind version in mise.toml.
+    image: kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5
+    extraPortMappings:
+      # The media server of the operator. A BMC gets its boot media over HTTPS
+      # from an address that it can reach: port 30443 of the workstation
+      # (the --media-url of the manager). This mapping leads from there to the
+      # NodePort of the media Service.
+      - containerPort: 30443
+        hostPort: 30443
+        # The address of the workstation on the BMC network. Not 0.0.0.0: the
+        # media server is for the BMC network only.
+        listenAddress: 192.0.2.10
+        protocol: TCP

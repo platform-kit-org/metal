@@ -3,17 +3,13 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
-	"crypto/x509"
 	"encoding/pem"
 	"errors"
 	"io"
-	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/spf13/pflag"
@@ -25,10 +21,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
+	"github.com/platform-kit-org/lab/sim"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
-	"github.com/platform-kit-org/metal/internal/asset"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // runAsCLI is set in a child process of the test binary: the child runs as
@@ -111,21 +106,6 @@ func executed(status metav1.ConditionStatus) metav1.Condition {
 	return metav1.Condition{Type: metalv1alpha1.ConditionExecuted, Status: status, Reason: reason}
 }
 
-func TestLoggableBlanksSecrets(t *testing.T) {
-	// The bodies a BMC sees that carry a secret: a session login, the media
-	// credentials of InsertMedia, and an image URL with userinfo (the iBMC's
-	// only credential mechanism).
-	assert.Equal(t, `{"UserName":"admin","Password":"***"}`,
-		loggable([]byte(`{"UserName":"admin","Password":"s3cr\"et"}`)))
-	assert.Equal(t, `{"Image":"https://assets/node.iso", "UserName":"media", "Password": "***"}`,
-		loggable([]byte("{\"Image\":\"https://assets/node.iso\",\n  \"UserName\":\"media\",\n  \"Password\": \"grant\"}")))
-	assert.Equal(t, `{"VmmControlType":"Connect","Image":"https://***@assets/node.iso"}`,
-		loggable([]byte(`{"VmmControlType":"Connect","Image":"https://media:grant@assets/node.iso"}`)))
-
-	long := loggable([]byte(`{"Attributes":{"X":"` + strings.Repeat("a", 2000) + `"}}`))
-	assert.LessOrEqual(t, len(long), 520, "a long body is cut")
-}
-
 func parseBMCFlags(t *testing.T, args ...string) bmcFlags {
 	t.Helper()
 	fs := pflag.NewFlagSet("test", pflag.ContinueOnError)
@@ -189,31 +169,4 @@ func TestInsecureWarns(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, cfg.Insecure)
 	assert.Contains(t, warn.String(), "--bmc-ca")
-}
-
-// TestSimListenPresentsTheServedCertificate: `sim serve --tls` presents the
-// certificate of the simulated BMC. The Certificate resources show it, and a
-// replaced identity reaches the wire.
-func TestSimListenPresentsTheServedCertificate(t *testing.T) {
-	f, err := sim.LoadFixture("generic")
-	require.NoError(t, err)
-	st := sim.NewState(f)
-	ln, err := simListen("127.0.0.1:0", st, true)
-	require.NoError(t, err)
-	t.Cleanup(func() { _ = ln.Close() })
-	go func() { _ = http.Serve(ln, sim.NewServer(st)) }()
-	presented := func() *x509.Certificate {
-		conn, err := tls.Dial("tcp", ln.Addr().String(), &tls.Config{InsecureSkipVerify: true})
-		require.NoError(t, err)
-		defer conn.Close()
-		return conn.ConnectionState().PeerCertificates[0]
-	}
-
-	require.NotNil(t, st.ServedLeaf(), "the simulated BMC knows its certificate")
-	assert.Equal(t, st.ServedLeaf().Raw, presented().Raw)
-
-	next, err := asset.EphemeralCert()
-	require.NoError(t, err)
-	st.SetServedCertificate(next)
-	assert.Equal(t, st.ServedLeaf().Raw, presented().Raw, "a new identity reaches the wire")
 }

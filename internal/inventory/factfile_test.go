@@ -16,8 +16,8 @@ import (
 	"go.yaml.in/yaml/v4"
 
 	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/lab/sim"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 	"github.com/platform-kit-org/metal/internal/inventory"
 )
 

@@ -32,7 +32,7 @@ import (
 	ctrllog "sigs.k8s.io/controller-runtime/pkg/log"
 
 	"github.com/platform-kit-org/kit/poll"
-	"github.com/platform-kit-org/metal/internal/bmc/sim/fleet"
+	"github.com/platform-kit-org/lab/sim/fleet"
 )
 
 func topCmd() *cobra.Command {

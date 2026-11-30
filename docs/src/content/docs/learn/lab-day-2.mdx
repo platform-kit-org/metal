@@ -177,7 +177,7 @@ kubectl --kubeconfig .lab/workload.kubeconfig get nodes -L lab.platform-kit.org/
 
 ### 4. Upgrade Talos
 
-1. Set the release that the cluster asks for, as `lab-admin`. The target is the release in `lab/lab.yaml`.
+1. Set the release that the cluster asks for, as `lab-admin`. The target is the release in `lab.yaml`.
 
    ```sh
    bin/pk-metal --kubeconfig .lab/admin.kubeconfig upgrade --wait 5m talos lab v1.14.6

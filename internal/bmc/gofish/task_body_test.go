@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/platform-kit-org/kit/bmc"
-	"github.com/platform-kit-org/metal/internal/bmc/bmctest"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/lab/bmctest"
+	"github.com/platform-kit-org/lab/sim"
 )
 
 // A service that answers 202 with the Task in the body and no Location

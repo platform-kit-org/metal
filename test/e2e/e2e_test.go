@@ -46,13 +46,13 @@ import (
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 	sigsyaml "sigs.k8s.io/yaml"
 
+	dockermachine "github.com/platform-kit-org/lab/machine/docker"
+	"github.com/platform-kit-org/lab/sim"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/audit"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 	"github.com/platform-kit-org/metal/internal/controller"
 	"github.com/platform-kit-org/metal/internal/ledger"
-	dockermachine "github.com/platform-kit-org/metal/internal/machine/docker"
 	pkscheme "github.com/platform-kit-org/metal/internal/scheme"
 	"github.com/platform-kit-org/metal/internal/talos"
 	"github.com/platform-kit-org/metal/internal/talos/machineapi"
@@ -90,7 +90,7 @@ func TestE2EKind(t *testing.T) {
 	raw, err := clientcmd.NewDefaultClientConfigLoadingRules().Load()
 	require.NoError(t, err)
 	require.True(t, strings.HasPrefix(raw.CurrentContext, "kind-"),
-		"current kube-context %q is not a kind cluster — `mise run lab:up` and switch to kind-pk-metal", raw.CurrentContext)
+		"current kube-context %q is not a kind cluster — `kind create cluster --name pk-metal` and switch to kind-pk-metal", raw.CurrentContext)
 	cfg, err := ctrl.GetConfig()
 	require.NoError(t, err)
 

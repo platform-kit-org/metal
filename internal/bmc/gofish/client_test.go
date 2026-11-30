@@ -15,9 +15,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/platform-kit-org/kit/bmc"
-	"github.com/platform-kit-org/metal/internal/bmc/bmctest"
+	"github.com/platform-kit-org/lab/bmctest"
+	"github.com/platform-kit-org/lab/sim"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // serve starts an HTTP server with the sim of f. The test closes it.

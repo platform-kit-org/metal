@@ -10,7 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -22,10 +22,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
+	"github.com/platform-kit-org/lab/sim"
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/metal/internal/relay"
 )
 
 // hostile is text that a BMC, a cluster object or the fleet can hold: a
@@ -72,23 +73,19 @@ func TestDieEscapesTheError(t *testing.T) {
 }
 
 // Each log line is escaped: boot logs the media and system ids and the
-// errors of a BMC. The simulator logs its fixture's vendor the same way.
+// errors of a BMC. The relay logs the path of its secret file the same way.
 func TestLogEscapesEachLine(t *testing.T) {
-	generic, err := os.ReadFile(filepath.Join("..", "..", "internal", "bmc", "sim", "fixtures", "generic.yaml"))
-	require.NoError(t, err)
-	fixture := filepath.Join(t.TempDir(), "hostile.yaml")
-	require.NoError(t, os.WriteFile(fixture,
-		bytes.Replace(generic, []byte("vendor: Generic"), []byte("vendor: "+strconv.Quote(hostile)), 1), 0o600))
-
-	cmd := exec.Command(os.Args[0], "sim", "serve", "--listen", "127.0.0.1:0", "--fixture", fixture)
-	cmd.Env = append(os.Environ(), runAsCLI+"=1")
+	file := filepath.Join(t.TempDir(), hostile)
+	cmd := exec.Command(os.Args[0], "relay", "--front", "127.0.0.1:0", "--tunnel", "127.0.0.1:0", "--secret-file", file)
+	env := slices.DeleteFunc(os.Environ(), func(kv string) bool { return strings.HasPrefix(kv, relay.SecretEnv+"=") })
+	cmd.Env = append(env, runAsCLI+"=1")
 	stderr, err := cmd.StderrPipe()
 	require.NoError(t, err)
 	require.NoError(t, cmd.Start())
 	t.Cleanup(func() { _ = cmd.Process.Kill(); _ = cmd.Wait() })
 	line, err := bufio.NewReader(stderr).ReadString('\n')
 	require.NoError(t, err)
-	assert.Contains(t, line, "sim: serving generic (")
+	assert.Contains(t, line, "relay: wrote a new secret to ")
 	assertEscaped(t, line)
 }
 

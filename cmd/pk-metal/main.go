@@ -3,20 +3,15 @@
 package main
 
 import (
-	"bytes"
 	"context"
-	"crypto/tls"
 	"crypto/x509"
 	"errors"
 	"fmt"
 	"io"
 	"log"
 	"net"
-	"net/http"
 	"net/url"
 	"os"
-	"regexp"
-	"strings"
 	"time"
 
 	"github.com/GSI-HPC/go-clikit/cobratree"
@@ -25,9 +20,7 @@ import (
 	"github.com/spf13/pflag"
 
 	"github.com/platform-kit-org/kit/bmc"
-	"github.com/platform-kit-org/metal/internal/asset"
 	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
-	"github.com/platform-kit-org/metal/internal/bmc/sim"
 	"github.com/platform-kit-org/metal/internal/boot"
 	"github.com/platform-kit-org/metal/internal/inventory"
 )
@@ -234,116 +227,4 @@ func orDash(s string) string {
 		return "-"
 	}
 	return s
-}
-
-func simCmd() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:     "sim",
-		Short:   "run simulated BMCs: serve one, or a fleet with a VM behind each",
-		GroupID: groupReads,
-	}
-	serve := &cobra.Command{Use: "serve [flags]", Short: "serve one simulated BMC (Redfish) for tests and demos", Args: cobra.NoArgs}
-	fs := serve.Flags()
-	fixture := fs.String("fixture", "generic",
-		"embedded fixture name ("+strings.Join(sim.Fixtures(), ", ")+") or a path to a fixture YAML")
-	listen := fs.String("listen", "127.0.0.1:8000", "listen address")
-	serveTLS := fs.Bool("tls", false, "serve HTTPS with an ephemeral self-signed certificate (what spec.address requires)")
-	verbose := fs.Bool("verbose", false, "log every request (default: only state-changing ones)")
-	serve.RunE = func(*cobra.Command, []string) error {
-		f, err := sim.LoadFixture(*fixture)
-		if err != nil {
-			die(err)
-		}
-		st := sim.NewState(f)
-		// Bind BEFORE logging, so the "serving" line means the listener is really up.
-		ln, err := simListen(*listen, st, *serveTLS)
-		if err != nil {
-			die(err)
-		}
-		scheme := "http"
-		if *serveTLS {
-			scheme = "https"
-		}
-		account := "no accounts, open"
-		if len(f.Accounts) > 0 {
-			// A fixture value, not a secret: the factory account is how anybody
-			// gets in at all.
-			account = "account " + f.Accounts[0].Username + " / " + f.Accounts[0].Password
-		}
-		log.Printf("sim: serving %s (%s) on %s://%s/redfish/v1 (%s)", f.Name, f.Vendor, scheme, ln.Addr(), account)
-		return http.Serve(ln, logRequests(sim.NewServer(st), "sim", *verbose))
-	}
-	cmd.AddCommand(serve, simFleetCmd())
-	return cmd
-}
-
-// simListen binds addr. With serveTLS the listener presents the certificate
-// of st, which starts as a new self-signed one. So the Certificate resources
-// show it, and a replaced identity reaches the wire, as in the fleet.
-func simListen(addr string, st *sim.State, serveTLS bool) (net.Listener, error) {
-	if !serveTLS {
-		return net.Listen("tcp", addr)
-	}
-	cert, err := asset.EphemeralCert()
-	if err != nil {
-		return nil, err
-	}
-	st.SetServedCertificate(cert)
-	return tls.Listen("tcp", addr, &tls.Config{GetCertificate: st.TLSCertificate, MinVersion: tls.VersionTLS12})
-}
-
-// logRequests is the sim's console: state-changing requests — power, media, boot,
-// the events a demo or a debugging session watches for — always log, with their
-// (tiny, Redfish-action) JSON bodies; read-only poll traffic only with verbose.
-// A body that is not JSON — a firmware image, a certificate upload — is not
-// read here at all, and what is logged has its secrets blanked.
-func logRequests(next http.Handler, prefix string, verbose bool) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var body string
-		if r.Method != http.MethodGet && r.Body != nil &&
-			strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
-			b, _ := io.ReadAll(r.Body)
-			r.Body = io.NopCloser(bytes.NewReader(b))
-			body = loggable(b)
-		}
-		rec := &statusRecorder{ResponseWriter: w, code: http.StatusOK}
-		next.ServeHTTP(rec, r)
-		if r.Method == http.MethodGet && !verbose {
-			return
-		}
-		line := fmt.Sprintf("%s: %s %s -> %d", prefix, r.Method, r.URL.Path, rec.code)
-		if body != "" {
-			line += " " + body
-		}
-		log.Print(line)
-	})
-}
-
-// Secrets a Redfish request body can carry: a Password property (session
-// login, account PATCH, media credentials) and userinfo in an image URL.
-var (
-	passwordValue = regexp.MustCompile(`("Password"\s*:\s*)"(?:[^"\\]|\\.)*"`)
-	urlUserinfo   = regexp.MustCompile(`://[^/@\s"]+@`)
-)
-
-// loggable renders a request body for the console: secrets blanked, one line,
-// cut to a readable length.
-func loggable(body []byte) string {
-	s := strings.Join(strings.Fields(string(body)), " ")
-	s = passwordValue.ReplaceAllString(s, `${1}"***"`)
-	s = urlUserinfo.ReplaceAllString(s, "://***@")
-	if len(s) > 512 {
-		s = s[:512] + "…"
-	}
-	return s
-}
-
-type statusRecorder struct {
-	http.ResponseWriter
-	code int
-}
-
-func (r *statusRecorder) WriteHeader(code int) {
-	r.code = code
-	r.ResponseWriter.WriteHeader(code)
 }

@@ -33,7 +33,7 @@ The result is a Kubernetes cluster that the operator installed through simulated
   <dt>Workstation</dt>
   <dd>Linux with KVM, Docker Engine, 12 GiB of free memory and 15 GiB of free disk.</dd>
   <dt>Repository</dt>
-  <dd>A clone of the repository. Run all commands in its root directory.</dd>
+  <dd>A clone of the repository [platform-kit-org/lab](https://github.com/platform-kit-org/lab). Step 1 makes it. Run all commands in its root directory.</dd>
 </dl>
 
 ## Steps
@@ -57,7 +57,8 @@ The last line is `the workstation has what the lab needs`.
 
 2. Type your password if `sudo` asks for it. Only the network part uses `sudo`.
 
-`lab:up` also builds `pk-metal` into `bin/`. The other lab tutorials use it.
+`lab:up` gets the commit of pk-metal that the lab names, and builds the operator image from it. See [](lab:page/operator).
+It also builds `pk-metal` into `bin/`. The other lab tutorials use it.
 
 <TermReplay src="casts/lab-up.json" caption="A replay with example data. Your output has more lines." />
 

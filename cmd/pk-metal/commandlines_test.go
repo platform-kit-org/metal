@@ -21,11 +21,11 @@ const repo = "../.."
 // commandLinesToday is the number of pk-metal command lines in each place
 // that TestCommandLinesMatchTheTree found when it was written. Fewer means
 // that it no longer finds some of them.
-var commandLinesToday = map[string]int{"pages": 232, "scripts": 29, "alerts": 6, "help": 77}
+var commandLinesToday = map[string]int{"pages": 227, "alerts": 6, "help": 74}
 
 // TestCommandLinesMatchTheTree checks each pk-metal command line that a
 // person or a script copies against the command tree: those of the pages
-// and the runbooks, of the lab scripts and mise.toml, of the alert rules,
+// and the runbooks, of mise.toml, of the alert rules,
 // and the synopsis and the examples in the help. An unknown command or flag
 // fails the test.
 func TestCommandLinesMatchTheTree(t *testing.T) {
@@ -42,11 +42,7 @@ func TestCommandLinesMatchTheTree(t *testing.T) {
 		return err
 	}))
 
-	scripts, err := filepath.Glob(filepath.Join(repo, "lab/*.sh"))
-	require.NoError(t, err)
-	for _, p := range append(scripts, filepath.Join(repo, "mise.toml")) {
-		check("scripts", rel(p), scriptCommands(read(t, p)))
-	}
+	check("scripts", "mise.toml", scriptCommands(read(t, filepath.Join(repo, "mise.toml"))))
 
 	for name, text := range alertTexts(t, read(t, filepath.Join(repo, "config/prometheus/rules.yaml"))) {
 		check("alerts", "rules.yaml/"+name, proseCommands(text))

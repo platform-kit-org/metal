@@ -23,7 +23,7 @@
 // marshals the bundle with, so a file from `talosctl gen secrets` round-trips.
 // It is also the one YAML library for the ledger, the simulator fixtures and
 // fleet config; sigs.k8s.io/yaml stays for API objects, as it honours json tags.
-module github.com/dennisklein/platform-kit/metal
+module github.com/platform-kit-org/metal
 
 go 1.26.5
 

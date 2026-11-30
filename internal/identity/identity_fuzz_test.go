@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"k8s.io/apimachinery/pkg/util/validation"
 
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/identity"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/identity"
 )
 
 // FuzzMAC checks that MAC has one output form and that every accepted

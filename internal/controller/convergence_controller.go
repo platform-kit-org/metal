@@ -21,11 +21,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/audit"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	"github.com/dennisklein/platform-kit/metal/internal/redact"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/audit"
+	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/redact"
 )
 
 // proposalTTL marks a convergence proposal as one the operator may delete

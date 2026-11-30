@@ -12,9 +12,9 @@ import (
 	"os"
 	"slices"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/lab"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/metal/internal/lab"
+	"github.com/platform-kit-org/metal/internal/machine/qemu"
 )
 
 func main() {

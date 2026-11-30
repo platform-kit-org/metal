@@ -22,10 +22,10 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // hostile is text that a BMC, a cluster object or the fleet can hold: a

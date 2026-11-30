@@ -19,14 +19,14 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	"github.com/dennisklein/platform-kit/metal/internal/boot"
-	"github.com/dennisklein/platform-kit/metal/internal/oci"
-	"github.com/dennisklein/platform-kit/metal/internal/poll"
-	"github.com/dennisklein/platform-kit/metal/internal/redact"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/asset"
+	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/boot"
+	"github.com/platform-kit-org/metal/internal/oci"
+	"github.com/platform-kit-org/metal/internal/poll"
+	"github.com/platform-kit-org/metal/internal/redact"
 )
 
 // step converges action i to its goal, or reports what it waits for.

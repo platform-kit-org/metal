@@ -23,12 +23,12 @@ import (
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/etcdbackup"
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/machineapi"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/etcdbackup"
+	"github.com/platform-kit-org/metal/internal/talos"
+	"github.com/platform-kit-org/metal/internal/talos/machineapi"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 // labelRestoreCluster marks the operations restore proposes for a cluster.

@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/dennisklein/platform-kit/metal/internal/imagerrun"
+	"github.com/platform-kit-org/metal/internal/imagerrun"
 )
 
 // The imager Jobs run this binary too: the Talos imager prints the machine

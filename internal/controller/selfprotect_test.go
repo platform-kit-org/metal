@@ -17,9 +17,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	talosfake "github.com/dennisklein/platform-kit/metal/internal/talos/fake"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	talosfake "github.com/platform-kit-org/metal/internal/talos/fake"
 )
 
 // selfNode is a TalosNode of cluster "mgmt" at 10.0.0.<n>, checked in.

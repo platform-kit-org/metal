@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/bmctest"
-	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/metal/internal/bmc/bmctest"
+	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // TestHardware runs the read-only conformance checks against a real BMC.

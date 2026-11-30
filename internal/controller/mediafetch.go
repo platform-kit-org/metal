@@ -8,8 +8,8 @@ import (
 
 	"github.com/go-logr/logr"
 
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
-	"github.com/dennisklein/platform-kit/metal/internal/redact"
+	"github.com/platform-kit-org/metal/internal/asset"
+	"github.com/platform-kit-org/metal/internal/redact"
 )
 
 // fetchTimeout bounds one download of an install image into the media

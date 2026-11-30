@@ -34,12 +34,12 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
-	"github.com/dennisklein/platform-kit/metal/internal/audit"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/controller"
-	testpki "github.com/dennisklein/platform-kit/metal/internal/testpki"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/asset"
+	"github.com/platform-kit-org/metal/internal/audit"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/metal/internal/controller"
+	testpki "github.com/platform-kit-org/metal/internal/testpki"
 )
 
 const (

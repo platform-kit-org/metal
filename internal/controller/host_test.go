@@ -9,9 +9,9 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/identity"
-	"github.com/dennisklein/platform-kit/metal/internal/phase"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/identity"
+	"github.com/platform-kit-org/metal/internal/phase"
 )
 
 // endpointFor builds a ManagementEndpoint whose PATH facts (name, address,

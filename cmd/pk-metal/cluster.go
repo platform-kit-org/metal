@@ -15,7 +15,7 @@ import (
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	pkscheme "github.com/dennisklein/platform-kit/metal/internal/scheme"
+	pkscheme "github.com/platform-kit-org/metal/internal/scheme"
 )
 
 // operatorNamespace is where the operator creates its HostOperations (the

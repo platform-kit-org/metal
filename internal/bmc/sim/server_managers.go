@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // The Manager — the BMC itself — with its NIC and network protocol settings.

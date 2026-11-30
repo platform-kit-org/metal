@@ -13,10 +13,10 @@ import (
 	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/spf13/cobra"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/metrics"
-	"github.com/dennisklein/platform-kit/metal/internal/poll"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/metrics"
+	"github.com/platform-kit-org/metal/internal/poll"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 var versionPattern = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)

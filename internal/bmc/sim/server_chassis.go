@@ -3,7 +3,7 @@ package sim
 import (
 	"net/http"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // The Chassis: the board serial, the network adapters as hardware (the host

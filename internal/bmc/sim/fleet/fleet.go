@@ -10,10 +10,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/docker"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/metal/internal/asset"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/metal/internal/machine/docker"
+	"github.com/platform-kit-org/metal/internal/machine/qemu"
 )
 
 // Options are the caller's hooks into a running fleet.

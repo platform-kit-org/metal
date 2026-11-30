@@ -10,7 +10,7 @@ import (
 
 	"github.com/stmcginnis/gofish/schemas"
 
-	"github.com/dennisklein/platform-kit/metal/internal/redact"
+	"github.com/platform-kit-org/metal/internal/redact"
 )
 
 // accountRole is the role every account this client creates gets: the

@@ -14,12 +14,12 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/cache"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
-	"github.com/dennisklein/platform-kit/metal/internal/audit"
-	"github.com/dennisklein/platform-kit/metal/internal/ledger"
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/asset"
+	"github.com/platform-kit-org/metal/internal/audit"
+	"github.com/platform-kit-org/metal/internal/ledger"
+	"github.com/platform-kit-org/metal/internal/talos"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 // Lane names one reconciler that SetupAll can wire. The manager wires every

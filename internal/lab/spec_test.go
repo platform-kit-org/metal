@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/lab"
+	"github.com/platform-kit-org/metal/internal/lab"
 )
 
 const minimal = `

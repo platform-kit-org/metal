@@ -12,7 +12,7 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // The identity model. Three surfaces replace the manager's HTTPS certificate:

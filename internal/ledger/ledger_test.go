@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/ledger"
+	"github.com/platform-kit-org/metal/internal/ledger"
 )
 
 func TestParse(t *testing.T) {

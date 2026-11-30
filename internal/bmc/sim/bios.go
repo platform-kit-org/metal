@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // The BIOS model: attributes are staged into the @Redfish.Settings pending

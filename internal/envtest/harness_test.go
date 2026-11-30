@@ -32,9 +32,9 @@ import (
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 	"sigs.k8s.io/yaml"
 
-	"github.com/dennisklein/platform-kit/metal/internal/ledger"
-	pkscheme "github.com/dennisklein/platform-kit/metal/internal/scheme"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	"github.com/platform-kit-org/metal/internal/ledger"
+	pkscheme "github.com/platform-kit-org/metal/internal/scheme"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 const (

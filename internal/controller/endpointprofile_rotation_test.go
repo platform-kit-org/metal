@@ -13,11 +13,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/audit"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/audit"
+	"github.com/platform-kit-org/metal/internal/bmc"
+	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // authDialer serves a sim through the Dial seam with its accounts enforced:

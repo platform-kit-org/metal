@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/fake"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/talos"
+	"github.com/platform-kit-org/metal/internal/talos/fake"
 )
 
 const version = "v1.14.6"

@@ -6,8 +6,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	"github.com/dennisklein/platform-kit/metal/internal/inventory"
+	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/inventory"
 )
 
 func TestPickNarrowsToOneSystem(t *testing.T) {

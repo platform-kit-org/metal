@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
+	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 func connectAs(t *testing.T, url, user, password string) error {

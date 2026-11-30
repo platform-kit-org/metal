@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 )
 
 // A rollout that a person paused and then aborted, or whose step failed

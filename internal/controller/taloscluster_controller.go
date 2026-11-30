@@ -25,11 +25,11 @@ import (
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/bootstrap"
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/bootstrap"
+	"github.com/platform-kit-org/metal/internal/talos"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 // Credential lifetimes. The published admin credentials live a day unless

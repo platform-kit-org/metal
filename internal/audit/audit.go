@@ -40,8 +40,8 @@ import (
 
 	"k8s.io/apimachinery/pkg/types"
 
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/redact"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/redact"
 )
 
 // LoggerName is the value of the logger field of every line.

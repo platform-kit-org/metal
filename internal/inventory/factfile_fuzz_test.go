@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.yaml.in/yaml/v4"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	"github.com/dennisklein/platform-kit/metal/internal/inventory"
+	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/inventory"
 )
 
 // FuzzFactFile: BMC strings are untrusted, and a fact file that parses to

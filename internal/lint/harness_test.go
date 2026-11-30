@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	module = "github.com/dennisklein/platform-kit/metal"
+	module = "github.com/platform-kit-org/metal"
 	// fixtures is the prefix of the fixture packages. Only load loads them;
 	// each check skips them when it runs on the module.
 	fixtures = module + "/internal/lint/testdata/"

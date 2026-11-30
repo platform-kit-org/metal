@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // Virtual media: a slot holds an image URL, the BMC probes the URL at mount

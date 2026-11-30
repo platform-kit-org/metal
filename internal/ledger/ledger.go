@@ -26,7 +26,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/dennisklein/platform-kit/metal/internal/identity"
+	"github.com/platform-kit-org/metal/internal/identity"
 )
 
 // Ledger is a loaded, normalised ledger.

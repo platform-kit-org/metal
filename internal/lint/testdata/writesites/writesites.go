@@ -3,7 +3,7 @@
 package writesites
 
 import (
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 )
 
 func direct(h *metalv1alpha1.Host) {

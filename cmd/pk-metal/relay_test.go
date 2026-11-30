@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/relay"
+	"github.com/platform-kit-org/metal/internal/relay"
 )
 
 // TestRelayTunnelDefaultsToLoopback: REGISTER and DIAL on the tunnel port

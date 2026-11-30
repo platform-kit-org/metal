@@ -14,11 +14,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/etcdbackup/etcdbackuptest"
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
-	talosfake "github.com/dennisklein/platform-kit/metal/internal/talos/fake"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/etcdbackup/etcdbackuptest"
+	"github.com/platform-kit-org/metal/internal/talos"
+	talosfake "github.com/platform-kit-org/metal/internal/talos/fake"
 )
 
 // recoverWorld is a cluster of two control planes whose etcd is gone, a

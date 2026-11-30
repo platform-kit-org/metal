@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 // The imager takes extension images, the schematic names. The factory's own

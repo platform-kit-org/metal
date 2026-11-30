@@ -14,7 +14,7 @@ import (
 	"k8s.io/client-go/util/retry"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
+	"github.com/platform-kit-org/metal/internal/asset"
 )
 
 // envtest runs no Job controller and no kubelet, so no imager ever runs here.

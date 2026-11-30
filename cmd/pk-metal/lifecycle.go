@@ -17,8 +17,8 @@ import (
 	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/spf13/cobra"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 )
 
 // The node lifecycle verbs. None of them touches a machine: each writes the

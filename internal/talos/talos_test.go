@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
+	"github.com/platform-kit-org/metal/internal/talos"
 )
 
 type closeCounter struct {

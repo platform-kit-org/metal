@@ -22,7 +22,7 @@ import (
 	"github.com/siderolabs/talos/pkg/machinery/constants"
 	yaml "go.yaml.in/yaml/v4"
 
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 // The protocols a Probe speaks.

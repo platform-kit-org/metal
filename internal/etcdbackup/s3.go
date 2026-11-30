@@ -14,7 +14,7 @@ import (
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 )
 
 // S3Config says how to reach one bucket of an S3-compatible store (AWS S3,

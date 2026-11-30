@@ -44,9 +44,9 @@ import (
 	"strings"
 	"time"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/poll"
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/poll"
+	"github.com/platform-kit-org/metal/internal/talos"
 )
 
 // Member is one control-plane node to observe.

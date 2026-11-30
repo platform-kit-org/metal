@@ -31,8 +31,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	ctrllog "sigs.k8s.io/controller-runtime/pkg/log"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim/fleet"
-	"github.com/dennisklein/platform-kit/metal/internal/poll"
+	"github.com/platform-kit-org/metal/internal/bmc/sim/fleet"
+	"github.com/platform-kit-org/metal/internal/poll"
 )
 
 func topCmd() *cobra.Command {

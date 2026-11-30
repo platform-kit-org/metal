@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/docker"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/metal/internal/machine/docker"
+	"github.com/platform-kit-org/metal/internal/machine/qemu"
 )
 
 // The state endpoint is the fleet seen from outside Redfish: what each BMC

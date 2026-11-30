@@ -10,9 +10,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	pkscheme "github.com/dennisklein/platform-kit/metal/internal/scheme"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	pkscheme "github.com/platform-kit-org/metal/internal/scheme"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 // The manager may read Secrets and ConfigMaps in its own namespace only; its

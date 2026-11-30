@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
+	"github.com/platform-kit-org/metal/internal/bmc"
+	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
 )
 
 // Dialer opens a Redfish session to one management endpoint. Production uses

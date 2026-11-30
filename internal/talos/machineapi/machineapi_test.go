@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
+	"github.com/platform-kit-org/metal/internal/talos"
 )
 
 // A machine that accepts the connection and then says nothing must not hold

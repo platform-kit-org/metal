@@ -22,8 +22,8 @@ import (
 	"k8s.io/klog/v2"
 	"sigs.k8s.io/yaml"
 
-	"github.com/dennisklein/platform-kit/metal/internal/controller"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	"github.com/platform-kit-org/metal/internal/controller"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 func TestParseFlagsDefaults(t *testing.T) {

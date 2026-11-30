@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 )
 
 // ErrPatchUnresolvable marks a patch whose ConfigMap or key does not exist. The

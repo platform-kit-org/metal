@@ -11,8 +11,8 @@ import (
 	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/spf13/cobra"
 
-	"github.com/dennisklein/platform-kit/metal/internal/boot"
-	"github.com/dennisklein/platform-kit/metal/internal/relay"
+	"github.com/platform-kit-org/metal/internal/boot"
+	"github.com/platform-kit-org/metal/internal/relay"
 )
 
 // bootCmd climbs the media ladder against one BMC — the CLI's first write verb.

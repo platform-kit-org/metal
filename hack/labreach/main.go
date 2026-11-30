@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dennisklein/platform-kit/metal/internal/lab"
+	"github.com/platform-kit-org/metal/internal/lab"
 )
 
 func main() {

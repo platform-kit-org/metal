@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // State is the sim's mutable world: a Fixture plus everything an operation can

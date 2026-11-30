@@ -13,7 +13,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
+	"github.com/platform-kit-org/metal/internal/talos"
 )
 
 // The blank-machine ladder: insecure dial in maintenance, apply, then the

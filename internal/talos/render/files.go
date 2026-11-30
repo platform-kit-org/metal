@@ -11,7 +11,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	sigsyaml "sigs.k8s.io/yaml"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 )
 
 // Manifests is a directory of os.platform-kit.org manifests: the day-0 CLI input, a git

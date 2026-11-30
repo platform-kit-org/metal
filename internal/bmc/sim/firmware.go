@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // The firmware model. An image is pushed as one multipart upload; what happens

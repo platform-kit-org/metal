@@ -10,7 +10,7 @@ import (
 	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/spf13/cobra"
 
-	"github.com/dennisklein/platform-kit/metal/internal/relay"
+	"github.com/platform-kit-org/metal/internal/relay"
 )
 
 // relayCmd runs the L4 reverse tunnel on a box with BMC reach: an org Linux box

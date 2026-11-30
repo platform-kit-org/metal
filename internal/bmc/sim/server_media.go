@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // Virtual media. The collection hangs off the manager or the system, as the

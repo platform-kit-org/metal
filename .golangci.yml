@@ -16,4 +16,4 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/dennisklein/platform-kit
+        - github.com/platform-kit-org

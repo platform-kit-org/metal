@@ -14,7 +14,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/metal/internal/machine/qemu"
 )
 
 // Node is one machine of the lab with everything derived for it.

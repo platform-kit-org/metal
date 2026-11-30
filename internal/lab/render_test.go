@@ -18,12 +18,12 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	sigsyaml "sigs.k8s.io/yaml"
 
-	osv1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim/fleet"
-	"github.com/dennisklein/platform-kit/metal/internal/lab"
-	"github.com/dennisklein/platform-kit/metal/internal/ledger"
+	osv1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	metalv1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/metal/internal/bmc/sim/fleet"
+	"github.com/platform-kit-org/metal/internal/lab"
+	"github.com/platform-kit-org/metal/internal/ledger"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden files under testdata/golden")

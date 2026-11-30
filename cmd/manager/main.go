@@ -39,16 +39,16 @@ import (
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
-	"github.com/dennisklein/platform-kit/metal/internal/audit"
-	"github.com/dennisklein/platform-kit/metal/internal/controller"
-	"github.com/dennisklein/platform-kit/metal/internal/ledger"
-	"github.com/dennisklein/platform-kit/metal/internal/metrics"
-	"github.com/dennisklein/platform-kit/metal/internal/oci"
-	pkscheme "github.com/dennisklein/platform-kit/metal/internal/scheme"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/machineapi"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/asset"
+	"github.com/platform-kit-org/metal/internal/audit"
+	"github.com/platform-kit-org/metal/internal/controller"
+	"github.com/platform-kit-org/metal/internal/ledger"
+	"github.com/platform-kit-org/metal/internal/metrics"
+	"github.com/platform-kit-org/metal/internal/oci"
+	pkscheme "github.com/platform-kit-org/metal/internal/scheme"
+	"github.com/platform-kit-org/metal/internal/talos/machineapi"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 // Stamped at build time with -ldflags "-X main.version=<tag>", by `mise run build`

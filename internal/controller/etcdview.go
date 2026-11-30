@@ -8,8 +8,8 @@ import (
 	"github.com/siderolabs/talos/pkg/machinery/role"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/talos"
 )
 
 // memberIDHex is a member ID the way etcd prints it, and the way the

@@ -5,7 +5,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/bmc"
 )
 
 // The UpdateService: the firmware inventory and the multipart push. What an

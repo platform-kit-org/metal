@@ -11,8 +11,8 @@ import (
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
+	gofishclient "github.com/platform-kit-org/metal/internal/bmc/gofish"
 )
 
 // How the operator trusts a BMC's TLS key when no CA checks it: on first

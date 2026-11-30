@@ -11,9 +11,9 @@ import (
 
 	"github.com/stmcginnis/gofish/schemas"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	"github.com/dennisklein/platform-kit/metal/internal/poll"
-	"github.com/dennisklein/platform-kit/metal/internal/redact"
+	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/poll"
+	"github.com/platform-kit-org/metal/internal/redact"
 )
 
 // vmmControlAction is the iBMC's OEM virtual-media action.

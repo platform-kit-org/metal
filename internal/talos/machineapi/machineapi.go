@@ -21,7 +21,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"github.com/dennisklein/platform-kit/metal/internal/talos"
+	"github.com/platform-kit-org/metal/internal/talos"
 )
 
 // Dial opens a machine-API connection for the target. It is a talos.Dialer.

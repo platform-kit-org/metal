@@ -20,10 +20,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	"github.com/dennisklein/platform-kit/metal/internal/poll"
-	"github.com/dennisklein/platform-kit/metal/internal/relay"
+	"github.com/platform-kit-org/metal/internal/asset"
+	"github.com/platform-kit-org/metal/internal/bmc"
+	"github.com/platform-kit-org/metal/internal/poll"
+	"github.com/platform-kit-org/metal/internal/relay"
 )
 
 type Options struct {

@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim/fleet"
+	"github.com/platform-kit-org/metal/internal/bmc/sim/fleet"
 )
 
 // listenKey is the address a listener binds, whatever its spelling: the

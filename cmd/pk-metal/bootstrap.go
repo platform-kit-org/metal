@@ -8,10 +8,10 @@ import (
 	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/spf13/cobra"
 
-	osv1alpha1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/bootstrap"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/machineapi"
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
+	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
+	"github.com/platform-kit-org/metal/internal/bootstrap"
+	"github.com/platform-kit-org/metal/internal/talos/machineapi"
+	"github.com/platform-kit-org/metal/internal/talos/render"
 )
 
 // bootstrapCertTTL bounds the session's client cert: one day-0 run, nothing

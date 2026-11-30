@@ -10,7 +10,7 @@ import (
 	"net"
 	"strings"
 
-	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
+	metalv1alpha1 "github.com/platform-kit-org/metal/api/v1alpha1"
 )
 
 // Normalize computes the identity anchor for one discovered system. The vendor

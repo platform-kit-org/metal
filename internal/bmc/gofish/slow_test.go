@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/bmctest"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
+	"github.com/platform-kit-org/metal/internal/bmc/bmctest"
+	"github.com/platform-kit-org/metal/internal/bmc/sim"
 )
 
 // The conformance suite passes against a BMC with real timing: late

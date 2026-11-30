@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.yaml.in/yaml/v4"
 
-	"github.com/dennisklein/platform-kit/metal/internal/identity"
-	"github.com/dennisklein/platform-kit/metal/internal/ledger"
+	"github.com/platform-kit-org/metal/internal/identity"
+	"github.com/platform-kit-org/metal/internal/ledger"
 )
 
 // FuzzLedgerParse feeds arbitrary bytes to Parse. The ledger is the only

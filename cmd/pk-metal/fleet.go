@@ -9,8 +9,8 @@ import (
 	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/spf13/cobra"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim/fleet"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/metal/internal/bmc/sim/fleet"
+	"github.com/platform-kit-org/metal/internal/machine/qemu"
 )
 
 // guardTimeout maps the --hang-timeout flag onto the fleet option: on the

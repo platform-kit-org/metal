@@ -68,7 +68,7 @@ func TestDieEscapesTheError(t *testing.T) {
 	assert.Equal(t, 1, code)
 	assert.NotContains(t, stderr, "\x1b")
 	assert.NotContains(t, stderr, "\x07")
-	assert.Contains(t, stderr, `pk-metal: flag provided but not defined: -\x1b]52;c;aGlp\x07`)
+	assert.Contains(t, stderr, `pk-metal: unknown flag: --\x1b]52;c;aGlp\x07`)
 }
 
 // Each log line is escaped: boot logs the media and system ids and the

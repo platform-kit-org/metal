@@ -3,10 +3,11 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"flag"
 	"fmt"
 	"strings"
 
+	"github.com/GSI-HPC/go-clikit/cobratree"
+	"github.com/spf13/cobra"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -49,24 +50,16 @@ func newClient() (client.Client, error) {
 	return cl, nil
 }
 
-// mustClient is newClient for a verb: it exits 1 on an error.
-func mustClient() client.Client {
+// onCluster runs a command that talks to the cluster: it connects and runs
+// run under signalContext. The command fails with run's error.
+func onCluster(run func(ctx context.Context, cl client.Client) error) error {
 	cl, err := newClient()
 	if err != nil {
-		die(err)
+		return err
 	}
-	return cl
-}
-
-// onCluster runs a verb that talks to the cluster: it connects, runs run
-// under signalContext, and exits 1 with run's error.
-func onCluster(run func(ctx context.Context, cl client.Client) error) {
-	cl := mustClient()
 	ctx, stop := signalContext()
 	defer stop()
-	if err := run(ctx, cl); err != nil {
-		die(err)
-	}
+	return run(ctx, cl)
 }
 
 // restConfig loads the connection --kubeconfig/--context name, by the
@@ -98,17 +91,17 @@ func splitRef(arg, nsFlag string, nsSet bool) (namespace, name string, err error
 	return ns, n, nil
 }
 
-// oneRef reads the one "name" or "namespace/name" argument of a verb with a
-// -n flag, as splitRef does.
-func oneRef(fs *flag.FlagSet, ns, what string) (namespace, name string) {
-	if fs.NArg() != 1 {
-		badUsage(fs, "give exactly one "+what)
+// oneRef reads the one "name" or "namespace/name" argument of a command
+// with a -n flag, as splitRef does.
+func oneRef(cmd *cobra.Command, args []string, ns, what string) (namespace, name string, err error) {
+	if len(args) != 1 {
+		return "", "", cobratree.Usagef("give exactly one %s", what)
 	}
-	namespace, name, err := splitRef(fs.Arg(0), ns, flagGiven(fs, "n"))
+	namespace, name, err = splitRef(args[0], ns, cmd.Flags().Changed("namespace"))
 	if err != nil {
-		badUsage(fs, err.Error())
+		return "", "", cobratree.Usage(err)
 	}
-	return namespace, name
+	return namespace, name, nil
 }
 
 // getNamed reads one namespaced object. When it is not in namespace, it looks

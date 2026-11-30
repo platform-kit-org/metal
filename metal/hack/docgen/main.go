@@ -38,7 +38,7 @@ func main() {
 		apiDirs:       []string{"api/v1alpha1", "api/os/v1alpha1"},
 		scanDirs:      []string{"api", "internal", "cmd"},
 	}
-	if err := run(cfg, execHelp(pkMetal)); err != nil {
+	if err := run(cfg, execTree(pkMetal)); err != nil {
 		fail(err)
 	}
 }
@@ -63,7 +63,7 @@ type config struct {
 
 // run reads every input first and writes only when all of them parsed, so a
 // failure never leaves a half-written data directory behind.
-func run(cfg config, help helpFunc) error {
+func run(cfg config, tree treeFunc) error {
 	files := map[string]any{}
 
 	crds, err := readCRDs(cfg)
@@ -74,9 +74,9 @@ func run(cfg config, help helpFunc) error {
 		files[filepath.Join("crds", lowerKind(c.Kind)+".json")] = c
 	}
 
-	index, cmds, err := readCLI(help)
+	index, cmds, err := readCLI(tree)
 	if err != nil {
-		return fmt.Errorf("pk-metal help: %w", err)
+		return fmt.Errorf("pk-metal: %w", err)
 	}
 	files[filepath.Join("cli", "index.json")] = index
 	for _, c := range cmds {

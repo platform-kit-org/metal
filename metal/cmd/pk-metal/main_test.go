@@ -7,7 +7,6 @@ import (
 	"crypto/x509"
 	"encoding/pem"
 	"errors"
-	"flag"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -17,6 +16,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/spf13/pflag"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	authenticationv1 "k8s.io/api/authentication/v1"
@@ -61,6 +61,9 @@ func runCLI(t *testing.T, args ...string) (code int, stdout, stderr string) {
 	require.NoError(t, err)
 	return 0, out.String(), errOut.String()
 }
+
+// noCluster is the connection of a tree in a test that reaches no cluster.
+func noCluster() (client.Client, error) { return nil, errors.New("no cluster in this test") }
 
 // fakeClient is a fake API server that holds objs.
 func fakeClient(objs ...client.Object) client.Client {
@@ -125,8 +128,7 @@ func TestLoggableBlanksSecrets(t *testing.T) {
 
 func parseBMCFlags(t *testing.T, args ...string) bmcFlags {
 	t.Helper()
-	fs := flag.NewFlagSet("test", flag.ContinueOnError)
-	fs.SetOutput(io.Discard)
+	fs := pflag.NewFlagSet("test", pflag.ContinueOnError)
 	bf := connectFlags(fs)
 	require.NoError(t, fs.Parse(args))
 	return bf

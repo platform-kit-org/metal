@@ -8,14 +8,19 @@ import (
 	"strings"
 
 	"github.com/GSI-HPC/go-clikit/termtext"
+	"github.com/spf13/cobra"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	metalv1alpha1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
 )
 
-func init() {
-	verbHelp["abort"] = `
-abort asks the operator to stop an operation. An operation that has not
+func abortCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:         "abort [-n namespace] --reason <text> <operation> | <namespace>/<operation>",
+		Short:       "stop an operation and undo what it left behind (media, cordon)",
+		GroupID:     groupChanges,
+		Annotations: needsCluster(),
+		Long: `abort asks the operator to stop an operation. An operation that has not
 started ends at once; nothing was done to the machine. A running one stops
 before its next step. A step that already acted on the machine is finished
 first: a reboot that was asked for is waited out, a power cycle that saw
@@ -32,26 +37,25 @@ etcd member that left. The operation ends as Aborted and its last step says
 what was undone. Deleting an operation also stops it, but undoes nothing.
 
 The reason is required. It is stored on the operation with your user name,
-as "<username>: <reason>"; admission accepts no other form.
-
-examples:
-  pk-metal abort --reason "wrong node" pk-metal/reboot-node-2-x7k2p`
-}
-
-func abortCmd(args []string) {
-	fs := newFlags("abort")
-	ns := fs.String("n", operatorNamespace, "namespace of the operation")
-	reason := fs.String("reason", "", "why, for the people who read the operation later (required)")
-	addGlobalFlags(fs)
-	parseFlags(fs, args)
-	namespace, name := oneRef(fs, *ns, "operation")
-	onCluster(func(ctx context.Context, cl client.Client) error {
-		user, err := whoAmI(ctx, cl)
+as "<username>: <reason>"; admission accepts no other form.`,
+		Example: `  pk-metal abort --reason "wrong node" pk-metal/reboot-node-2-x7k2p`,
+	}
+	ns := cmd.Flags().StringP("namespace", "n", operatorNamespace, "namespace of the operation")
+	reason := cmd.Flags().String("reason", "", "why, for the people who read the operation later (required)")
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		namespace, name, err := oneRef(cmd, args, *ns, "operation")
 		if err != nil {
 			return err
 		}
-		return abort(ctx, cl, namespace, name, user, *reason, os.Stdout)
-	})
+		return onCluster(func(ctx context.Context, cl client.Client) error {
+			user, err := whoAmI(ctx, cl)
+			if err != nil {
+				return err
+			}
+			return abort(ctx, cl, namespace, name, user, *reason, os.Stdout)
+		})
+	}
+	return cmd
 }
 
 // abort marks the operation for abort and says what happens next.

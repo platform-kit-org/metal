@@ -1,6 +1,6 @@
 // The pk-metal command data for the CLI reference components.
 // Source: src/data/generated/cli/*.json, which metal/hack/docgen writes from the
-// command table (metal/cmd/pk-metal/cli.go) and the help of each command.
+// command tree that `pk-metal __docs` prints (metal/cmd/pk-metal/cli.go).
 import { readFileSync } from 'node:fs';
 import { root } from '../../../scripts/root.mjs';
 
@@ -8,10 +8,10 @@ const dir = `${root}/src/data/generated/cli`;
 
 export interface Flag {
   name: string;
+  shorthand?: string;
   type: string;
   default: string;
   usage: string;
-  global: boolean;
 }
 export interface Sub {
   name: string;
@@ -22,20 +22,14 @@ export interface Command {
   name: string;
   summary: string;
   synopsis: string;
-  usage: string[];
   changes: boolean;
   needsCluster: boolean;
-  description: string;
-  examples: string[];
   exitStatus: { code: number; meaning: string }[];
   flags: Flag[];
   subcommands: Sub[];
 }
 export interface Index {
-  program: string;
-  usage: string;
   commands: { name: string; summary: string; changes: boolean }[];
-  globalFlags: Flag[];
   exitStatus: { code: number; meaning: string }[];
 }
 
@@ -95,14 +89,14 @@ export const groups = [
   },
 ];
 
-/** `--yes`, or `-n` for a flag with a one-letter name. Go accepts one or two dashes for each. */
+/** `--yes`, or `-n, --namespace` for a flag with a shorthand. */
 export function flagText(f: Flag): string {
-  return f.name.length === 1 ? `-${f.name}` : `--${f.name}`;
+  return f.shorthand ? `-${f.shorthand}, --${f.name}` : `--${f.name}`;
 }
 
 /** The anchor of a flag row: `--yes`, or `now.--wait` for the flag of a subcommand. */
 export function flagId(f: Flag, sub?: string): string {
-  return sub ? `${sub}.${flagText(f)}` : flagText(f);
+  return sub ? `${sub}.--${f.name}` : `--${f.name}`;
 }
 
 /** The value placeholder after a flag: nothing for a bool, `<duration>` and so on for the rest. */

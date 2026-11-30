@@ -14,7 +14,9 @@ import (
 	"time"
 
 	"filippo.io/age"
+	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/GSI-HPC/go-clikit/termtext"
+	"github.com/spf13/cobra"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -25,90 +27,97 @@ import (
 	"github.com/dennisklein/platform-kit/metal/internal/poll"
 )
 
-func init() {
-	verbHelp["backup"] = `
-etcd snapshots are taken by the operator, on the schedule an EtcdBackupPolicy
+func backupCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:         "backup",
+		Short:       "take, list, download or decrypt etcd snapshots",
+		GroupID:     groupChanges,
+		Annotations: needsCluster(),
+		Long: `etcd snapshots are taken by the operator, on the schedule an EtcdBackupPolicy
 sets, and kept encrypted to the age public keys the policy names. The operator
 holds no private key: it can store a snapshot but not read one. Decrypting
 needs one of the matching age identities, on your own machine.
 
-subcommands:
-  now <cluster>              take a snapshot now (it waits until stored; --wait 0 returns at once)
-  list [<cluster>]           list the snapshots, newest first; RECIPIENTS shows the
-                             last 8 characters of each age public key a snapshot is
-                             encrypted to (compare with: age-keygen -y <identity file>)
-  get <snapshot> -o <file>   download the encrypted snapshot (s3 sinks; pvc sinks: see the message)
-  decrypt (<snapshot> | --in <file.age>) --identity <file> [-o <file.db>]
-                             decrypt on this machine and check it is an intact etcd snapshot;
-                             with -o, also write the plaintext (it holds every Secret of the cluster)
-
-examples:
-  pk-metal backup now lab
+Restoring is pk-metal restore; https://metal.platform-kit.org/operate/day-2/restore-etcd/ walks through it.`,
+		Example: `  pk-metal backup now lab
   pk-metal backup list lab
-  pk-metal backup get lab-daily-20261124-060000 -o lab.db.age
-  pk-metal backup decrypt lab-daily-20261124-060000 --identity ~/.config/age/keys.txt
+  pk-metal backup get lab-daily-20261124-060000 --to-file lab.db.age
+  pk-metal backup decrypt lab-daily-20261124-060000 --identity ~/.config/age/keys.txt`,
+	}
 
-Restoring is pk-metal restore; https://metal.platform-kit.org/operate/day-2/restore-etcd/ walks through it.`
-}
-
-func backupCmd(args []string) {
-	sub, rest := subcommand("backup", args)
-	fs := newFlags("backup " + sub)
-	addGlobalFlags(fs)
-	ctx, stop := signalContext()
-	defer stop()
-	switch sub {
-	case "now":
-		wait := fs.Duration("wait", 35*time.Minute, "how long to wait until the snapshot is stored and verified (0: do not wait)")
-		parseFlags(fs, rest)
-		if fs.NArg() != 1 {
-			badUsage(fs, "give exactly one TalosCluster or EtcdBackupPolicy")
+	now := &cobra.Command{Use: "now <cluster>",
+		Short: "take a snapshot now, and wait until it is stored and verified"}
+	wait := now.Flags().Duration("wait", 35*time.Minute, "how long to wait until the snapshot is stored and verified (0: do not wait)")
+	now.RunE = func(_ *cobra.Command, pos []string) error {
+		if len(pos) != 1 {
+			return cobratree.Usagef("give exactly one TalosCluster or EtcdBackupPolicy")
 		}
-		cl := mustClient()
-		name, err := backupNow(ctx, cl, fs.Arg(0), time.Now(), os.Stdout)
-		if err != nil {
-			die(err)
-		}
-		if *wait > 0 {
+		return onCluster(func(ctx context.Context, cl client.Client) error {
+			name, err := backupNow(ctx, cl, pos[0], time.Now(), os.Stdout)
+			if err != nil || *wait <= 0 {
+				return err
+			}
 			wctx, cancel := context.WithTimeout(ctx, *wait)
 			defer cancel()
-			if err := waitSnapshot(wctx, cl, name, time.Second, os.Stdout); err != nil {
-				die(err)
-			}
-		}
-	case "list":
-		parseFlags(fs, rest)
-		if fs.NArg() > 1 {
-			badUsage(fs, "give at most one TalosCluster")
-		}
-		if err := listSnapshots(ctx, mustClient(), fs.Arg(0), time.Now(), os.Stdout, os.Stderr); err != nil {
-			die(err)
-		}
-	case "get":
-		out := fs.String("o", "", "file to write the encrypted snapshot to (required; it must not exist)")
-		parseFlags(fs, rest)
-		if fs.NArg() != 1 || *out == "" {
-			badUsage(fs, "give one snapshot and -o <file>")
-		}
-		if err := getCiphertext(ctx, mustClient(), fs.Arg(0), *out, os.Stdout); err != nil {
-			die(err)
-		}
-	case "decrypt":
-		in := fs.String("in", "", "decrypt this file instead of downloading the snapshot")
-		identity := fs.String("identity", "", "age identity file (required): the secret key, as age-keygen writes it")
-		out := fs.String("o", "", "also write the plaintext snapshot here (mode 0600; it must not exist)")
-		parseFlags(fs, rest)
-		if *identity == "" || (fs.NArg() == 1) == (*in != "") || fs.NArg() > 1 {
-			badUsage(fs, "give --identity and either one snapshot or --in <file>")
-		}
-		var cl client.Client
-		if fs.NArg() == 1 {
-			cl = mustClient()
-		}
-		if err := decryptSnapshot(ctx, cl, fs.Arg(0), *in, *identity, *out, os.Stdout); err != nil {
-			die(err)
-		}
+			return waitSnapshot(wctx, cl, name, time.Second, os.Stdout)
+		})
 	}
+
+	list := &cobra.Command{Use: "list [<cluster>]",
+		Short: "list the snapshots, newest first",
+		Long: `RECIPIENTS shows the last 8 characters of each age public key that a
+snapshot is encrypted to. Compare them with: age-keygen -y <identity file>`,
+		RunE: func(_ *cobra.Command, pos []string) error {
+			if len(pos) > 1 {
+				return cobratree.Usagef("give at most one TalosCluster")
+			}
+			cluster := ""
+			if len(pos) == 1 {
+				cluster = pos[0]
+			}
+			return onCluster(func(ctx context.Context, cl client.Client) error {
+				return listSnapshots(ctx, cl, cluster, time.Now(), os.Stdout, os.Stderr)
+			})
+		}}
+
+	get := &cobra.Command{Use: "get <snapshot> --to-file <file>",
+		Short: "download the encrypted snapshot from an s3 sink",
+		Long:  "A snapshot in a pvc sink cannot be downloaded: the error names the page that has the commands to copy it."}
+	getOut := get.Flags().String("to-file", "", "file to write the encrypted snapshot to (required; it must not exist)")
+	get.RunE = func(_ *cobra.Command, pos []string) error {
+		if len(pos) != 1 || *getOut == "" {
+			return cobratree.Usagef("give one snapshot and --to-file <file>")
+		}
+		return onCluster(func(ctx context.Context, cl client.Client) error {
+			return getCiphertext(ctx, cl, pos[0], *getOut, os.Stdout)
+		})
+	}
+
+	decrypt := &cobra.Command{Use: "decrypt (<snapshot> | --in <file.age>) --identity <file> [--plaintext-file <file.db>]",
+		Short: "decrypt a snapshot on this machine and check that it is intact",
+		Long: `decrypt checks that the plaintext is an intact etcd snapshot. With
+--plaintext-file, it also writes the plaintext: it holds every Secret of the
+cluster.`}
+	in := decrypt.Flags().String("in", "", "decrypt this file instead of downloading the snapshot")
+	identity := decrypt.Flags().String("identity", "", "age identity file (required): the secret key, as age-keygen writes it")
+	out := decrypt.Flags().String("plaintext-file", "", "also write the plaintext snapshot here (mode 0600; it must not exist)")
+	decrypt.RunE = func(_ *cobra.Command, pos []string) error {
+		if *identity == "" || (len(pos) == 1) == (*in != "") || len(pos) > 1 {
+			return cobratree.Usagef("give --identity and either one snapshot or --in <file>")
+		}
+		if *in != "" {
+			// A file on this machine: the cluster is not read.
+			ctx, stop := signalContext()
+			defer stop()
+			return decryptSnapshot(ctx, nil, "", *in, *identity, *out, os.Stdout)
+		}
+		return onCluster(func(ctx context.Context, cl client.Client) error {
+			return decryptSnapshot(ctx, cl, pos[0], "", *identity, *out, os.Stdout)
+		})
+	}
+
+	cmd.AddCommand(now, list, get, decrypt)
+	return cmd
 }
 
 // policyFor finds the backup policy a name means: a policy of that name, or

@@ -8,7 +8,6 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -20,7 +19,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/GSI-HPC/go-clikit/termtext"
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"github.com/dennisklein/platform-kit/metal/internal/asset"
 	"github.com/dennisklein/platform-kit/metal/internal/bmc"
@@ -48,7 +50,7 @@ type bmcFlags struct {
 	caFile   *string
 }
 
-func connectFlags(fs *flag.FlagSet) bmcFlags {
+func connectFlags(fs *pflag.FlagSet) bmcFlags {
 	return bmcFlags{
 		user:     fs.String("user", "admin", "BMC username (password via PK_METAL_BMC_PASSWORD)"),
 		insecure: fs.Bool("insecure", false, "skip TLS verification of the BMC (prefer --bmc-ca)"),
@@ -113,53 +115,69 @@ func mustConnect(ctx context.Context, endpoint string, f bmcFlags, readOnly bool
 	return c
 }
 
-func inventoryCmd(args []string) {
-	fs := newFlags("inventory")
+func inventoryCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "inventory [flags] <bmc-url>",
+		Short:   "read the hardware inventory of a BMC and print it as YAML",
+		GroupID: groupReads,
+	}
+	fs := cmd.Flags()
 	address := fs.String("address", "", "address label for the fact file (default: endpoint host)")
 	system := fs.String("system", "", "system id to describe (default: the BMC's only system)")
 	bf := connectFlags(fs)
-	parseFlags(fs, args)
-	if fs.NArg() != 1 {
-		badUsage(fs, "give exactly one BMC URL, for example https://10.0.0.5")
-	}
-	endpoint := fs.Arg(0)
-	if *address == "" {
-		*address = endpointHost(endpoint)
-	}
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		if len(args) != 1 {
+			return cobratree.Usagef("give exactly one BMC URL, for example https://10.0.0.5")
+		}
+		endpoint := args[0]
+		if *address == "" {
+			*address = endpointHost(endpoint)
+		}
 
-	ctx, stop := signalContext()
-	defer stop()
-	c := mustConnect(ctx, endpoint, bf, true, nil) // inventory is read-only by construction
-	defer c.Close()
-	facts, err := inventory.Gather(ctx, c)
-	if err != nil {
-		die(err)
+		ctx, stop := signalContext()
+		defer stop()
+		c := mustConnect(ctx, endpoint, bf, true, nil) // inventory is read-only by construction
+		defer c.Close()
+		facts, err := inventory.Gather(ctx, c)
+		if err != nil {
+			die(err)
+		}
+		if facts, err = facts.Pick(*system); err != nil {
+			die(err)
+		}
+		inventory.Write(os.Stdout, *address, time.Now(), facts)
+		return nil
 	}
-	if facts, err = facts.Pick(*system); err != nil {
-		die(err)
-	}
-	inventory.Write(os.Stdout, *address, time.Now(), facts)
+	return cmd
 }
 
-func checkCmd(args []string) {
-	fs := newFlags("check")
+func checkCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "check [flags] <bmc-url>",
+		Short:   "test that a BMC answers; list its virtual media and systems",
+		GroupID: groupReads,
+	}
+	fs := cmd.Flags()
 	bf := connectFlags(fs)
-	parseFlags(fs, args)
-	if fs.NArg() != 1 {
-		badUsage(fs, "give exactly one BMC URL, for example https://10.0.0.5")
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		if len(args) != 1 {
+			return cobratree.Usagef("give exactly one BMC URL, for example https://10.0.0.5")
+		}
+		ctx, stop := signalContext()
+		defer stop()
+		c := mustConnect(ctx, args[0], bf, true, nil) // check is read-only by construction
+		why, err := check(ctx, c, os.Stdout)
+		_ = c.Close() // ends the session before an exit, which runs no defers
+		if err != nil {
+			dief("check failed: %v", err)
+		}
+		if why != "" {
+			dief("not installable: %s", why)
+		}
+		fmt.Println("check:    OK (read-only)")
+		return nil
 	}
-	ctx, stop := signalContext()
-	defer stop()
-	c := mustConnect(ctx, fs.Arg(0), bf, true, nil) // check is read-only by construction
-	why, err := check(ctx, c, os.Stdout)
-	_ = c.Close() // ends the session before an exit, which runs no defers
-	if err != nil {
-		dief("check failed: %v", err)
-	}
-	if why != "" {
-		dief("not installable: %s", why)
-	}
-	fmt.Println("check:    OK (read-only)")
+	return cmd
 }
 
 // check reads a BMC and writes the facts that an install of the operator
@@ -218,42 +236,45 @@ func orDash(s string) string {
 	return s
 }
 
-func simCmd(args []string) {
-	sub, rest := subcommand("sim", args)
-	if sub == "fleet" {
-		simFleetCmd(rest)
-		return
+func simCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "sim",
+		Short:   "run simulated BMCs: serve one, or a fleet with a VM behind each",
+		GroupID: groupReads,
 	}
-	fs := newFlags("sim serve")
+	serve := &cobra.Command{Use: "serve [flags]", Short: "serve one simulated BMC (Redfish) for tests and demos", Args: cobra.NoArgs}
+	fs := serve.Flags()
 	fixture := fs.String("fixture", "generic",
 		"embedded fixture name ("+strings.Join(sim.Fixtures(), ", ")+") or a path to a fixture YAML")
 	listen := fs.String("listen", "127.0.0.1:8000", "listen address")
 	serveTLS := fs.Bool("tls", false, "serve HTTPS with an ephemeral self-signed certificate (what spec.address requires)")
 	verbose := fs.Bool("verbose", false, "log every request (default: only state-changing ones)")
-	parseFlags(fs, rest)
-
-	f, err := sim.LoadFixture(*fixture)
-	if err != nil {
-		die(err)
+	serve.RunE = func(*cobra.Command, []string) error {
+		f, err := sim.LoadFixture(*fixture)
+		if err != nil {
+			die(err)
+		}
+		st := sim.NewState(f)
+		// Bind BEFORE logging, so the "serving" line means the listener is really up.
+		ln, err := simListen(*listen, st, *serveTLS)
+		if err != nil {
+			die(err)
+		}
+		scheme := "http"
+		if *serveTLS {
+			scheme = "https"
+		}
+		account := "no accounts, open"
+		if len(f.Accounts) > 0 {
+			// A fixture value, not a secret: the factory account is how anybody
+			// gets in at all.
+			account = "account " + f.Accounts[0].Username + " / " + f.Accounts[0].Password
+		}
+		log.Printf("sim: serving %s (%s) on %s://%s/redfish/v1 (%s)", f.Name, f.Vendor, scheme, ln.Addr(), account)
+		return http.Serve(ln, logRequests(sim.NewServer(st), "sim", *verbose))
 	}
-	st := sim.NewState(f)
-	// Bind BEFORE logging, so the "serving" line means the listener is really up.
-	ln, err := simListen(*listen, st, *serveTLS)
-	if err != nil {
-		die(err)
-	}
-	scheme := "http"
-	if *serveTLS {
-		scheme = "https"
-	}
-	account := "no accounts, open"
-	if len(f.Accounts) > 0 {
-		// A fixture value, not a secret: the factory account is how anybody
-		// gets in at all.
-		account = "account " + f.Accounts[0].Username + " / " + f.Accounts[0].Password
-	}
-	log.Printf("sim: serving %s (%s) on %s://%s/redfish/v1 (%s)", f.Name, f.Vendor, scheme, ln.Addr(), account)
-	die(http.Serve(ln, logRequests(sim.NewServer(st), "sim", *verbose)))
+	cmd.AddCommand(serve, simFleetCmd())
+	return cmd
 }
 
 // simListen binds addr. With serveTLS the listener presents the certificate

@@ -1,6 +1,6 @@
 ---
 title: Global flags
-description: The flags that all pk-metal commands that talk to the cluster accept.
+description: The flags that all pk-metal commands accept, and that select the cluster.
 type: cli
 eyebrow: Reference · pk-metal
 xref: { cat: cli, id: global-flags }
@@ -37,9 +37,11 @@ They follow the rules of `kubectl`.
 
 ## Where to put them
 
-Put the global flags before the command or after it.
-A command that does not talk to the cluster ignores the flags before it, and refuses them after it.
+Put the global flags before the command or after it. The two forms are equal.
 The flags of a command can also come after its arguments. After `--`, each word is an argument.
+
+A long flag has two dashes, as in `kubectl`: `--context`. A short flag has one dash: `-n`.
+The program reads `-context` as a group of short flags, and it stops with an error.
 
 <Terminal
 title="global flags"
@@ -50,9 +52,9 @@ text={`
 `}
 />
 
-## Commands that accept them
+## Commands that use them
 
-A command that talks to the Kubernetes API accepts the global flags. Its page shows the badge "needs the cluster".
+All commands accept the global flags. A command that talks to the Kubernetes API uses them. Its page shows the badge "needs the cluster". The other commands ignore them.
 
 <Callout type="note">
 Give [](cli:pivot) the source cluster with the global flags. Give it the target cluster with `--to` and `--to-context`.

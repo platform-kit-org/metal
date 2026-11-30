@@ -1304,12 +1304,39 @@ boot_ids() {
     .items[] | "\(.metadata.name) \(.status.nodeInfo.bootID)"' | sort
 }
 
+# Prints one line for each TalosNode that the operator does not see on a
+# Talos release: "<node> runs <release>".
+nodes_not_on_release() {
+  local release=$1
+  kubectl get talosnodes --output json | jq -r --arg v "$release" '
+    .items[] | select(.status.version != $v) | "\(.metadata.name) runs \(.status.version // "an unknown release")"'
+}
+
+# Waits until the operator sees each TalosNode on a Talos release. The field
+# status.version is what the operator saw on its last check-in. It is empty
+# while a machine does not answer, and a machine can refuse a connection for
+# a moment after the reboot of an upgrade. So one read immediately after the
+# rollout is not the proof. A machine that stays on a different release, or
+# that does not answer, fails after the wait.
+wait_release() {
+  local release=$1 timeout=$2 other
+  local deadline=$((SECONDS + timeout))
+  while true; do
+    # A read that fails is not a proof. The loop reads again.
+    if other=$(nodes_not_on_release "$release") && [[ -z $other ]]; then
+      return 0
+    fi
+    (( SECONDS < deadline )) || return 1
+    sleep 5
+  done
+}
+
 # Day 2: a Talos upgrade through a rollout. The lab must have come up on an
 # older release (PK_LAB_TALOS); this upgrades it to the release the spec
 # names, with pk-metal upgrade, and checks that every machine runs it after.
 day2_upgrade() {
   local lab_dir=$1 gen=$2 timeout=$3 spec=$4
-  local cluster_name target current name stale
+  local cluster_name target current name
   require_cluster "$lab_dir"
   cluster_name=$(lab_value "$gen" TALOS_CLUSTER)
   target=$(yq -r '.cluster.talosVersion' "$spec")
@@ -1324,10 +1351,8 @@ day2_upgrade() {
   KUBECONFIG=$lab_dir/admin.kubeconfig "$PK_METAL" upgrade --wait 5m talos "$cluster_name" "$target" >&2
   name=$(rollout_wait_proposed "$cluster_name" TalosUpgrade 300)
   rollout_through "$lab_dir" "$name" "$timeout"
-  stale=$(kubectl get talosnodes --output json | jq -r --arg v "$target" '
-    .items[] | select(.status.version != $v) | "\(.metadata.name) runs \(.status.version // "an unknown release")"')
-  [[ -z $stale ]] || die "rollout $name completed, but not every node runs Talos $target:
-$stale"
+  wait_release "$target" 180 || die "rollout $name completed, but not every node runs Talos $target:
+$(nodes_not_on_release "$target" || echo "the kind cluster does not answer")"
   echo "every node runs Talos $target" >&2
 }
 

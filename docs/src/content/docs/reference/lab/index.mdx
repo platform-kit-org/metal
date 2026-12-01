@@ -23,8 +23,8 @@ Only the hardware is simulated.
   <dd>[](lab:up)</dd>
   <dt>Default size</dt>
   <dd>One control plane and two workers. Change it with [`PK_LAB_NODES`](lab:page/lab-yaml#pk_lab_nodes).</dd>
-  <dt>Management cluster</dt>
-  <dd>A kind cluster with the name `pk-metal`. It runs the operator.</dd>
+  <dt>Clusters</dt>
+  <dd>The kind cluster `pk-metal` runs the operator. The operator installs the Talos cluster `lab`, and after a pivot also `work`. See [The clusters of the lab](#the-clusters-of-the-lab).</dd>
   <dt>Machines</dt>
   <dd>`node-1`, `node-2`, and so on. Each one is a QEMU virtual machine with a [simulated BMC](lab:page/simulated-bmc).</dd>
   <dt>Network</dt>
@@ -58,6 +58,23 @@ Only the hardware is simulated.
   <dd>The workstation has the address `10.77.0.1` on it. Each machine connects through one tap. The machines go to the outside through NAT.</dd>
 </dl>
 
+## The clusters of the lab
+
+The lab has up to three clusters. The role of a cluster depends on the workflow, see [](concept:cluster-workflows).
+
+| Cluster | Files in `.lab/` | [Workflow 1](concept:cluster-workflows#install-workload-clusters) | [Workflow 2](concept:cluster-workflows#make-a-new-management-cluster) |
+| --- | --- | --- | --- |
+| kind `pk-metal` | `kubeconfig` | The management cluster | The bootstrap cluster |
+| Talos `lab`, the first cluster | `first.kubeconfig`, `first.talosconfig` | A workload cluster | The management cluster after the pivot |
+| Talos `work`, the second cluster | `second.kubeconfig`, `second.talosconfig` | Not used | A workload cluster |
+
+[](lab:pivot) moves the operator onto `lab`, deletes the kind cluster and installs `work`. After the pivot, `kubeconfig` points to `lab`.
+The name `pk-metal` has three uses: the product, the kind cluster and the namespace of the operator.
+The fields `cluster.name` and `workload.name` of [lab.yaml](lab:page/lab-yaml) set the names of the Talos clusters. The names of the files do not change.
+
+The tutorials [](tut:lab-first-cluster), [](tut:lab-day-2), [](tut:lab-scaling) and [](tut:lab-disaster-recovery) use workflow 1.
+The tutorial [](tut:lab-pivot) uses workflow 2.
+
 ## Addresses and ports
 
 The lab tool makes the network and gives each machine its address. The page [](lab:page/network) describes the bridge and the firewall rules.
@@ -69,7 +86,7 @@ The operator and its clusters use these addresses and ports on that network.
 | `10.77.0.1` | `30443` | Media store of the operator, HTTPS | The simulated BMCs |
 | `10.77.0.1` | `5000` | Image registry, only for [](lab:pivot) | The first Talos cluster |
 | `127.0.0.1` | `8440` | [State endpoint](lab:page/simulated-bmc#state-endpoint), HTTP | [](lab:top) |
-| `10.77.0.10` | `6443` | Kubernetes API of the cluster. The second cluster uses `10.77.0.9`. | You, the operator |
+| `10.77.0.10` | `6443` | Kubernetes API of the first Talos cluster. The second Talos cluster uses `10.77.0.9`. | You, the operator |
 | `10.77.0.<10+n>` | `50000` | Talos API of machine `n` | `talosctl`, the operator |
 
 The BMCs and the media port listen on the bridge address only. They do not answer on the other interfaces of the workstation.
@@ -84,7 +101,8 @@ After a pivot, the BMCs get the boot media from the first control plane, at `htt
 | Talos install and cluster | The same | The same |
 | Machine | QEMU virtual machine with OVMF | Server |
 | BMC | Simulated Redfish service | BMC of the server |
-| Management cluster | kind | A small cluster, then the cluster after a [pivot](concept:pivot-model) |
+| Management cluster | The kind cluster `pk-metal` | A cluster that you have. To make a new one, a bootstrap cluster and a [pivot](concept:pivot-model). |
+| Talos clusters | `lab` and `work` | The clusters of your site |
 
 ## How the lab starts
 
@@ -105,7 +123,8 @@ All files are below `.lab/`. Set [`PK_LAB_DIR`](lab:page/lab-yaml#environment-va
 | --- | --- |
 | `generated/` | The files that [](lab:render) writes from `lab/lab.yaml`. Do not edit them. |
 | `kubeconfig` | The kubeconfig of the management cluster. |
-| `first.kubeconfig`, `first.talosconfig` | The access files of the Talos cluster. [](lab:kubeconfig) writes them. |
+| `first.kubeconfig`, `first.talosconfig` | The access files of the first Talos cluster. [](lab:kubeconfig) writes them. |
+| `second.kubeconfig`, `second.talosconfig` | The access files of the second Talos cluster. [](lab:pivot) writes them. |
 | `deploy/` | The generated deployment of the operator and the Talos secrets bundle. |
 | `state/<machine>/` | The disk, the firmware variables and `console.log` of each machine. |
 | `cache/` | Installer images. The fleet downloads each image one time. |

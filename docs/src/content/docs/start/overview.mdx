@@ -11,6 +11,10 @@ import Callout from '@platform-kit/docs/components/Callout.astro';
 pk-metal is a Kubernetes operator. It runs in a small management cluster.
 It reads the objects that you write, and it changes the machines to agree with them.
 
+In most day-to-day work, the operator installs workload clusters from a management cluster that you have.
+To make a new management cluster, the operator installs a Talos cluster and then moves onto it.
+[](concept:cluster-workflows) shows the two workflows.
+
 <Callout type="note">
 pk-metal has no release yet, and the automatic tests use simulated BMCs. Read [](ref:status) before you plan with it.
 </Callout>
@@ -35,7 +39,7 @@ pk-metal has no release yet, and the automatic tests use simulated BMCs. Read []
 | Release a machine | You delete the claim. The operator wipes the disk and frees the machine. | [](concept:release-and-wipe) |
 | BIOS settings, firmware, BMC accounts and certificates | Profiles for sets of machines. | [](concept:convergence) |
 | Limit changes to a schedule | Maintenance windows hold approved operations. | [](kind:MaintenanceWindow) |
-| Move the operator onto a cluster that it built | One command copies the objects. No machine changes. | [](concept:pivot-model) |
+| Move the operator onto a cluster that it built | Only to make a new management cluster. One command copies the objects. No machine changes. | [](concept:pivot-model) |
 | Watch the fleet | Metrics, alert rules, a status command and a live view. | [](concept:observability) |
 
 [](howto:day-2) has the tasks.

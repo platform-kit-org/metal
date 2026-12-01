@@ -13,6 +13,7 @@ import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
 A pivot moves the operator and its state to another cluster, like `clusterctl move` in Cluster API.
 All state is API objects, so the move is a copy of objects in a fixed sequence. No machine changes.
+A pivot is necessary only when you make a new management cluster. It is step 3 of that workflow, see [](concept:cluster-workflows).
 
 <Figure title="The copy sequence: ConfigMaps and Secrets, then Assets and profiles, then Hosts, then HostClaims and HostOperations, then Talos objects and windows, then all other kinds of the two groups." caption="Owners and referenced objects go first. A second pass fills owners that come later." width={720} height={110} wide>
   <Box x={5} y={30} w={110} h={54} label="1 Secrets" sub="ConfigMaps" />

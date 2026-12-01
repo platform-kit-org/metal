@@ -37,7 +37,7 @@ It reads the objects that you write and changes the machines through their BMCs.
 
 <dl>
   <dt>Management cluster</dt>
-  <dd>The Kubernetes cluster that runs the operator. It holds all state as API objects. First a kind cluster, later the Talos cluster that the operator built, see [](concept:pivot-model).</dd>
+  <dd>The Kubernetes cluster that runs the operator. It holds all state as API objects. In most day-to-day work, it exists already. To make a new one, start with a kind cluster and move the operator onto the Talos cluster that it built, see [](concept:cluster-workflows).</dd>
   <dt>Manager</dt>
   <dd>The one process that runs all controllers. One replica holds the leader lease.</dd>
   <dt>BMC</dt>

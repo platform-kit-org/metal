@@ -8,7 +8,7 @@
 # The minor of each base is pinned and the patch floats, like the toolchain in
 # mise.toml. distroless publishes no versioned tags, so that one floats within
 # its Debian release.
-FROM golang:1.26 AS build
+FROM golang:1.27 AS build
 ARG VERSION=dev
 WORKDIR /src
 # The image's own Go, never a downloaded one: a toolchain fetch inside a build

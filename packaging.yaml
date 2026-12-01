@@ -1,0 +1,14 @@
+# The relations of the package pk-metal, for the packages of the site
+# (platform-kit.org/packages). The release workflow of kit copies this file
+# into release.json. The schema is
+# https://kit.platform-kit.org/schemas/packaging.schema.json.
+#
+# pk-metal is one static program. It reads a kubeconfig and talks to the API
+# server and to the BMCs itself, so it needs no other package. A change that
+# needs a package, or a newer version of one, changes this file in the same
+# pull request:
+#   requires:
+#     - name: <package>
+#       version: ">= <version>"
+requires: []
+recommends: []

@@ -1,0 +1,71 @@
+# The settings of GoReleaser for pk-metal. The release workflow of kit runs
+# GoReleaser (the open source edition) with this file, and so does
+# `mise run release:snapshot`. It starts from harness/goreleaser.example.yaml
+# of kit; the page reference/release-workflow of kit tells which settings are
+# part of the contract. The manager is not here: it is only in the image.
+version: 2
+project_name: pk-metal
+before:
+  hooks:
+    # The shell completions and the man pages. The script takes the time
+    # of the commit as the date of the man pages.
+    - hack/release-files.sh .cache/release-files {{ .Tag }}
+builds:
+  - id: pk-metal
+    main: ./cmd/pk-metal
+    binary: pk-metal
+    env: [CGO_ENABLED=0]
+    goos: [linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    # pk-metal version prints the tag of the release, for example v0.1.0.
+    # TestReleaseLdflagsNameVariables checks that each -X names a variable.
+    ldflags: ["-s -w -X main.version={{ .Tag }}"]
+    # The time of the commit, not the time of the build: the same commit gives
+    # the same program.
+    mod_timestamp: "{{ .CommitTimestamp }}"
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    builds_info:
+      mtime: "{{ .CommitDate }}"
+    # The paths in the archive are fixed. The packages of the site install
+    # each file from them:
+    #   pk-metal
+    #   LICENSE, README.md, CHANGELOG.md
+    #   completions/pk-metal.bash, completions/pk-metal.zsh, completions/pk-metal.fish
+    #   manpages/pk-metal.1, manpages/pk-metal-<command>.1, ...
+    files:
+      - src: LICENSE
+        info: { mtime: "{{ .CommitDate }}" }
+      - src: README.md
+        info: { mtime: "{{ .CommitDate }}" }
+      # The notes of the release. The workflow writes them to this file.
+      - src: "{{ .Env.PK_RELEASE_NOTES }}"
+        dst: CHANGELOG.md
+        info: { mtime: "{{ .CommitDate }}" }
+      - src: .cache/release-files/completions/*
+        dst: completions
+        strip_parent: true
+        info: { mtime: "{{ .CommitDate }}" }
+      - src: .cache/release-files/manpages/*
+        dst: manpages
+        strip_parent: true
+        info: { mtime: "{{ .CommitDate }}" }
+sboms:
+  - id: spdx
+    artifacts: archive
+    documents: ['{{ trimsuffix .ArtifactName ".tar.gz" }}.spdx.json']
+    args: ["$artifact", "--output", "spdx-json=$document"]
+  - id: cyclonedx
+    artifacts: archive
+    documents: ['{{ trimsuffix .ArtifactName ".tar.gz" }}.cdx.json']
+    args: ["$artifact", "--output", "cyclonedx-json=$document"]
+# The workflow of kit makes checksums.txt over all files, and the release
+# itself.
+checksum:
+  disable: true
+changelog:
+  disable: true
+release:
+  disable: true

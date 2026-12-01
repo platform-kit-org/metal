@@ -23,8 +23,8 @@ The command takes no arguments and has no flags.
 
 ## What it does
 
-The build writes the version into the binary. A binary from a release prints the release tag.
-A binary that you build without a tag prints `dev`.
+The build writes the version into the binary. A binary from a release, or from the image of a release, prints the tag of the release.
+`mise run build` and `mise run image` write the commit of your clone. A binary that you build with `go build` prints `dev`.
 
 ## Examples
 
@@ -47,5 +47,6 @@ The command reads and writes no object. It does not talk to the cluster or to a 
 ## Related
 
 - [](cli:index)
+- [](ref:releases) tells how to get the program of a release.
 - [](howto:collect-diagnostics) asks for the version of the program.
 - [](cli:approve) can show `unknown step` when the program is older than the operator. Then install a newer program.

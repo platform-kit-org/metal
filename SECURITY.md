@@ -25,7 +25,17 @@ maintainers answer in the private report.
 
 ## Supported versions
 
-There is no release. Fixes go to the `main` branch only.
+Before v1.0.0, only the newest release gets fixes. A fix goes to the `main`
+branch and comes in a new patch release. The notes of that release have a
+Security section.
+
+## Verify a release
+
+Each release has checksums with an OpenPGP signature by the release key of
+platform-kit, the SLSA provenance and SBOM attestations. The page
+[Releases](https://metal.platform-kit.org/project/releases/#verify-a-release)
+gives the commands. The release docs of platform-kit give the fingerprint of
+the key: <https://platform-kit.org/docs/>.
 
 ## Scope
 

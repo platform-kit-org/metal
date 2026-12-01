@@ -211,13 +211,13 @@ run = "lab/lab.sh status"
 description = "Live view of the lab: each machine's BMC, VM, operation and node; keys approve, hold and retry"
 depends = ["build", "build:pk-lab"]
 # The fleet serves its state on loopback (pk-lab sim fleet --state-listen). The
-# workload cluster's kubeconfig exists once lab:kubeconfig ran; top shows the
+# first Talos cluster's kubeconfig exists once lab:kubeconfig ran; top shows the
 # kubelets' Ready state only then.
 run = '''
 lab=${PK_LAB_DIR:-.lab}
 [ -s "$lab/kubeconfig" ] || { echo "lab:top: $lab/kubeconfig is missing. Bring the lab up: mise run lab:up" >&2; exit 1; }
-if [ -s "$lab/workload.kubeconfig" ]; then
-  exec bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:8440/state --workload-kubeconfig "$lab/workload.kubeconfig"
+if [ -s "$lab/first.kubeconfig" ]; then
+  exec bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:8440/state --workload-kubeconfig "$lab/first.kubeconfig"
 fi
 exec bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:8440/state
 '''
@@ -225,7 +225,7 @@ exec bin/pk-metal --kubeconfig "$lab/kubeconfig" top --fleet http://127.0.0.1:84
 [tasks."lab:radar"]
 description = "Open Skyhook Radar on the lab's clusters: the kind cluster and every Talos cluster whose kubeconfig lab:kubeconfig wrote; extra flags pass through (--port 9281)"
 # Radar merges the files of a colon-separated KUBECONFIG and lists each context in its
-# header picker. Only files that exist go in: the workload kubeconfig appears once the
+# header picker. Only files that exist go in: first.kubeconfig appears once the
 # first Talos cluster is up, the second one after lab:pivot. lab:kubeconfig runs first
 # (quietly, and its failure does not matter) so that a rebuilt cluster does not leave a
 # stale file.
@@ -234,7 +234,7 @@ lab=$(cd "${PK_LAB_DIR:-.lab}" 2>/dev/null && pwd) || { echo "lab:radar: there i
 command -v kubectl-radar >/dev/null || { echo "lab:radar: kubectl-radar is not on PATH; install it: mise install" >&2; exit 1; }
 [ -s "$lab/kubeconfig" ] && lab/lab.sh kubeconfig >/dev/null 2>&1 || true
 files=
-for name in kubeconfig workload.kubeconfig second.kubeconfig; do
+for name in kubeconfig first.kubeconfig second.kubeconfig; do
   [ -s "$lab/$name" ] || { echo "lab:radar: no $lab/$name yet, so its cluster is not listed" >&2; continue; }
   files=${files:+$files:}$lab/$name
 done
@@ -252,7 +252,7 @@ description = "Apply manifests as a member of the admin group the claim policy a
 run = "lab/lab.sh apply"
 
 [tasks."lab:kubeconfig"]
-description = "Write the workload cluster's kubeconfig and talosconfig to .lab/"
+description = "Write the first Talos cluster's kubeconfig and talosconfig to .lab/ (first.kubeconfig, first.talosconfig)"
 run = "lab/lab.sh kubeconfig"
 
 [tasks."lab:wait"]

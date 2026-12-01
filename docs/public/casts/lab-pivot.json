@@ -49,7 +49,7 @@
   },
   {
    "at": 9.85,
-   "out": "  the operator's cluster: .lab/kubeconfig (also .lab/workload.kubeconfig)"
+   "out": "  the operator's cluster: .lab/kubeconfig (also .lab/first.kubeconfig)"
   },
   {
    "at": 10.1,

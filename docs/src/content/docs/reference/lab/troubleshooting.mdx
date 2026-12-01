@@ -167,7 +167,7 @@ The disk of `node-1` holds the moved operator. A new kind cluster with an operat
 Talos has no shell and no SSH. Use `talosctl`. [](lab:kubeconfig) writes the talosconfig.
 
 ```sh
-export TALOSCONFIG=$PWD/.lab/talosconfig
+export TALOSCONFIG=$PWD/.lab/first.talosconfig
 ```
 
 | Command | Shows |
@@ -209,7 +209,7 @@ The directory contains no Secret values, no kubeconfig and no disks. You can att
 | `secrets-list.txt` | The names and types of the Secrets. No values. |
 | `operator.log`, `operator-previous.log` | The log of the manager, and the log before its last restart |
 | `imager.log` | The log of the installer builds for one-slot BMCs. It does not contain the machine config. |
-| `workload.txt` | The nodes and pods of the Talos cluster |
+| `first.txt` | The nodes and pods of the Talos cluster |
 
 For a real site, see [](howto:collect-diagnostics).
 

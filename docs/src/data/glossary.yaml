@@ -366,18 +366,18 @@ terms:
     domain: k8s
     forms: [management cluster, management clusters]
     see: concept:architecture
-    related: [workload-cluster, pivot, kind-tool]
+    related: [workload-cluster, bootstrap-cluster, pivot, kind-tool]
     def: >-
       The Kubernetes cluster that runs the operator and keeps all its objects.
-      At first it is often a kind cluster. A pivot moves the operator to another
-      cluster.
+      In most day-to-day work, the operator installs workload clusters from it.
+      A pivot moves the operator to a new management cluster.
 
   - id: workload-cluster
     term: workload cluster
     kind: noun
     domain: k8s
     forms: [workload cluster, workload clusters]
-    see: concept:architecture
+    see: concept:cluster-workflows
     related: [management-cluster, taloscluster]
     def: >-
       A Talos cluster that the operator installs on the machines. Your
@@ -1689,12 +1689,12 @@ terms:
     kind: noun
     domain: ops
     forms: [bootstrap cluster, bootstrap clusters, source cluster]
-    see: concept:pivot-model
+    see: concept:cluster-workflows
     related: [pivot, target-cluster, kind-tool]
     def: >-
       A small, temporary Kubernetes cluster, often kind on a workstation. The
       operator starts in it and installs the first Talos cluster. In a pivot it
-      is the source cluster.
+      is the source cluster. You need it only to make a new management cluster.
 
   - id: target-cluster
     term: target cluster

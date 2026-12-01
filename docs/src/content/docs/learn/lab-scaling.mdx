@@ -79,7 +79,7 @@ The unattended task [](lab:scale) does all steps without your hands, and it exam
 
    ```sh
    export KUBECONFIG=$PWD/.lab/kubeconfig
-   export TALOSCONFIG=$PWD/.lab/talosconfig
+   export TALOSCONFIG=$PWD/.lab/first.talosconfig
    ```
 
 [](lab:up) wrote `.lab/admin.kubeconfig` for a second user, `lab-admin`, who is a member of the admin group. The admin of kind is not a member.
@@ -165,7 +165,7 @@ The Hosts `pklab0002` and `pklab0003` are `Available`.
    ```
 
 <Checkpoint>
-etcd has three members and no learner. `kubectl --kubeconfig .lab/workload.kubeconfig get nodes` shows five `Ready` nodes.
+etcd has three members and no learner. `kubectl --kubeconfig .lab/first.kubeconfig get nodes` shows five `Ready` nodes.
 </Checkpoint>
 
 ### 4. Remove a worker

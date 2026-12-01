@@ -23,6 +23,7 @@ The result is a Kubernetes cluster that the operator installed through simulated
 - Three QEMU virtual machines, each with a simulated BMC.
 - A Talos cluster with one control plane and two workers.
 
+The kind cluster is the management cluster, and the Talos cluster is a workload cluster. This is the usual workflow, see [](concept:cluster-workflows).
 [](lab:page/index) shows what runs where.
 
 ## Time and prerequisites
@@ -123,7 +124,7 @@ Each tile shows `Provisioned` and `Ready`. The cluster line shows `Bootstrapped`
 3. Show the nodes.
 
    ```sh
-   kubectl --kubeconfig .lab/workload.kubeconfig get nodes
+   kubectl --kubeconfig .lab/first.kubeconfig get nodes
    ```
 
    ```console

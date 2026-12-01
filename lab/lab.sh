@@ -31,7 +31,7 @@ HELP="usage: $SCRIPT <verb>
   apply [path...]
                kubectl apply as a member of the admin group (pk-metal:admins), which
                the claim policy asks for; default: the rendered manifests
-  kubeconfig   write the workload cluster's kubeconfig and talosconfig into the lab directory
+  kubeconfig   write the first Talos cluster's kubeconfig and talosconfig into the lab directory
   wait         approve and wait until every Host is Provisioned and every node Ready
   release <namespace/name>
                delete a claim, approve the shutdown it proposes, and wait until its
@@ -123,6 +123,9 @@ DEPLOYMENT=pk-metal-manager
 REGISTRY_CONTAINER=pk-metal-lab-registry
 REGISTRY_IMAGE=registry:2.8.3
 PIVOT_MARK=pivoted
+# The names of the files of the first Talos cluster in an earlier version of
+# the lab. down and reset remove them, so that no stale file stays.
+OLD_CLUSTER_FILES=(workload.kubeconfig talosconfig)
 # The file that records the PK_LAB_TALOS a lab was brought up with.
 TALOS_MARK=talos-override
 
@@ -729,13 +732,13 @@ kubeconfig_fetch() {
 kubeconfig() {
   local lab_dir=$1 cluster_name=$2
   require_cluster "$lab_dir"
-  kubeconfig_fetch "$cluster_name" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
+  kubeconfig_fetch "$cluster_name" "$lab_dir/first.kubeconfig" "$lab_dir/first.talosconfig" \
     || die "TalosCluster $cluster_name has not published a kubeconfig yet. It does once the first
   control plane is bootstrapped; see where things stand: mise run lab:status"
   cat >&2 <<EOF
-wrote $lab_dir/workload.kubeconfig and $lab_dir/talosconfig
-  export KUBECONFIG=$lab_dir/workload.kubeconfig
-  export TALOSCONFIG=$lab_dir/talosconfig
+wrote $lab_dir/first.kubeconfig and $lab_dir/first.talosconfig
+  export KUBECONFIG=$lab_dir/first.kubeconfig
+  export TALOSCONFIG=$lab_dir/first.talosconfig
 EOF
 }
 
@@ -932,7 +935,7 @@ node_back() {
 # operation: the node's boot ID changed, and it is Ready and schedulable.
 day2_reboot_node() {
   local lab_dir=$1 proposer=$2 node=$3 override=$4 timeout=$5
-  local kube_file=$lab_dir/workload.kubeconfig
+  local kube_file=$lab_dir/first.kubeconfig
   local before after ref namespace name phase message deadline=$((SECONDS + timeout))
   before=$(boot_id "$kube_file" "$node") \
     || die "the workload cluster does not answer for node $node. Fetch its kubeconfig: mise run lab:kubeconfig"
@@ -1006,7 +1009,7 @@ day2_reboot() {
 day2() {
   local lab_dir=$1 gen=$2 timeout=$3 rollout_timeout=$4
   require_cluster "$lab_dir"
-  kubeconfig_fetch "$(lab_value "$gen" TALOS_CLUSTER)" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
+  kubeconfig_fetch "$(lab_value "$gen" TALOS_CLUSTER)" "$lab_dir/first.kubeconfig" "$lab_dir/first.talosconfig" \
     || die "the workload cluster has published no kubeconfig yet. Converge the lab first: mise run lab:wait"
   day2_reboot "$lab_dir" "$gen" "$timeout"
   day2_config_change "$lab_dir" "$gen" "$rollout_timeout"
@@ -1019,14 +1022,14 @@ day2() {
 # whole scale round, so it is always there to ask.
 etcd_members() {
   local lab_dir=$1
-  talosctl --talosconfig "$lab_dir/talosconfig" --nodes 10.77.0.11 etcd members 2>/dev/null \
+  talosctl --talosconfig "$lab_dir/first.talosconfig" --nodes 10.77.0.11 etcd members 2>/dev/null \
     | awk 'NR > 1 { print $3, $NF }'
 }
 
 # Prints the number of nodes in the workload cluster: every one, and Ready.
 workload_nodes() {
   local lab_dir=$1
-  kubectl --kubeconfig "$lab_dir/workload.kubeconfig" --request-timeout=5s get nodes --output json 2>/dev/null | jq -r '
+  kubectl --kubeconfig "$lab_dir/first.kubeconfig" --request-timeout=5s get nodes --output json 2>/dev/null | jq -r '
     "\(.items | length) \([.items[] | select(any(.status.conditions[]?; .type == "Ready" and .status == "True"))] | length)"'
 }
 
@@ -1056,7 +1059,7 @@ $members"
       echo "  done after $((SECONDS - (deadline - timeout)))s: $have etcd voter(s), $ready Ready node(s)" >&2
       return 0
     fi
-    line="etcd: $have voter(s), $learners learner(s); nodes: $ready of $total Ready; $(progress "$lab_dir/workload.kubeconfig" 2>/dev/null || echo "the lab cluster does not answer")"
+    line="etcd: $have voter(s), $learners learner(s); nodes: $ready of $total Ready; $(progress "$lab_dir/first.kubeconfig" 2>/dev/null || echo "the lab cluster does not answer")"
     if [[ $line != "$last" ]]; then
       echo "  [$(date '+%F %T %Z')] $line" >&2
       last=$line
@@ -1116,7 +1119,7 @@ day2_scale() {
   [[ $size == 3cp+2w ]] \
     || die "the scale round needs the lab at three control planes and two workers.
   Bring it up so: mise run lab:down && mise run lab:reset && PK_LAB_NODES=3cp+2w mise run lab:up && mise run lab:wait"
-  kubeconfig_fetch "$cluster" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
+  kubeconfig_fetch "$cluster" "$lab_dir/first.kubeconfig" "$lab_dir/first.talosconfig" \
     || die "TalosCluster $cluster has published no kubeconfig yet. Install it first: mise run lab:wait"
   h2=$(claim_host default node-2)
   h3=$(claim_host default node-3)
@@ -1275,9 +1278,9 @@ $("$PK_METAL" rollout show "$name")
       # miss one 5s request, or a host its phase, for a moment.
       look_until=$((SECONDS + 120))
       count=$(kubectl get talosnodes --output json | jq '.items | length')
-      until cluster_converged "$count" "$lab_dir/workload.kubeconfig" "$count"; do
+      until cluster_converged "$count" "$lab_dir/first.kubeconfig" "$count"; do
         (( SECONDS < look_until )) || die "rollout $name paused after its first node, but not every workload node is Ready:
-$(kubectl --kubeconfig "$lab_dir/workload.kubeconfig" get nodes 2>&1)
+$(kubectl --kubeconfig "$lab_dir/first.kubeconfig" get nodes 2>&1)
 $(kubectl get hosts 2>&1)"
         sleep 5
       done
@@ -1382,11 +1385,11 @@ day2_config_change() {
   local cluster_name stamp before after node nodes count name missing planned unchanged done_rollouts=0
   require_cluster "$lab_dir"
   cluster_name=$(lab_value "$gen" TALOS_CLUSTER)
-  kubeconfig_fetch "$cluster_name" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
+  kubeconfig_fetch "$cluster_name" "$lab_dir/first.kubeconfig" "$lab_dir/first.talosconfig" \
     || die "TalosCluster $cluster_name has published no kubeconfig yet. Let the lab converge first: mise run lab:wait"
   [[ -z $(rollout_open "$cluster_name" Config) ]] || die "a Config rollout for $cluster_name is open already: bin/pk-metal --kubeconfig $KUBECONFIG rollout list"
   stamp=$(date +%s)
-  before=$(boot_ids "$lab_dir/workload.kubeconfig")
+  before=$(boot_ids "$lab_dir/first.kubeconfig")
   step "day 2: label every node lab.platform-kit.org/day2=$stamp (a change that needs no reboot)"
   nodes=$(kubectl get talosnodes --output json | jq -r --arg c "$cluster_name" '
     .items[] | select(.spec.clusterRef.name == $c) | .metadata.name')
@@ -1406,8 +1409,8 @@ day2_config_change() {
 $("$PK_METAL" rollout show "$name")"
     rollout_through "$lab_dir" "$name" "$timeout"
     done_rollouts=$((done_rollouts + 1))
-    missing=$(nodes_without_day2_label "$lab_dir/workload.kubeconfig" "$stamp") \
-      || die "rollout $name completed, but the workload cluster does not answer: kubectl --kubeconfig $lab_dir/workload.kubeconfig get nodes"
+    missing=$(nodes_without_day2_label "$lab_dir/first.kubeconfig" "$stamp") \
+      || die "rollout $name completed, but the workload cluster does not answer: kubectl --kubeconfig $lab_dir/first.kubeconfig get nodes"
     [[ -n $missing ]] || break
     # A step that succeeded has put the label on its node.
     planned=$(rollout_plan_nodes "$name") || die "rollout $name completed, but the kind cluster does not answer"
@@ -1416,7 +1419,7 @@ $("$PK_METAL" rollout show "$name")"
     (( done_rollouts < count )) || die "$done_rollouts Config rollouts completed, but these nodes lack the label lab.platform-kit.org/day2=$stamp: $(xargs <<<"$missing")"
     echo "rollout $name had no step for $(xargs <<<"$missing"). Wait for the rollout that the operator proposes for the remaining change." >&2
   done
-  after=$(boot_ids "$lab_dir/workload.kubeconfig")
+  after=$(boot_ids "$lab_dir/first.kubeconfig")
   [[ $before == "$after" ]] || die "a machine rebooted during a change that needs no reboot. Boot ids before:
 $before
 after:
@@ -1628,7 +1631,7 @@ pivot() {
   registry=$(lab_value "$gen" REGISTRY)
 
   if [[ ! -e $lab_dir/$PIVOT_MARK ]]; then
-    kubeconfig_fetch "$first" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
+    kubeconfig_fetch "$first" "$lab_dir/first.kubeconfig" "$lab_dir/first.talosconfig" \
       || die "TalosCluster $first has not published a kubeconfig, so there is nowhere to move to yet.
   Install it first: mise run lab:wait"
     registry_up "$registry"
@@ -1640,7 +1643,7 @@ pivot() {
     # addresses for a moment, so look again for up to two minutes.
     local look_until=$((SECONDS + 120))
     while true; do
-      media_node=$(kubectl --kubeconfig "$lab_dir/workload.kubeconfig" get nodes \
+      media_node=$(kubectl --kubeconfig "$lab_dir/first.kubeconfig" get nodes \
         --selector node-role.kubernetes.io/control-plane --output json \
         | jq -r '[.items[].status.addresses[] | select(.type == "InternalIP") | .address][0] // empty') || media_node=""
       if [[ -n $media_node ]] || (( SECONDS >= look_until )); then
@@ -1649,7 +1652,7 @@ pivot() {
       sleep 5
     done
     [[ -n $media_node ]] || die "TalosCluster $first lists no control-plane node address, so the BMCs would have no media address.
-  Look at it: kubectl --kubeconfig $lab_dir/workload.kubeconfig get nodes -o wide"
+  Look at it: kubectl --kubeconfig $lab_dir/first.kubeconfig get nodes -o wide"
     step "pk-metal pivot to TalosCluster $first"
     # The lab's operator mounts the media store (config/lab), and the first
     # Talos cluster is bare: no StorageClass, so pivot would refuse to make
@@ -1658,12 +1661,12 @@ pivot() {
     # two-slot machines into it; a one-slot machine there would wait with
     # BuilderUnavailable, because the imager Jobs cannot write into the
     # manager's emptyDir.
-    "$PK_METAL" pivot --to "$lab_dir/workload.kubeconfig" --image "$ref" \
+    "$PK_METAL" pivot --to "$lab_dir/first.kubeconfig" --image "$ref" \
       --media-url "https://$media_node:30443" --media-store ephemeral --timeout 600s --yes >&2 \
       || die "the move did not finish. Its message above says what to do; rerun it with: mise run lab:pivot"
     step "deleting the kind cluster $cluster"
     kind delete cluster --name "$cluster" >&2
-    cp "$lab_dir/workload.kubeconfig" "$lab_dir/kubeconfig"
+    cp "$lab_dir/first.kubeconfig" "$lab_dir/kubeconfig"
     chmod 600 "$lab_dir/kubeconfig"
     impersonating_kubeconfig "$lab_dir/kubeconfig" "$lab_dir/admin.kubeconfig" lab-admin
     echo "$first" >"$lab_dir/$PIVOT_MARK"
@@ -1680,7 +1683,7 @@ pivot() {
   cat >&2 <<EOF
 
 The operator runs on TalosCluster $first and installed $second from there.
-  the operator's cluster: $lab_dir/kubeconfig (also $lab_dir/workload.kubeconfig)
+  the operator's cluster: $lab_dir/kubeconfig (also $lab_dir/first.kubeconfig)
   the second cluster:     $lab_dir/second.kubeconfig and $lab_dir/second.talosconfig
 EOF
 }
@@ -1792,7 +1795,7 @@ day2_backup_restore() {
   local cluster_name policy recipient snap key op addr addrs line last="" deadline=$((SECONDS + timeout))
   require_cluster "$lab_dir"
   cluster_name=$(lab_value "$gen" TALOS_CLUSTER)
-  kubeconfig_fetch "$cluster_name" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
+  kubeconfig_fetch "$cluster_name" "$lab_dir/first.kubeconfig" "$lab_dir/first.talosconfig" \
     || die "TalosCluster $cluster_name has not published a kubeconfig, so there is nothing to back up yet.
   Install it first: mise run lab:wait"
   mkdir -p "$dir"
@@ -1821,7 +1824,7 @@ spec:
     ageRecipients:
       - $recipient
 EOF
-  marker_set "$lab_dir/workload.kubeconfig" dr-before
+  marker_set "$lab_dir/first.kubeconfig" dr-before
   "$PK_METAL" backup now "$policy" >&2 || die "the snapshot did not complete. Look at it: kubectl --kubeconfig $KUBECONFIG get etcdsnapshots; kubectl --kubeconfig $KUBECONFIG describe etcdbackuppolicy $policy"
   snap=$(kubectl get etcdsnapshots --selector "os.platform-kit.org/etcd-backup-policy=$policy" --output json \
     | jq -r '[.items[] | select(any(.status.conditions[]?; .type == "Verified" and .status == "True"))]
@@ -1829,14 +1832,14 @@ EOF
   [[ -n $snap ]] || die "no verified snapshot of policy $policy. Look at it: kubectl --kubeconfig $KUBECONFIG get etcdsnapshots -o yaml"
   key=$(kubectl get etcdsnapshot "$snap" --output jsonpath='{.status.key}')
   "$PK_METAL" backup list "$cluster_name" >&2
-  marker_set "$lab_dir/workload.kubeconfig" dr-after
+  marker_set "$lab_dir/first.kubeconfig" dr-after
 
   step "losing etcd: wiping EPHEMERAL on every control plane of $cluster_name"
   addrs=$(kubectl get talosnodes --output json | jq -r --arg c "$cluster_name" '
     .items[] | select(.spec.clusterRef.name == $c and .spec.role == "controlplane") | .status.address // .spec.address // empty')
   [[ -n $addrs ]] || die "TalosCluster $cluster_name lists no control-plane address. Look at it: kubectl --kubeconfig $KUBECONFIG get talosnodes -o wide"
   for addr in $addrs; do
-    talosctl --talosconfig "$lab_dir/talosconfig" --endpoints "$addr" --nodes "$addr" \
+    talosctl --talosconfig "$lab_dir/first.talosconfig" --endpoints "$addr" --nodes "$addr" \
       reset --graceful=false --reboot --system-labels-to-wipe EPHEMERAL --wait=false >&2
   done
   while ! bootstrapped_is "$cluster_name" False EtcdDataLost; do
@@ -1880,7 +1883,7 @@ EOF
       kubectl -n "$NAMESPACE" get hostoperation "$op" \
         --output jsonpath='{.status.conditions[?(@.type=="Executed")].message}' 2>/dev/null)"
     if [[ $line == Succeeded:* ]] && bootstrapped_is "$cluster_name" True \
-      && marker_present "$lab_dir/workload.kubeconfig" dr-before; then
+      && marker_present "$lab_dir/first.kubeconfig" dr-before; then
       break
     fi
     [[ $line != Failed:* ]] || die "the restore operation $op failed: ${line#Failed: }
@@ -1893,7 +1896,7 @@ EOF
   Look at it: mise run lab:status; collect the evidence: mise run lab:collect"
     sleep 15
   done
-  ! marker_present "$lab_dir/workload.kubeconfig" dr-after \
+  ! marker_present "$lab_dir/first.kubeconfig" dr-after \
     || die "ConfigMap default/dr-after, written after the snapshot, is in the restored cluster: this is not the snapshot's state"
   echo "restored after $((SECONDS - (deadline - timeout)))s: $cluster_name is Bootstrapped from $snap; dr-before is back, dr-after is not" >&2
 }
@@ -1923,8 +1926,8 @@ collect() {
     # redacted tail only when it fails.
     kubectl -n "$NAMESPACE" logs --selector app.kubernetes.io/component=imager --all-containers --prefix --tail=-1 >"$out/imager.log" 2>&1 || true
   fi
-  if [[ -s $lab_dir/workload.kubeconfig ]]; then
-    kubectl --kubeconfig "$lab_dir/workload.kubeconfig" --request-timeout=10s get nodes,pods --all-namespaces --output wide >"$out/workload.txt" 2>&1 || true
+  if [[ -s $lab_dir/first.kubeconfig ]]; then
+    kubectl --kubeconfig "$lab_dir/first.kubeconfig" --request-timeout=10s get nodes,pods --all-namespaces --output wide >"$out/first.txt" 2>&1 || true
   fi
   echo "diagnostics in $out" >&2
 }
@@ -1935,9 +1938,9 @@ down() {
   # network.
   tool down
   registry_down
-  rm -f "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
+  rm -f "$lab_dir/first.kubeconfig" "$lab_dir/first.talosconfig" \
     "$lab_dir/second.kubeconfig" "$lab_dir/second.talosconfig" \
-    "$lab_dir/admin.kubeconfig"
+    "$lab_dir/admin.kubeconfig" "${OLD_CLUSTER_FILES[@]/#/$lab_dir/}"
   # The pivot mark stays: after a pivot the disks still hold the moved
   # operator, and only reset, which wipes them, lets the next up start.
   echo "kept: the secrets bundle of the cluster" >&2
@@ -1951,8 +1954,9 @@ down() {
 forget_clusters() {
   local lab_dir=$1
   rm -f "$lab_dir/$PIVOT_MARK" "$lab_dir/$TALOS_MARK" \
-    "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
-    "$lab_dir/second.kubeconfig" "$lab_dir/second.talosconfig"
+    "$lab_dir/first.kubeconfig" "$lab_dir/first.talosconfig" \
+    "$lab_dir/second.kubeconfig" "$lab_dir/second.talosconfig" \
+    "${OLD_CLUSTER_FILES[@]/#/$lab_dir/}"
 }
 
 reset() {
@@ -2005,7 +2009,7 @@ main() {
     wait)
       require_cluster "$LAB_DIR"
       nodes=$(lab_value "$GEN" NODES)
-      wait_converged "$(lab_value "$GEN" TALOS_CLUSTER)" "$LAB_DIR/workload.kubeconfig" "$LAB_DIR/talosconfig" \
+      wait_converged "$(lab_value "$GEN" TALOS_CLUSTER)" "$LAB_DIR/first.kubeconfig" "$LAB_DIR/first.talosconfig" \
         "$nodes" "$nodes" "$WAIT_TIMEOUT"
       ;;
     release)

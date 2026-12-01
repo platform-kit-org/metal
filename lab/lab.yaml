@@ -14,7 +14,21 @@
 #   disk serial  pklab-disk-<n>
 #
 # Size the lab without editing this file: PK_LAB_NODES=3cp+2w mise run lab:up
-# (see https://lab.platform-kit.org/reference/lab-yaml/#pk_lab_nodes).
+# (see https://metal.platform-kit.org/reference/lab/lab-yaml/#pk_lab_nodes).
+#
+# The lab has up to three clusters. Their roles depend on the workflow (see
+# https://metal.platform-kit.org/reference/lab/#the-clusters-of-the-lab):
+#
+#   kind pk-metal   The management cluster. It runs the operator. In the
+#                   pivot round it is the bootstrap cluster: lab:pivot
+#                   deletes it. Its file is .lab/kubeconfig.
+#   Talos lab       The section cluster below. The operator installs it.
+#                   After lab:pivot it is the new management cluster. Its
+#                   files are .lab/first.kubeconfig and .lab/first.talosconfig.
+#   Talos work      The section workload below, only for lab:pivot.
+#                   PK_LAB_WORKLOAD adds it without an edit. The operator
+#                   installs it from lab. Its files are
+#                   .lab/second.kubeconfig and .lab/second.talosconfig.
 cluster:
   name: lab
   talosVersion: v1.14.6

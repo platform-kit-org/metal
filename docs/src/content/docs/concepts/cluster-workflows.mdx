@@ -1,0 +1,100 @@
+---
+title: Cluster workflows
+description: The two workflows of pk-metal. In most day-to-day work, the operator installs workload clusters from a management cluster. A pivot is necessary only to make a new management cluster.
+type: concept
+xref: { cat: concept, id: cluster-workflows }
+sidebar:
+  order: 6
+---
+
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
+
+The operator always runs in a management cluster, and it installs Talos clusters on machines.
+There are two workflows. The difference is where the management cluster comes from.
+
+| Workflow | Use it when | Pivot |
+| --- | --- | --- |
+| [Install workload clusters](#install-workload-clusters) | You have a management cluster. Most day-to-day work uses this workflow. | No |
+| [Make a new management cluster](#make-a-new-management-cluster) | You have no management cluster, or the management cluster must be on the machines of your site. | One time |
+
+## The roles of a cluster
+
+<dl>
+  <dt>Management cluster</dt>
+  <dd>The Kubernetes cluster that runs the operator. It keeps all objects of the operator. See [](concept:architecture).</dd>
+  <dt>Workload cluster</dt>
+  <dd>A Talos cluster that the operator installs. Your applications run on it. It continues to run when the operator stops.</dd>
+  <dt>Bootstrap cluster</dt>
+  <dd>A management cluster for a short time, for example a kind cluster on a workstation. It runs the operator until the pivot. Then you delete it. This term is not the [bootstrap](term:bootstrap) of etcd.</dd>
+</dl>
+
+## Install workload clusters
+
+This is the usual workflow. The operator stays in the management cluster. No pivot is necessary.
+
+<Figure
+  title="The management cluster runs the operator. The operator installs three workload clusters on the machines."
+  caption="Workflow 1. The management cluster installs and operates each workload cluster."
+  width={720}
+  height={170}
+>
+  <Box x={20} y={57} w={200} h={56} label="Management cluster" sub="operator" variant="accent" />
+  <Box x={420} y={8} w={200} h={46} label="Workload cluster A" sub="Talos" variant="ok" />
+  <Box x={420} y={62} w={200} h={46} label="Workload cluster B" sub="Talos" variant="ok" />
+  <Box x={420} y={116} w={200} h={46} label="Workload cluster C" sub="Talos" variant="ok" />
+  <Edge points={[[220, 85], [420, 31]]} />
+  <Edge points={[[220, 85], [420, 85]]} label="installs" at={[320, 77]} />
+  <Edge points={[[220, 85], [420, 139]]} />
+</Figure>
+
+1. Install the operator in the management cluster. See [](howto:install-operator).
+2. Enroll the machines, and define the cluster. See [](howto:day-1).
+3. Approve the installs. The operator installs the cluster.
+4. For each new cluster, do steps 2 and 3 again.
+
+## Make a new management cluster
+
+Use this workflow when no management cluster exists yet.
+The new management cluster is a Talos cluster that the operator installs, and then moves onto.
+
+<Figure
+  title="Four steps: a bootstrap cluster runs the operator, the operator installs the first Talos cluster, the operator moves onto it, and then the operator installs workload clusters from there."
+  caption="Workflow 2. After step 3, the first Talos cluster is the management cluster. Step 4 is workflow 1."
+  width={760}
+  height={90}
+  wide
+>
+  <Box x={5} y={17} w={170} h={56} label="1 Bootstrap" sub="operator in kind" variant="soft" />
+  <Box x={200} y={17} w={170} h={56} label="2 Install" sub="first Talos cluster" variant="ok" />
+  <Box x={395} y={17} w={170} h={56} label="3 Pivot" sub="move the operator" variant="accent" cat="howto" href="howto:pivot" />
+  <Box x={590} y={17} w={165} h={56} label="4 Expand" sub="workload clusters" variant="ok" />
+  <Edge points={[[175, 45], [200, 45]]} />
+  <Edge points={[[370, 45], [395, 45]]} />
+  <Edge points={[[565, 45], [590, 45]]} />
+</Figure>
+
+1. **Bootstrap.** Start a bootstrap cluster, for example with kind. Install the operator in it.
+2. **Install.** The operator installs the first Talos cluster. Approve each install.
+3. **Pivot.** Move the operator onto the first Talos cluster with [](cli:pivot). Then delete the bootstrap cluster. The first Talos cluster is now the management cluster. See [](howto:pivot).
+4. **Expand.** Install workload clusters from the new management cluster with [workflow 1](#install-workload-clusters).
+
+After the pivot, the operator manages the machines of the cluster that it runs on.
+[](concept:self-protection) tells what the operator does not do to these machines.
+
+## In the lab
+
+The lab has the two workflows:
+
+- [](tut:lab-first-cluster) and the tutorials after it use workflow 1. The kind cluster is the management cluster.
+- [](tut:lab-pivot) uses workflow 2. The kind cluster is the bootstrap cluster.
+
+[The clusters of the lab](lab:page/index#the-clusters-of-the-lab) gives the name and the files of each cluster.
+
+## Related
+
+- [](concept:architecture)
+- [](concept:pivot-model): what moves in a pivot
+- [](howto:pivot)
+- [](concept:self-protection)

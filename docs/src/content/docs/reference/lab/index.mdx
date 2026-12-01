@@ -105,7 +105,7 @@ All files are below `.lab/`. Set [`PK_LAB_DIR`](lab:page/lab-yaml#environment-va
 | --- | --- |
 | `generated/` | The files that [](lab:render) writes from `lab/lab.yaml`. Do not edit them. |
 | `kubeconfig` | The kubeconfig of the management cluster. |
-| `workload.kubeconfig`, `talosconfig` | The access files of the Talos cluster. [](lab:kubeconfig) writes them. |
+| `first.kubeconfig`, `first.talosconfig` | The access files of the Talos cluster. [](lab:kubeconfig) writes them. |
 | `deploy/` | The generated deployment of the operator and the Talos secrets bundle. |
 | `state/<machine>/` | The disk, the firmware variables and `console.log` of each machine. |
 | `cache/` | Installer images. The fleet downloads each image one time. |

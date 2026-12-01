@@ -121,7 +121,7 @@ The last line starts with `restored after` and ends with `dr-before is back, dr-
 1. Show the ConfigMaps in the restored cluster.
 
    ```sh
-   kubectl --kubeconfig .lab/workload.kubeconfig -n default get configmaps
+   kubectl --kubeconfig .lab/first.kubeconfig -n default get configmaps
    ```
 
    `dr-before` is in the list. `dr-after` is not.

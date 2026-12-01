@@ -120,7 +120,7 @@ With one control plane, the cluster guard holds the reboot until you set an over
 </Callout>
 
 <Checkpoint>
-The operation is `Succeeded`. `kubectl --kubeconfig .lab/workload.kubeconfig get nodes` shows `node-2` as `Ready`, without `SchedulingDisabled`.
+The operation is `Succeeded`. `kubectl --kubeconfig .lab/first.kubeconfig get nodes` shows `node-2` as `Ready`, without `SchedulingDisabled`.
 </Checkpoint>
 
 ### 3. Change the configuration without a reboot
@@ -155,7 +155,7 @@ The operator copies these names into the rollout, and a person in the list canno
 4. Wait until `bin/pk-metal rollout list` shows the state `PausedAfterFirstNode`. Make sure that the node is `Ready`.
 
    ```sh
-   kubectl --kubeconfig .lab/workload.kubeconfig get nodes
+   kubectl --kubeconfig .lab/first.kubeconfig get nodes
    ```
 
 5. Continue the rollout.
@@ -171,7 +171,7 @@ See [](kind:TalosRollout), [](cli:rollout) and [](concept:rollouts).
 This command shows the label on each node:
 
 ```sh
-kubectl --kubeconfig .lab/workload.kubeconfig get nodes -L lab.platform-kit.org/day2
+kubectl --kubeconfig .lab/first.kubeconfig get nodes -L lab.platform-kit.org/day2
 ```
 </Checkpoint>
 
@@ -223,7 +223,7 @@ kubectl --kubeconfig .lab/workload.kubeconfig get nodes -L lab.platform-kit.org/
 5. After the first node, the rollout pauses. Make sure that all nodes are `Ready`.
 
    ```sh
-   kubectl --kubeconfig .lab/workload.kubeconfig get nodes
+   kubectl --kubeconfig .lab/first.kubeconfig get nodes
    ```
 
 6. Continue the rollout.

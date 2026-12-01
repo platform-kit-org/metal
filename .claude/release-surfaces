@@ -13,5 +13,5 @@ Commands and flags of pk-metal: $ go run ./cmd/pk-metal __docs
 Flags of the manager: $ go run ./cmd/manager --help
 Metrics: internal/metrics/*.go
 Alert rules: config/prometheus/*.yaml
-Release files and image: .goreleaser.yaml packaging.yaml hack/release-files.sh Dockerfile .github/workflows/release.yml
+Release files and image: .goreleaser.yaml packaging.yaml hack/release-files.sh hack/release-manifest.sh Dockerfile .github/workflows/release.yml
 Supported versions: go.mod mise.toml

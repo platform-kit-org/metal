@@ -14,8 +14,8 @@ kind: Kustomization
 resources:
   # The base: CRDs, admission policies, RBAC and the manager. If you copy this
   # directory, change the three ../../ paths (the base and the components), or
-  # name the repository:
-  #   - https://github.com/<owner>/<repository>//config/default?ref=<commit>
+  # name the repository at a release (also for the two components):
+  #   - https://github.com/platform-kit-org/metal//config/default?ref=v0.1.0
   - ../../default
   - bindings.yaml
 
@@ -31,6 +31,9 @@ components:
 
 # The operator image. The base has a placeholder that cannot be pulled, so a
 # missing entry here fails the pull.
+#   release:   newName: ghcr.io/platform-kit-org/pk-metal, and in place of newTag
+#              the digest of the release (digest: sha256:..., in the file
+#              pk-metal_<version>_install.yaml of the release)
 #   kind:      mise run image, then kind load docker-image <reference> --name <cluster>
 #   registry:  PK_IMAGE_NAME=registry.example.org/platform/pk-metal mise run image,
 #              then docker push <reference>

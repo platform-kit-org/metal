@@ -129,6 +129,8 @@ jobs:
       PK_LAB_RELEASE_TIMEOUT: "600"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/lab-runner
 
       # The spec is changed in a copy: the default lab stays as committed.
@@ -200,6 +202,8 @@ jobs:
       PK_LAB_WORKLOAD: "1cp+0w"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/lab-runner
 
       - name: Check the prerequisites
@@ -233,6 +237,8 @@ jobs:
       PK_LAB_NODES: "1cp+0w"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/lab-runner
 
       - name: Check the prerequisites
@@ -268,6 +274,8 @@ jobs:
       PK_LAB_NODES: "3cp+2w"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/lab-runner
 
       # A hosted runner has 16 GiB, of which a little under 15 are available
@@ -316,6 +324,8 @@ jobs:
       PK_LAB_NODES: "1cp+1w"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/lab-runner
 
       - name: Check the prerequisites

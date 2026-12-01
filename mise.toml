@@ -107,8 +107,8 @@ CGO_ENABLED=1 KUBEBUILDER_ASSETS="$assets" go test -race ./...
 '''
 
 [tasks.lint]
-description = "The common files and the structure, golangci-lint, the phase invariant, the uncached reads, shellcheck, the known vulnerabilities and the alert rules: the steps of the CI lint job"
-depends = ["kit:check", "lint:go", "lint:phase", "lint:reads", "lint:shell", "lint:vuln", "metrics:rules"]
+description = "The common files and the structure, golangci-lint, the phase invariant, the uncached reads, shellcheck, the workflows, the known vulnerabilities and the alert rules: the steps of the CI lint job"
+depends = ["kit:check", "lint:go", "lint:phase", "lint:reads", "lint:shell", "lint:actions", "lint:vuln", "metrics:rules"]
 
 [tasks."lint:reads"]
 description = "A decision that a later pass cannot undo reads its inputs from the API server, not the cache (a typed check)"

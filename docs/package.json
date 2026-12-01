@@ -15,7 +15,7 @@
     "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/starlight": "0.43.1",
     "@expressive-code/plugin-line-numbers": "0.44.4",
-    "@platform-kit/docs": "github:platform-kit-org/kit#df437a9ee553c1ecc912a4d20995530db89a4fac",
+    "@platform-kit/docs": "github:platform-kit-org/kit#57dbdb78a6360b2a6b2a064c3eed2906d227eab2",
     "astro": "7.4.13",
     "shiki": "4.6.0",
     "yaml": "2.9.1"

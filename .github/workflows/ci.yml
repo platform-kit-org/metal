@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
+      - uses: platform-kit-org/kit/.github/actions/setup@57dbdb78a6360b2a6b2a064c3eed2906d227eab2
         with:
           cache: go
       - name: Build
@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
+      - uses: platform-kit-org/kit/.github/actions/setup@57dbdb78a6360b2a6b2a064c3eed2906d227eab2
         with:
           cache: go-race
       - name: Unit and controller tests with -race
@@ -68,7 +68,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
+      - uses: platform-kit-org/kit/.github/actions/setup@57dbdb78a6360b2a6b2a064c3eed2906d227eab2
         with:
           cache: go-e2e
       # The test refuses any kube-context that is not a kind cluster. It only
@@ -84,7 +84,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
+      - uses: platform-kit-org/kit/.github/actions/setup@57dbdb78a6360b2a6b2a064c3eed2906d227eab2
         with:
           cache: go-lint
       # Separate steps rather than `mise run lint`, so that one failing linter
@@ -122,7 +122,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
+      - uses: platform-kit-org/kit/.github/actions/setup@57dbdb78a6360b2a6b2a064c3eed2906d227eab2
       - name: TLC
         run: mise run spec
 
@@ -132,7 +132,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
+      - uses: platform-kit-org/kit/.github/actions/setup@57dbdb78a6360b2a6b2a064c3eed2906d227eab2
         with:
           cache: go-generate
       # Regenerates deepcopy code, CRDs, RBAC and the API reference, and fails

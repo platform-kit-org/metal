@@ -3,7 +3,7 @@
 # task of the same name in mise.toml replaces the one here.
 
 [tools]
-go = "1.26"
+go = "1.27"
 golangci-lint = "2.15"
 
 [env]

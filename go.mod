@@ -74,7 +74,7 @@ require (
 	github.com/kdomanski/iso9660 v0.4.0
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/opencontainers/go-digest v1.0.0
-	github.com/platform-kit-org/kit v0.0.0-20261201124636-57dbdb78a636
+	github.com/platform-kit-org/kit v0.0.0-20261202131331-d6b04e382fa9
 	github.com/platform-kit-org/lab v0.0.0-20261130190930-52956633ab87
 	github.com/prometheus/client_golang v1.25.0
 	github.com/siderolabs/crypto v0.6.6

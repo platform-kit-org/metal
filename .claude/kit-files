@@ -3,10 +3,13 @@
 .claude/hooks/format-go.sh
 .claude/hooks/generated-files.sh
 .claude/settings.json
+.claude/skills/release/SKILL.md
 .config/mise/conf.d/kit-docs.toml
 .config/mise/conf.d/kit-go.toml
 .config/mise/conf.d/kit.toml
 .config/mise/kit.sh
+.github/pull_request_template.md
+.github/zizmor.yml
 .golangci.yml
 CLAUDE.md
 LICENSE

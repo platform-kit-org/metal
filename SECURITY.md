@@ -31,11 +31,18 @@ Security section.
 
 ## Verify a release
 
-Each release has checksums with an OpenPGP signature by the release key of
-platform-kit, the SLSA provenance and SBOM attestations. The page
+Each release has checksums with an OpenPGP signature by the release subkey of
+the platform-kit key, the SLSA provenance and SBOM attestations. The page
 [Releases](https://metal.platform-kit.org/project/releases/#verify-a-release)
-gives the commands. The release docs of platform-kit give the fingerprint of
-the key: <https://platform-kit.org/docs/>.
+gives the commands. The .deb and .rpm packages of pk-metal on platform-kit.org
+have signatures by the package subkey of the same key.
+
+Get the key from <https://platform-kit.org/packages/platform-kit.asc>. The
+fingerprint of its primary key must be:
+
+```text
+3CB92C5CCBC97B6B6A2613D409723B587AF9A7E8
+```
 
 ## Scope
 

@@ -64,7 +64,7 @@ mise run lab:top       # read the plan of each install (a) and approve it (y)
 | `api/`, `cmd/`, `internal/`, `config/` | The operator, its API, the `pk-metal` command and the manifests. `config/lab` is the operator as the virtual lab runs it. |
 | `lab/` | The virtual lab of the operator: the lab spec, the kind cluster and the script of the lab tasks. The machines and their simulated BMCs come from the lab tool `pk-lab` of the repository [lab](https://github.com/platform-kit-org/lab). |
 | `spec/`, `test/`, `hack/` | The TLA+ specifications, the end-to-end tests and the build scripts |
-| `docs/` | The documentation site (Astro, Starlight and the docs system of [kit](https://github.com/platform-kit-org/kit)); the pages are in `docs/src/content/docs` |
+| `docs/` | The documentation site (Astro, Starlight and the docs system of [kit](https://kit.platform-kit.org/)); the pages are in `docs/src/content/docs` |
 
 To change the code or the documentation, read [CONTRIBUTING.md](CONTRIBUTING.md).
 To report a vulnerability, read [SECURITY.md](SECURITY.md).

@@ -15,8 +15,8 @@ pk-metal is software before its first release. This page says what you can rely 
 
 | Question | Answer |
 | --- | --- |
-| Is there a release? | No. The repository has no version tag, no release notes and no changelog. |
-| Is there an image or a binary to download? | No. You build both from the repository. See [](howto:install-operator). |
+| Is there a release? | The release workflow makes each release: a version tag, notes, archives, an image and the evidence of the build. [](ref:releases) lists the releases. Before the first release, there is none. |
+| Is there an image or a binary to download? | Each release has the program `pk-metal` for Linux on x86-64 and ARM64, and the image `ghcr.io/platform-kit-org/pk-metal`. The site platform-kit.org has Debian and Fedora packages. Without a release, you build both from the repository. See [](howto:install-operator). |
 | Is the API stable? | No. All kinds are `v1alpha1`. |
 | Is it tested on real hardware? | The automatic tests use simulated BMCs only. See [Real hardware](#real-hardware). |
 | What is the license? | The Apache License 2.0. The repository has the `LICENSE` file. |
@@ -24,11 +24,17 @@ pk-metal is software before its first release. This page says what you can rely 
 
 ## What is released
 
-Nothing is released.
+A release of pk-metal has these parts. [](ref:releases) has the files, and how to verify them.
 
-- The base manifests use the image placeholder `pk-metal:unset`. An overlay must name an image that you built.
-- `mise run image` gives the image a tag from the commit of your clone. That tag is the only version number.
-- `pk-metal version` prints that tag, or `dev`.
+- A version tag `vX.Y.Z` on `main`, and a notes page. [](ref:versions) has the rules of the numbers.
+- The program `pk-metal` for Linux, on x86-64 and ARM64, with its completion scripts and its man pages.
+- The image `ghcr.io/platform-kit-org/pk-metal`, for x86-64 and ARM64. It holds the manager and `pk-metal`.
+- The install file `pk-metal_<number>_install.yaml`: the base manifests with the image of the release by digest.
+- The evidence of the build: checksums with an OpenPGP signature, SBOMs, the SLSA provenance and an OpenVEX file.
+- Packages for Debian, Ubuntu and Fedora, in the channel `testing` of [platform-kit.org](https://platform-kit.org/install/). The site builds them from the release.
+
+The base manifests in `config/default` keep the image placeholder `pk-metal:unset`. An overlay names the image of a release, or an image that you built.
+`pk-metal version` prints the tag of the release. A program from `mise run build` prints the commit of your clone, and a program from `go build` prints `dev`.
 
 ## API stability
 
@@ -38,6 +44,7 @@ Nothing is released.
 - The command-line flags and the metric names can change too.
 
 The project makes no promise about upgrades from one commit to a later one.
+The notes of each release say what changes, and what to do before the upgrade.
 
 ## What the tests cover
 
@@ -78,4 +85,5 @@ The repository has no test record of an install, a release, a firmware update or
 - [Limits](/start/overview/#limits)
 - [](ref:hardware)
 - [](ref:versions)
+- [](ref:releases)
 - [](ref:develop)

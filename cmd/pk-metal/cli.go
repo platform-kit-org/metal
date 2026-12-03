@@ -61,7 +61,7 @@ func newRoot(connect func() (client.Client, error)) *cobra.Command {
 		approveCmd(), retryCmd(), abortCmd(), holdCmd(), unholdCmd(), rolloutCmd(),
 		renderCmd(), bootCmd(), bootstrapCmd(), relayCmd(), pivotCmd(),
 		rebootCmd(), upgradeCmd(), scaleCmd(), reinstallCmd(), replaceCmd(), wipeCmd(), backupCmd(), restoreCmd(),
-		docsCmd())
+		docsCmd(), manCmd())
 	root.SetCompletionCommandGroupID(groupReads)
 	cobratree.Strict(root)
 	root.SetFlagErrorFunc(cobratree.FlagError)

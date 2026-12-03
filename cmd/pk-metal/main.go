@@ -25,8 +25,10 @@ import (
 	"github.com/platform-kit-org/metal/internal/inventory"
 )
 
-// Stamped at build time with -ldflags "-X main.version=<tag>", by `mise run build`
-// and by the image build.
+// Stamped at build time with -ldflags "-X main.version=<tag>": by the release
+// build (.goreleaser.yaml) and the image of a release with the tag of the
+// release, for example v0.1.0, and by `mise run build` and `mise run image`
+// with the commit.
 var version = "dev"
 
 // A log line can hold text from a BMC, a cluster or a relay peer: a media

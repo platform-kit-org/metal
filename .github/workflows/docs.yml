@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   docs:
-    uses: platform-kit-org/kit/.github/workflows/docs.yml@57dbdb78a6360b2a6b2a064c3eed2906d227eab2
+    uses: platform-kit-org/kit/.github/workflows/docs.yml@d6b04e382fa9b1378705d1a2c5dc779b01982c25
     permissions:
       contents: read
       pages: write

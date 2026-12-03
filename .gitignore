@@ -1,5 +1,7 @@
 bin/
 .cache/
+# The files of a release (mise run release:snapshot).
+/dist/
 # The agent state of one workstation. The shared agent files are committed.
 .claude/*
 !.claude/settings.json
@@ -7,6 +9,7 @@ bin/
 !.claude/skills/
 !.claude/kit-files
 !.claude/generated-files
+!.claude/release-surfaces
 mise.local.toml
 # The site files that the install how-to and the real-server tutorial put in
 # the clone. Ignored, so that the image tag stays the commit.

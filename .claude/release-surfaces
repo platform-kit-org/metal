@@ -1,0 +1,17 @@
+# The contract surfaces of pk-metal. The release skill compares each one
+# between the last tag and the commit of the release, and the notes name each
+# change that a user must follow. One surface on each line:
+#   <name>: <glob> [<glob>...]   files; the skill reads their diff
+#   <name>: $ <command>          the output of a command at each commit
+API types: api/**/*.go
+CRDs: config/crd/*.yaml
+Conditions, phases, actions and keys: docs/src/data/generated/conditions.json docs/src/data/generated/phases.json docs/src/data/generated/actions.json docs/src/data/generated/keys.json
+Admission policies: config/policy/*.yaml config/name-stamp/*.yaml
+RBAC: config/rbac/*.yaml
+Manifests: config/default/*.yaml config/manager/*.yaml config/media-store/*.yaml config/etcd-backup/*.yaml config/samples/site-overlay/*
+Commands and flags of pk-metal: $ go run ./cmd/pk-metal __docs
+Flags of the manager: $ go run ./cmd/manager --help
+Metrics: internal/metrics/*.go
+Alert rules: config/prometheus/*.yaml
+Release files and image: .goreleaser.yaml packaging.yaml hack/release-files.sh hack/release-manifest.sh Dockerfile .github/workflows/release.yml
+Supported versions: go.mod mise.toml

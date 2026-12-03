@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the harness of platform-kit-org/kit on this repository: kit.sh sync,
-# kit.sh check, kit.sh update <commit>. The tasks kit:sync, kit:check and
-# kit:update call it.
+# kit.sh check, kit.sh update <commit>, and the release steps with kit.sh
+# release <step>. The common tasks call it.
 #
 # kit.ref names the commit of kit. The script gets that commit into a cache
 # folder and runs its harness/sync.sh. PK_KIT_DIR names a work tree of kit to
@@ -9,8 +9,15 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# The script of the harness: sync.sh, or release.sh for "release <step>".
+script=sync.sh
+if [ "${1:-}" = release ]; then
+  script=release.sh
+  shift
+fi
+
 # kit takes the harness from its own tree.
-if [ -x harness/sync.sh ]; then exec harness/sync.sh "$@"; fi
+if [ -x harness/sync.sh ]; then exec "harness/$script" "$@"; fi
 
 kit=${PK_KIT_DIR:-}
 if [ -z "$kit" ]; then
@@ -27,4 +34,4 @@ if [ -z "$kit" ]; then
     mv "$tmp" "$kit"
   fi
 fi
-exec "$kit/harness/sync.sh" "$@"
+exec "$kit/harness/$script" "$@"

@@ -1,6 +1,6 @@
 ---
 title: Install the operator
-description: Build the operator image, write a site overlay and apply it to the management cluster.
+description: Get the operator image from a release or build it, write a site overlay and apply it to the management cluster.
 type: howto
 xref: { cat: howto, id: install-operator }
 sidebar:
@@ -17,17 +17,20 @@ Run the operator in a management cluster, with the values of your site.
 ## Before you start
 
 - You have a clone of the repository, and [mise](https://mise.jdx.dev/getting-started.html) with the pinned tools (`mise trust`, then `mise install`).
-- You have Docker Engine on the workstation. The image build uses it.
+- To use a release, you have the [GitHub CLI](https://cli.github.com/). To build the image, you have Docker Engine on the workstation.
 - You have a Kubernetes cluster for the operator, or you make one with kind in step 3. The operator needs Kubernetes 1.32 or later. Only 1.36 is tested. See [](ref:versions).
 - You know the address at which the BMCs reach the cluster. See row 2 of [](howto:network-checklist).
 
 <Callout type="note">
-The project publishes no image and no binary. You build both from the repository. See [](ref:status).
+A release has the program `pk-metal` and the operator image. Use a release, or build both from the repository.
+Before the first release, only the build is possible. See [](ref:releases).
 </Callout>
 
 ## Steps
 
 ### Build
+
+Use one of the two paths. To use a release, do the steps of [Use a release](#use-a-release) in place of steps 1, 2, 6 and 7.
 
 <Steps>
 
@@ -67,6 +70,7 @@ Use one of the two paths.
    ```
 
    The file publishes port 30443 of the workstation. The BMCs get boot media from that port.
+   For a release, do not load an image: the cluster pulls it from GHCR.
 
 4. **An existing cluster.** Build the image with the name of your registry, and push it.
 
@@ -146,6 +150,51 @@ The overlay is a kustomize directory. It adds the values of your site to the bas
 
 </Steps>
 
+## Use a release
+
+A release has the program, the image in GHCR and the manifests at a tag. Do these steps in place of steps 1, 2, 6 and 7.
+
+<Steps>
+
+1. Install `pk-metal` of the release. See [Get pk-metal](ref:releases#get-pk-metal).
+
+2. Download the install file of the release, and read the digest of the image.
+
+   ```sh
+   gh release download v0.1.0 -R platform-kit-org/metal -p 'pk-metal_0.1.0_install.yaml'
+   grep -m 1 'image: ghcr.io/' pk-metal_0.1.0_install.yaml
+   ```
+
+   ```text
+           image: ghcr.io/platform-kit-org/pk-metal@sha256:9c1e...
+   ```
+
+3. Verify the image. See [Verify a release](ref:releases#verify-a-release).
+
+4. In `overlays/site/kustomization.yaml`, name the base and the two components at the tag of the release. Set `images` to the image of the release by its digest.
+
+   ```yaml
+   resources:
+     - https://github.com/platform-kit-org/metal//config/default?ref=v0.1.0
+     - bindings.yaml
+   components:
+     - https://github.com/platform-kit-org/metal//config/name-stamp?ref=v0.1.0
+     # - https://github.com/platform-kit-org/metal//config/media-store?ref=v0.1.0
+   images:
+     - name: pk-metal
+       newName: ghcr.io/platform-kit-org/pk-metal
+       digest: sha256:9c1e...
+   ```
+
+   The cluster pulls the image from GHCR. A cluster without access to the internet needs a copy of the image in a registry of your site. Copy the image by its digest, and set `newName` to the name in your registry.
+
+</Steps>
+
+Then continue with step 8. Use the same tag for the program, the base and the image.
+
+The install file holds the base manifests of the release with the image by digest. Use it to read what the release applies, or to compare it with the cluster.
+Apply the release through the overlay: the overlay replaces the ledger and adds the values of your site.
+
 ## The files of the overlay
 
 | File | What it sets | Reference |
@@ -216,13 +265,14 @@ pk-metal version
 
 The first line shows the image. The second line shows the version of the tool.
 Both show the same tag when you built them from one commit.
+For a release, the first line shows the image by digest. The second line shows the tag of the release.
 
 ## If it fails
 
 | What you see | Cause | Do this |
 | --- | --- | --- |
 | Pod `ImagePullBackOff` | The cluster cannot pull the image. | kind: do `kind load docker-image` again. Registry: push the image, and make sure that `images` names it. |
-| Pod `ErrImagePull` for `pk-metal:unset` | The overlay has no `images` entry. | Do step 7. |
+| Pod `ErrImagePull` for `pk-metal:unset` | The overlay has no `images` entry. | Do step 7, or step 4 of [Use a release](#use-a-release). |
 | `kubectl apply` says `metadata.annotations: Too long` | The apply was not server-side. | Use `--server-side`. |
 | Pod `CrashLoopBackOff` | A flag is wrong. | Read the log: `kubectl -n pk-metal logs deployment/pk-metal-manager`. Each message names the fix. |
 | Endpoints show `Unreachable` after you enroll the hosts | The BMC certificate does not pass the check, or a firewall blocks the path. | [BMC certificates](#bmc-certificates), then [](rb:bmc-unreachable) |

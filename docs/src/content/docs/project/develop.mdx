@@ -4,7 +4,7 @@ description: How to build and test the operator, the rules that the code must ke
 type: project
 xref: { cat: ref, id: develop }
 sidebar:
-  order: 3
+  order: 4
 ---
 
 import Callout from '@platform-kit/docs/components/Callout.astro';
@@ -74,6 +74,7 @@ Also run the tasks that your change needs:
 | `lint:phase` | The phase rule. See the invariants below. |
 | `lint:reads` | The rule for uncached reads. See the invariants below. |
 | `lint:shell` | `bash -n` and `shellcheck` for the scripts in `lab/`, `hack/` and `.claude/hooks/` |
+| `lint:actions` | `actionlint` and `zizmor` for the workflows and the actions in `.github/`: template injection, wide permissions and actions that are not pinned to a commit |
 | `lint:vuln` | `govulncheck`: the known vulnerabilities in the code that the module calls. It reads `vuln.go.dev`. |
 | `metrics:rules` | `promtool`: the alert rules in `config/prometheus` and their unit tests |
 | `generate` | Writes the deepcopy code, the CRDs, the role of the manager and the reference data of this site |

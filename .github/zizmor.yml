@@ -1,0 +1,9 @@
+# The settings of zizmor for each repository of platform-kit (the task
+# lint:actions). This file comes from platform-kit-org/kit (harness/common):
+# mise run kit:sync writes it. For an exception in one workflow, put the
+# comment "# zizmor: ignore[<audit>] <reason>" on its line.
+rules:
+  # zizmor asks for the syntax $/ for an action of the same repository.
+  # actionlint refuses that syntax, so the workflows keep ./ for now.
+  self-repository:
+    disable: true

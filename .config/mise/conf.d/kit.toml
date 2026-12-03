@@ -28,3 +28,32 @@ command -v shellcheck >/dev/null || { echo "lint:shell: shellcheck is not on PAT
 shellcheck --severity=warning $scripts
 echo "lint:shell: clean"
 '''
+
+[tasks."lint:actions"]
+description = "actionlint and zizmor over the workflows and the actions of .github"
+# The tools at fixed versions: mise installs each one when the task needs it,
+# and checks its checksum and its attestation. PK_TOOLS=path takes the tools on
+# PATH instead. zizmor runs offline, so the result needs no token and no
+# network; Dependabot finds the actions with a known vulnerability.
+run = '''
+[ -d .github ] || exit 0
+lint='actionlint && zizmor --offline --no-progress .github'
+if [ "${PK_TOOLS:-}" = path ]; then
+  bash -c "$lint"
+else
+  mise exec aqua:rhysd/actionlint@1.7.12 aqua:zizmorcore/zizmor@1.33.1 -- bash -c "$lint"
+fi
+echo "lint:actions: clean"
+'''
+
+[tasks."release:snapshot"]
+description = "Make all files of a release in dist/, with no signature and no upload: mise run release:snapshot [<version>]"
+run = ".config/mise/kit.sh release snapshot"
+
+[tasks."release:notes"]
+description = "Check the notes files (docs/src/content/docs/project/releases/) against the writer rules of the release skill"
+run = ".config/mise/kit.sh release lint-notes"
+
+[tasks."pr:check"]
+description = "Check the title and the text of a pull request: mise run pr:check -- --title '<title>' --body-file <file>"
+run = ".config/mise/kit.sh release pk-kit pr-text"

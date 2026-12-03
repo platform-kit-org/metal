@@ -1,0 +1,58 @@
+# The release of pk-metal: the archives, the image, the supply chain
+# evidence, a draft release, the approval of a person, the signature and the
+# publication. The
+# steps are in the reusable workflow of kit, at the commit of kit.ref
+# (mise run kit:update changes both). The page project/releases of this site
+# describes a release.
+#
+# - A person starts a release: gh workflow run release -R platform-kit-org/metal.
+#   The release skill does it after the merge of the notes.
+# - A pull request that changes the release files, and a run each week, make a
+#   dry run: the archives, the image and release.json, with no evidence and no
+#   upload.
+# - The image job builds ghcr.io/platform-kit-org/pk-metal for amd64 and arm64
+#   from the Dockerfile, pushes it by digest, and attests its provenance and
+#   its SBOM. The task release:manifest then writes the install manifest with
+#   the image by digest. The publish job tags the image with the version.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version, for example v0.1.0. Empty means the newest notes file above the newest tag.
+        type: string
+        default: ""
+  pull_request:
+    paths:
+      - .goreleaser.yaml
+      - packaging.yaml
+      - mise.toml
+      - kit.ref
+      - hack/release-files.sh
+      - hack/release-manifest.sh
+      - Dockerfile
+      - .github/workflows/release.yml
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions: {}
+
+jobs:
+  release:
+    uses: platform-kit-org/kit/.github/workflows/release.yml@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+    with:
+      version: ${{ inputs.version }}
+      publish: ${{ github.event_name == 'workflow_dispatch' }}
+      image: pk-metal
+      dockerfile: Dockerfile
+      manifest-task: release:manifest
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+      attestations: write
+      packages: write # the image in GHCR
+    secrets:
+      app-client-id: ${{ secrets.PK_RELEASE_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.PK_RELEASE_APP_PRIVATE_KEY }}

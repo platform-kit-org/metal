@@ -1,0 +1,131 @@
+---
+title: Releases
+description: What a release of pk-metal has, how to get the program and the image of a release, and how to verify them.
+type: project
+xref: { cat: ref, id: releases }
+sidebar:
+  label: Releases
+  order: 2
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+
+pk-metal makes its releases with the release workflow of [kit](https://kit.platform-kit.org/reference/release-workflow/).
+Each release has a version tag `vX.Y.Z` on `main`, notes, the program `pk-metal` for Linux, the operator image and the evidence of the build.
+The notes of each release are a page below this page. They say what to do before the upgrade, what changes, and what is new or fixed.
+
+The release docs of platform-kit tell how a release works, how to install the packages and how to verify a release: [platform-kit.org/docs](https://platform-kit.org/docs/).
+The releases of all components are on [platform-kit.org/releases](https://platform-kit.org/releases/).
+
+<Callout type="note">
+If no notes page is below this page, there is no release yet. Then build the program and the image from the repository: [](howto:install-operator).
+</Callout>
+
+## The files of a release
+
+Each file name starts with `pk-metal_<number>`: the version without the `v`, for example `pk-metal_0.1.0`.
+The files are on the GitHub release of the tag: `https://github.com/platform-kit-org/metal/releases/tag/v0.1.0`.
+
+| File | What it holds |
+| --- | --- |
+| `pk-metal_0.1.0_linux_amd64.tar.gz`, `pk-metal_0.1.0_linux_arm64.tar.gz` | The program `pk-metal` for x86-64 and ARM64, and the files in [The archive](#the-archive) |
+| `pk-metal_0.1.0_install.yaml` | The base manifests of the operator, with the image of the release by digest. See [The image](#the-image). |
+| `pk-metal_0.1.0_source.tar.gz` | The source of the tag, with each Go module in `vendor/`. The packages come from this file. |
+| `pk-metal_0.1.0_linux_amd64.spdx.json`, `….cdx.json` | The software bill of materials (SBOM) of each archive, in SPDX and in CycloneDX |
+| `pk-metal_0.1.0.openvex.json` | The known Go vulnerabilities on the day of the release, and if the code calls them (OpenVEX) |
+| `pk-metal_0.1.0_release.json` | The index of the release for programs: the commit, the Go release, the commits of kit and pk-lab, each file and the image |
+| `pk-metal_0.1.0_checksums.txt`, `….asc` | The SHA-256 of each file, and its OpenPGP signature by the release key of platform-kit |
+| `pk-metal_0.1.0_provenance.sigstore.json` | The SLSA provenance of each file, signed with a short-lived key of Sigstore |
+| `pk-metal_0.1.0_sbom.sigstore.json` | The signed SBOM attestations of the archives |
+
+The page [The release files](https://kit.platform-kit.org/reference/release-files/) of kit gives the format of each file.
+
+## The archive
+
+Each archive has the same paths. The packages of the site install each file from them.
+
+| Path | What it is |
+| --- | --- |
+| `pk-metal` | The program. It is static: it needs no library. |
+| `completions/pk-metal.bash`, `pk-metal.zsh`, `pk-metal.fish` | The completion scripts. See [](cli:completion). |
+| `manpages/pk-metal.1`, `manpages/pk-metal-<command>.1` | A man page for each command |
+| `LICENSE`, `README.md`, `CHANGELOG.md` | The license, the README and the notes of the release |
+
+## Get pk-metal
+
+The site [platform-kit.org](https://platform-kit.org/install/) builds a Debian package and a Fedora package from each release, for x86-64 and ARM64.
+The packages are in the channel `testing`. Use the packages if your system has `apt` or `dnf`.
+
+On another Linux system, install the program from the archive.
+
+1. Download the archive and the checksums of the release. Set `version` to the release that you want.
+
+   ```sh
+   version=v0.1.0
+   gh release download "$version" -R platform-kit-org/metal \
+     -p "pk-metal_${version#v}_linux_amd64.tar.gz" -p "pk-metal_${version#v}_checksums.txt*"
+   ```
+
+   On ARM64, use `linux_arm64` in the name of the archive.
+
+2. Verify the archive. See [Verify a release](#verify-a-release).
+
+3. Install the program and the man pages.
+
+   ```sh
+   tar -xzf "pk-metal_${version#v}_linux_amd64.tar.gz"
+   sudo install -m 0755 pk-metal /usr/local/bin/
+   sudo install -d /usr/local/share/man/man1
+   sudo install -m 0644 manpages/*.1 /usr/local/share/man/man1/
+   pk-metal version
+   ```
+
+   The last command prints the tag of the release.
+
+## The image
+
+Each release has the image `ghcr.io/platform-kit-org/pk-metal:<tag>`, for x86-64 and ARM64.
+The image holds the manager and the program `pk-metal`, at the same version.
+A `kubectl exec` or a Job can use the program of the image:
+
+```sh
+docker run --rm --entrypoint /pk-metal ghcr.io/platform-kit-org/pk-metal:v0.1.0 version
+```
+
+Use the image by its digest, not by its tag. The file `pk-metal_<number>_install.yaml` names the digest.
+It holds the base manifests of the release: the CRDs, the admission policies, RBAC and the manager.
+Read it or compare it with your cluster. Apply the release through a site overlay: [](howto:install-operator).
+
+GitHub keeps the provenance and the SBOM of the image next to it in the registry.
+An admission policy can refuse an image that the release workflow of kit did not build.
+
+## Verify a release
+
+Verify the files before you use them. The commands need `gpg` and the [GitHub CLI](https://cli.github.com/).
+
+```sh
+curl -fsSL https://platform-kit.org/packages/platform-kit.asc | gpg --import
+gpg --verify pk-metal_0.1.0_checksums.txt.asc pk-metal_0.1.0_checksums.txt
+sha256sum -c --ignore-missing pk-metal_0.1.0_checksums.txt
+gh attestation verify pk-metal_0.1.0_linux_amd64.tar.gz -R platform-kit-org/metal \
+  --signer-workflow platform-kit-org/kit/.github/workflows/release.yml
+gh attestation verify oci://ghcr.io/platform-kit-org/pk-metal:v0.1.0 -R platform-kit-org/metal \
+  --signer-workflow platform-kit-org/kit/.github/workflows/release.yml
+gh release verify v0.1.0 -R platform-kit-org/metal
+```
+
+The release docs of platform-kit give the fingerprint of the key and the steps for each file: [platform-kit.org/docs](https://platform-kit.org/docs/).
+
+## Make a release
+
+A maintainer starts a release with the skill `release` of the repository. An agent writes the notes page, and the maintainer merges it.
+Then the agent starts the workflow `release`, and the maintainer approves the publication in the environment `release`.
+
+`mise run release:snapshot` makes the files of a release in `dist/`, with no signature and no upload. Use it after a change of `.goreleaser.yaml`, `packaging.yaml`, `hack/release-files.sh` or the workflow `release`.
+Each pull request that changes these files makes a dry run of the workflow too.
+
+## Related
+
+- [](ref:versions) has the rules of the version numbers.
+- [](ref:status) says what a release has.
+- [](howto:install-operator) installs the operator from a release.

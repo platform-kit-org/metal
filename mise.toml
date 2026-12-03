@@ -51,6 +51,12 @@ run = 'CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/ github.com/plat
 description = "Build the operator image (manager and pk-metal), tagged with the commit it was built from"
 run = "hack/image.sh build"
 
+[tasks."release:manifest"]
+description = "Write dist/<prefix>_install.yaml: config/default with the image of a release by digest (PK_RELEASE_IMAGE, PK_RELEASE_PREFIX)"
+# The image job of the release workflow of kit runs it after the push of the
+# image (manifest-task in .github/workflows/release.yml).
+run = "hack/release-manifest.sh"
+
 [tasks.test]
 description = "Unit tests, and vet of the e2e build tag so the harness cannot rot"
 run = ["go test ./...", "go vet -tags e2e ./test/e2e/"]
@@ -107,8 +113,8 @@ CGO_ENABLED=1 KUBEBUILDER_ASSETS="$assets" go test -race ./...
 '''
 
 [tasks.lint]
-description = "The common files and the structure, golangci-lint, the phase invariant, the uncached reads, shellcheck, the known vulnerabilities and the alert rules: the steps of the CI lint job"
-depends = ["kit:check", "lint:go", "lint:phase", "lint:reads", "lint:shell", "lint:vuln", "metrics:rules"]
+description = "The common files and the structure, golangci-lint, the phase invariant, the uncached reads, shellcheck, the workflows, the known vulnerabilities and the alert rules: the steps of the CI lint job"
+depends = ["kit:check", "lint:go", "lint:phase", "lint:reads", "lint:shell", "lint:actions", "lint:vuln", "metrics:rules"]
 
 [tasks."lint:reads"]
 description = "A decision that a later pass cannot undo reads its inputs from the API server, not the cache (a typed check)"

@@ -17,8 +17,10 @@ pk-metal is experimental.
 
 - The API groups (`metal.platform-kit.org`, `os.platform-kit.org`) are `v1alpha1`. They can change
   without a migration path.
-- There is no release. No container image and no binaries are published. You
-  build both from this repository.
+- Each release has the `pk-metal` program for Linux (x86-64 and ARM64), the
+  operator image `ghcr.io/platform-kit-org/pk-metal`, and the evidence of the
+  build. See [Releases](https://metal.platform-kit.org/project/releases/).
+  Before the first release, you build both from this repository.
 - The automated tests use simulated BMCs, Talos containers and QEMU machines.
   They do not prove that a given server model works.
 - The code is under the Apache License 2.0. See [LICENSE](LICENSE).
@@ -36,6 +38,14 @@ has the details.
   BMC credential rotation.
 - **Every change to a machine is a HostOperation.** A person reads the plan
   and approves it with `pk-metal approve`.
+
+## Install
+
+- The program `pk-metal`: install the package from
+  [platform-kit.org/install](https://platform-kit.org/install/), or the archive
+  of a [release](https://github.com/platform-kit-org/metal/releases). See
+  [Get pk-metal](https://metal.platform-kit.org/project/releases/#get-pk-metal).
+- The operator: [Install the operator](https://metal.platform-kit.org/operate/day-1/install-operator/).
 
 ## Try it
 

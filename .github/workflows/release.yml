@@ -56,3 +56,8 @@ jobs:
     secrets:
       app-client-id: ${{ secrets.PK_RELEASE_APP_CLIENT_ID }}
       app-private-key: ${{ secrets.PK_RELEASE_APP_PRIVATE_KEY }}
+      # The signing secrets are in the environment release only. A caller must
+      # pass them by name, or they are empty in the reusable workflow. Only the
+      # job publish, which sets the environment release, gets their values.
+      PK_RELEASE_SIGNING_KEY: ${{ secrets.PK_RELEASE_SIGNING_KEY }}
+      PK_RELEASE_SIGNING_PASSPHRASE: ${{ secrets.PK_RELEASE_SIGNING_PASSPHRASE }}

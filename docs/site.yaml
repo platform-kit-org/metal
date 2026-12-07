@@ -1,6 +1,5 @@
 # The values of this site. The docs system of platform-kit-org/kit reads them;
-# https://github.com/platform-kit-org/kit/blob/main/docs/src/content/docs/reference/site-file.mdx
-# describes each key.
+# https://kit.platform-kit.org/reference/site-file/ describes each key.
 name: pk-metal
 description: pk-metal installs Talos Linux on bare-metal servers through their BMCs, with Kubernetes objects and a human approval step.
 url: https://metal.platform-kit.org

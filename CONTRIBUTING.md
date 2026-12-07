@@ -1,4 +1,4 @@
-# Contributing to platform-kit
+# Contributing to metal
 
 Read the [project status](README.md#status) first, and open an issue before
 you start a large change. The code is under the Apache License 2.0

@@ -1,6 +1,14 @@
 {
  "from": "https://lab.platform-kit.org/xref.json",
  "xrefs": {
+  "lab:page/install": {
+   "cat": "lab",
+   "title": "Install pk-lab",
+   "description": "Install pk-lab from a package of your distribution, from the archive of a release, or from the source, and check the installation.",
+   "href": "start/install/",
+   "text": "Install pk-lab",
+   "prefixed": true
+  },
   "lab:page/network": {
    "cat": "lab",
    "title": "Lab network",

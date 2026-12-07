@@ -234,8 +234,8 @@ github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c h1:+mdjkGKdHQG3305AYmd
 github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c/go.mod h1:7rwL4CYBLnjLxUqIJNnCWiEdr3bn6IUYi15bNlnbCCU=
 github.com/planetscale/vtprotobuf v0.6.1-0.20260702190614-8ae5a48058df h1:x2ymdov8jnZLDPfI+VVcf/ZvzuZ2u36ieXTuQASMkWI=
 github.com/planetscale/vtprotobuf v0.6.1-0.20260702190614-8ae5a48058df/go.mod h1:araspv2uYKozbi5lrKaqpv1/Uei7eQSml8JCw2A3IRg=
-github.com/platform-kit-org/kit v0.0.0-20261202131331-d6b04e382fa9 h1:EzSrEN4gakmUaWzOkFr6bZ5srfAkYVJqBRC9uQnaaLg=
-github.com/platform-kit-org/kit v0.0.0-20261202131331-d6b04e382fa9/go.mod h1:tSfa/YTPzUbQJuCMVOkNr6nJXOlc4+51wXDo8roJ79g=
+github.com/platform-kit-org/kit v0.0.0-20261207132526-87c57a66435d h1:T8ceU0OtkoTev2+/pW6WofZgNOHeZQJ5dCmZG5t/boI=
+github.com/platform-kit-org/kit v0.0.0-20261207132526-87c57a66435d/go.mod h1:tSfa/YTPzUbQJuCMVOkNr6nJXOlc4+51wXDo8roJ79g=
 github.com/platform-kit-org/lab v0.0.0-20261130190930-52956633ab87 h1:SsqMtO1W/M4No0T6hZCm4Aw9/munx29QU/Ym/uAAAfk=
 github.com/platform-kit-org/lab v0.0.0-20261130190930-52956633ab87/go.mod h1:/kdiBQH5mbAw2vYEoxGObmJZBVlVqXlrgCeLf6syO3M=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=

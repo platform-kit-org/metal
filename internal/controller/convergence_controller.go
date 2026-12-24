@@ -379,6 +379,16 @@ func (r *ConvergenceReconciler) proposePlan(ctx context.Context, host *metalv1al
 			return metalv1alpha1.ReasonInstalledNodeMissing, p.drift + "; " + nodeHold, r.withdrawPlan(ctx, p.memory, whyNodeGone)
 		}
 	}
+	if p.reboots {
+		// The mark can arrive after the proposal, or after the cached host
+		// that a pass read. Nobody may then approve the proposal: take it
+		// back before its verdict. An approved operation keeps its memory.
+		if hold := notWipedPowerHold(host); hold != "" {
+			if err = r.withdrawPlan(ctx, p.memory, whyNotWiped); err != nil {
+				return "", "", err
+			}
+		}
+	}
 	hash := disruptiveHash(p.desired, node)
 	if plan := *p.memory; plan != nil && plan.PlanHash == hash {
 		var again bool

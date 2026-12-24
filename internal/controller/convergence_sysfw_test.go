@@ -140,6 +140,49 @@ func TestSystemFirmwareHoldsOnADiskNotWiped(t *testing.T) {
 	assert.Nil(t, host.Status.SystemFirmwareProposed)
 }
 
+// The mark of a disk that is not wiped can arrive after the proposal. The
+// proposal is then withdrawn while nobody approved it, and it comes back when
+// the disk is wiped. An approved operation stays.
+func TestSystemFirmwareWithdrawsAProposalWhenTheDiskIsNotWiped(t *testing.T) {
+	ep := &metalv1alpha1.ManagementEndpoint{Status: metalv1alpha1.ManagementEndpointStatus{
+		Firmware:     []metalv1alpha1.FirmwareInventoryItem{{ID: "BIOS", Version: "1", Updateable: true}},
+		Capabilities: &metalv1alpha1.EndpointCapabilities{UpdateDialect: string(bmc.DialectMultipartPush)},
+	}}
+	host := &metalv1alpha1.Host{}
+	r, cl := laneRig(t, ep, host)
+	var c laneCond
+	pass := func() {
+		t.Helper()
+		_, err := r.systemFirmware(t.Context(), host,
+			[]metalv1alpha1.FirmwareProfile{sysProfile("bios", 0, metalv1alpha1.SystemFirmwareTarget{Component: "BIOS", Version: "2", Image: "r/b@sha256:02"})},
+			true, c.set)
+		require.NoError(t, err)
+	}
+	mark := map[string]string{metalv1alpha1.AnnotationDiskNotWiped: "lab/w-1"}
+
+	pass()
+	require.Len(t, hostOps(t, cl), 1)
+
+	host.Annotations = mark
+	pass()
+	assert.Equal(t, metalv1alpha1.ReasonDiskNotWiped, c.reason, c.msg)
+	assert.Empty(t, hostOps(t, cl), "nobody can approve a change that powers the machine on")
+	assert.Nil(t, host.Status.SystemFirmwareProposed, "a withdrawn plan is no refusal")
+
+	host.Annotations = nil
+	pass()
+	assert.Equal(t, metalv1alpha1.ReasonAwaitingOperation, c.reason, c.msg)
+	ops := hostOps(t, cl)
+	require.Len(t, ops, 1, "the plan is proposed again")
+
+	ops[0].Spec.Approval.ApprovedBy = "alice"
+	require.NoError(t, cl.Update(t.Context(), &ops[0]))
+	host.Annotations = mark
+	pass()
+	assert.Equal(t, metalv1alpha1.ReasonAwaitingOperation, c.reason, c.msg)
+	assert.Len(t, hostOps(t, cl), 1, "an approved operation is active work")
+}
+
 // A changed plan withdraws the old proposal that nobody approved, also when
 // no path can carry the new one.
 func TestFirmwareWithdrawsASupersededProposalWithoutTransport(t *testing.T) {

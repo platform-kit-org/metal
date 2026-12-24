@@ -100,7 +100,7 @@ The input `huawei` changes the fleet, not the rounds. Thus the nightly run does 
 | `lab` | `1cp+2w` (default) | `PK_LAB_RELEASE_TIMEOUT=600` | 75 minutes. 85 with `observe`, 135 with `day2`, 145 with both and at night. |
 | `pivot` | `1cp+0w` and `1cp+0w` | `PK_LAB_NODES`, `PK_LAB_WORKLOAD` | 90 minutes |
 | `backup-restore` | `1cp+0w` | `PK_LAB_NODES` | 90 minutes |
-| `scale` | `3cp+2w` | `PK_LAB_NODES`, a spec with 2560 MiB for each control plane | 150 minutes |
+| `scale` | `3cp+2w` | `PK_LAB_NODES`, a spec with 2304 MiB for each control plane | 150 minutes |
 | `upgrade` | `1cp+1w` | `PK_LAB_TALOS=v1.14.5`, `PK_LAB_ROLLOUT_TIMEOUT=3000` | 120 minutes |
 
 All jobs set `PK_LAB_MIN_FREE_GIB=10` and `PK_LAB_WAIT_TIMEOUT=2400`.

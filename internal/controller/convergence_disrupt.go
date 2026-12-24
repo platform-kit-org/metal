@@ -129,6 +129,7 @@ func disruptiveHash(desired any, node *osv1alpha1.TalosNode) string {
 const (
 	whyMovedOn  = "the desired state moved on before anyone approved it"
 	whyNodeGone = "the node it was planned for is gone before anyone approved it"
+	whyNotWiped = "the machine may still hold a released node's install, and nobody approved it yet"
 )
 
 // withdrawPlan takes back a plan's proposal while nobody approved it, and

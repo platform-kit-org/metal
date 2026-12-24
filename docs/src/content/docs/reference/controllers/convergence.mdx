@@ -74,7 +74,7 @@ It never changes a machine itself. It proposes a [](kind:HostOperation), and a p
   <dt>Firmware before BIOS</dt>
   <dd>The BIOS lane waits with `AwaitingFirmware` until both firmware lanes are converged.</dd>
   <dt>Old install on disk</dt>
-  <dd>The controller does not power on a Host with `metal.platform-kit.org/disk-not-wiped` for a BIOS or system firmware change. It would boot the old node back into its cluster.</dd>
+  <dd>The controller does not power on a Host with `metal.platform-kit.org/disk-not-wiped` for a BIOS or system firmware change. It would boot the old node back into its cluster. If the annotation arrives after the proposal, the controller withdraws the proposal while nobody approved it.</dd>
   <dt>Self guard</dt>
   <dd>The controller does not propose a BIOS or system firmware change on a machine that the operator runs on. See [](ctrl:protection).</dd>
 </dl>

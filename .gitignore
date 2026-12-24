@@ -11,6 +11,9 @@ bin/
 !.claude/generated-files
 !.claude/release-surfaces
 mise.local.toml
+# The state of the virtual lab, with the disks of its machines. The image tag
+# reads each file that is not ignored, and the machines write to their disks.
+.lab/
 # The site files that the install how-to and the real-server tutorial put in
 # the clone. Ignored, so that the image tag stays the commit.
 /overlays/

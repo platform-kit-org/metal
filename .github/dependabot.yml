@@ -35,6 +35,10 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "github.com/siderolabs/talos/pkg/machinery"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Each minor of image-factory needs the machinery and the k8s.io modules of
+      # the next Talos release, also as release candidates.
+      - dependency-name: "github.com/siderolabs/image-factory"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   # One pull request a week for the documentation site. The docs system
   # changes with mise run kit:update.
   - package-ecosystem: npm

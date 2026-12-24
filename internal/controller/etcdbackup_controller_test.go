@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"filippo.io/age"
 	"github.com/go-logr/logr/funcr"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,6 +20,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
+	"github.com/platform-kit-org/metal/internal/etcdbackup/etcdbackuptest"
+
 	osv1alpha1 "github.com/platform-kit-org/metal/api/os/v1alpha1"
 	"github.com/platform-kit-org/metal/internal/talos"
 )
@@ -29,8 +30,7 @@ import (
 // order. A failed check keeps what the checks before it read: retention
 // still prunes with the sink.
 func TestBackupTargetChecksInOrder(t *testing.T) {
-	id, err := age.GenerateX25519Identity()
-	require.NoError(t, err)
+	id := etcdbackuptest.ClassicIdentity(t)
 	policy := func(recipient string) *osv1alpha1.EtcdBackupPolicy {
 		return &osv1alpha1.EtcdBackupPolicy{Spec: osv1alpha1.EtcdBackupPolicySpec{
 			ClusterRef: osv1alpha1.Reference{Name: "lab"},
@@ -49,7 +49,7 @@ func TestBackupTargetChecksInOrder(t *testing.T) {
 	b := &EtcdBackups{Client: cl, Dir: t.TempDir(), VolumeName: "backups"}
 	ctx := t.Context()
 
-	_, err = (&EtcdBackups{Client: cl}).target(ctx, policy(id.Recipient().String()))
+	_, err := (&EtcdBackups{Client: cl}).target(ctx, policy(id.Recipient().String()))
 	assert.Equal(t, osv1alpha1.ReasonSinkUnavailable, reason(err), "no backup volume")
 
 	got, err := b.target(ctx, policy("not a key"))
@@ -134,8 +134,7 @@ func backupSnapshot(name string, at time.Time, verified bool, key string) *osv1a
 // snapshot, and the records that have no stored object are still pruned.
 func TestRetentionPausesOnARefusedDelete(t *testing.T) {
 	now := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
-	id, err := age.GenerateX25519Identity()
-	require.NoError(t, err)
+	id := etcdbackuptest.ClassicIdentity(t)
 	policy := &osv1alpha1.EtcdBackupPolicy{
 		ObjectMeta: metav1.ObjectMeta{Name: "p"},
 		Spec: osv1alpha1.EtcdBackupPolicySpec{
@@ -172,7 +171,7 @@ func TestRetentionPausesOnARefusedDelete(t *testing.T) {
 			errorLines = append(errorLines, args)
 		}
 	}, funcr.Options{}))
-	_, err = r.Reconcile(ctx, ctrl.Request{NamespacedName: types.NamespacedName{Name: "p"}})
+	_, err := r.Reconcile(ctx, ctrl.Request{NamespacedName: types.NamespacedName{Name: "p"}})
 	require.NoError(t, err)
 
 	assert.Len(t, errorLines, 1, "one line for the pass, not one for each snapshot")
@@ -188,8 +187,7 @@ func TestRetentionPausesOnARefusedDelete(t *testing.T) {
 // the policy stays BackedUp: the snapshot is not missed until it ends.
 func TestARunningSnapshotIsNotMissed(t *testing.T) {
 	now := time.Date(2026, 11, 27, 12, 0, 0, 0, time.UTC)
-	id, err := age.GenerateX25519Identity()
-	require.NoError(t, err)
+	id := etcdbackuptest.ClassicIdentity(t)
 	policy := &osv1alpha1.EtcdBackupPolicy{
 		ObjectMeta: metav1.ObjectMeta{Name: "p"},
 		Spec: osv1alpha1.EtcdBackupPolicySpec{
@@ -210,7 +208,7 @@ func TestARunningSnapshotIsNotMissed(t *testing.T) {
 			running).Build()
 	r := &EtcdBackupPolicyReconciler{&EtcdBackups{Client: cl, Dir: t.TempDir(), Now: func() time.Time { return now }}}
 
-	_, err = r.Reconcile(t.Context(), ctrl.Request{NamespacedName: types.NamespacedName{Name: "p"}})
+	_, err := r.Reconcile(t.Context(), ctrl.Request{NamespacedName: types.NamespacedName{Name: "p"}})
 	require.NoError(t, err)
 	require.NoError(t, cl.Get(t.Context(), types.NamespacedName{Name: "p"}, policy))
 	c := meta.FindStatusCondition(policy.Status.Conditions, osv1alpha1.ConditionBackedUp)

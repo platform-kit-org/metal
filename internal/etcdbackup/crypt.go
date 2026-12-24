@@ -24,7 +24,9 @@ func ParseRecipients(keys []string) ([]age.Recipient, error) {
 			return nil, errors.New("an age recipient is a secret key (AGE-SECRET-KEY-...); give its public key (age1...)," +
 				" which `age-keygen -y` prints")
 		}
-		rs, err := age.ParseRecipients(strings.NewReader(k))
+		// A policy may name classic keys (age1...). age.ParsePostQuantumRecipients
+		// refuses them, and the backups of such a policy would stop.
+		rs, err := age.ParseRecipients(strings.NewReader(k)) //nolint:staticcheck // SA1019: see above
 		if err != nil {
 			return nil, fmt.Errorf("age recipient %q: %w", k, err)
 		}

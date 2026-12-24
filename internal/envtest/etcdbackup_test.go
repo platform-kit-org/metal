@@ -103,8 +103,7 @@ func TestEtcdBackupLane(t *testing.T) {
 	ctx := t.Context()
 
 	// A person's age identity: the operator gets only its public key.
-	id, err := age.GenerateX25519Identity()
-	require.NoError(t, err)
+	id := etcdbackuptest.ClassicIdentity(t)
 	recipient := id.Recipient().String()
 
 	snap := etcdbackuptest.Snapshot(41)
@@ -338,8 +337,7 @@ func TestEtcdBackupLeastPrivilege(t *testing.T) {
 	cl := st.cl
 	ctx := t.Context()
 
-	id, err := age.GenerateX25519Identity()
-	require.NoError(t, err)
+	id := etcdbackuptest.ClassicIdentity(t)
 	fleet := fake.NewFleet()
 	etcdFleet(fleet, 83, []string{"rl-cp-1", "rl-cp-2"}, etcdbackuptest.Snapshot(7))
 	createTalosCluster(t, cl, "rl", 83, []string{"rl-cp-1", "rl-cp-2"})

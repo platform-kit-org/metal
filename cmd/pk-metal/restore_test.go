@@ -257,8 +257,7 @@ func identityFile(t *testing.T, id *age.X25519Identity) string {
 }
 
 func TestRestoreUploadSendsOnlyTheApprovedSnapshot(t *testing.T) {
-	id, err := age.GenerateX25519Identity()
-	require.NoError(t, err)
+	id := etcdbackuptest.ClassicIdentity(t)
 	plain := etcdbackuptest.Snapshot(5)
 	snap := verifiedSnapshot("dr-daily-new", time.Now(), plain)
 	w := newDRWorld(true)
@@ -279,7 +278,7 @@ func TestRestoreUploadSendsOnlyTheApprovedSnapshot(t *testing.T) {
 	ctx := context.Background()
 
 	var out bytes.Buffer
-	err = uploadSnapshot(ctx, cl, w.fleet.Dialer(), in, &out)
+	err := uploadSnapshot(ctx, cl, w.fleet.Dialer(), in, &out)
 	require.ErrorContains(t, err, "not approved yet")
 	assert.Nil(t, w.cps["cp-1"].Recovered())
 
@@ -293,8 +292,7 @@ func TestRestoreUploadSendsOnlyTheApprovedSnapshot(t *testing.T) {
 	assert.Nil(t, w.cps["cp-1"].Recovered())
 
 	// Somebody else's identity does not decrypt it.
-	other, err := age.GenerateX25519Identity()
-	require.NoError(t, err)
+	other := etcdbackuptest.ClassicIdentity(t)
 	stranger := in
 	stranger.Identity = identityFile(t, other)
 	require.Error(t, uploadSnapshot(ctx, cl, w.fleet.Dialer(), stranger, &out))
@@ -358,8 +356,7 @@ func TestBackupNowAndList(t *testing.T) {
 }
 
 func TestBackupDecryptChecksTheSnapshot(t *testing.T) {
-	id, err := age.GenerateX25519Identity()
-	require.NoError(t, err)
+	id := etcdbackuptest.ClassicIdentity(t)
 	plain := etcdbackuptest.Snapshot(8)
 	in := encryptedFile(t, id, plain)
 	ctx := context.Background()

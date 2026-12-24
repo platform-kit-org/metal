@@ -107,8 +107,7 @@ func withTrailer(db []byte) []byte {
 
 func testIdentity(t *testing.T) *age.X25519Identity {
 	t.Helper()
-	id, err := age.GenerateX25519Identity()
-	require.NoError(t, err)
+	id := etcdbackuptest.ClassicIdentity(t)
 	return id
 }
 

@@ -1039,7 +1039,7 @@ workload_nodes() {
 # fewer than min_voters voting members. A failed operation ends the wait.
 day2_until() {
   local lab_dir=$1 timeout=$2 voters=$3 nodes=$4 min_voters=$5 what=$6
-  local members learners have total ready failed line last="" deadline=$((SECONDS + timeout))
+  local members learners have total ready pending failed line last="" deadline=$((SECONDS + timeout))
   step "$what: waiting up to ${timeout}s for $voters etcd voter(s) and $nodes Ready node(s)"
   while true; do
     approve_pending >/dev/null || true
@@ -1055,7 +1055,9 @@ $members"
       learners=-1 have=-1
     fi
     read -r total ready < <(workload_nodes "$lab_dir" || echo "-1 -1")
-    if (( learners == 0 && have == voters && total == nodes && ready == nodes )) && [[ -z $(pending_operations "$root") ]]; then
+    # An operator that does not answer can have an operation that waits.
+    pending=$(pending_operations) || pending=unknown
+    if (( learners == 0 && have == voters && total == nodes && ready == nodes )) && [[ -z $pending ]]; then
       echo "  done after $((SECONDS - (deadline - timeout)))s: $have etcd voter(s), $ready Ready node(s)" >&2
       return 0
     fi
